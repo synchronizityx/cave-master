@@ -17,3 +17,5 @@ static func begin_level(index: int) -> void:
 		lava = 0.0
 	else:
 		arrows = maxi(arrows, 6)
+		if index >= 2:
+			lava = maxf(lava, 2.0)

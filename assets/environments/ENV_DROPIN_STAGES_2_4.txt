@@ -1,0 +1,58 @@
+CAVE MASTER — ENVIRONMENT ART DROP-IN (LEVEL 2, LEVEL 3, LEVEL 4 / ABYSSAL SANCTUM)
+===================================================================================
+Installed path: res://assets/environments/
+Resolution:     1920 x 1080 px (exact 16:9, exact 4x multiple of 480x270 native viewport)
+Format:         PNG (BGs = opaque RGBA, FGs = true transparent RGBA with clean alpha)
+Art style:      Hand-inked gritty 2D prehistoric action-platformer, matched to
+                res://assets/sprites/player/ (Pauj caveman sprites), earlier Stages 0-1
+                & Main Menu environments, and CAVE MASTER - IN IMAGES.pdf reference pages
+                (pp. 17-18, 30, 32, 42, 44, 47).
+
+Godot 4 Viewport & Scaling Notes (from project.godot):
+- Native viewport: 480 x 270 (integer stretch, Nearest filter).
+- Scale factor to fill 480x270 viewport exactly: scale = Vector2(0.25, 0.25).
+- Texture Filter: Nearest (matches default_texture_filter=0 and player sprites) OR Linear
+  for smoother downscaling of painted backdrops.
+- Keep foreground layers at z_index = 20 (above gameplay/player, below HUD CanvasLayer)
+  and background layers at z_index = -30. Do not alter physics or collision shapes.
+
+FILES & SCENE MAPPING
+---------------------
+
+1. LEVEL 2 — MAGMA CAVERNS & OBSIDIAN FORGE (res://scripts/cave_master/level_2.gd)
+   - Reference: PDF pp. 32 & 44 (volcanic basalt/obsidian cavern, glowing lava rivers,
+     magma falls, ember fissures, obsidian forge pillars).
+   - level2_bg.png (1920x1080, opaque RGBA)
+     Parallax2D: z_index = -30, scale = Vector2(0.25, 0.25), centered = false,
+                 scroll_scale = Vector2(0.15, 0.10), repeat_size = Vector2(480, 270)
+                 (or repeat_size = Vector2(480, 0) for strictly horizontal scrolling).
+   - level2_fg.png (1920x1080, true transparent RGBA — 70.0% transparent, 99.7% center clear)
+     Framing: Jagged dark basalt stalactites along top rim, ember-cracked obsidian rocks along bottom rim.
+     Parallax2D: z_index = 20, scale = Vector2(0.25, 0.25), centered = false,
+                 scroll_scale = Vector2(1.15, 0.15), repeat_size = Vector2(480, 0).
+
+2. LEVEL 3 — PURE ICE CAVERN (res://scripts/cave_master/level_3.gd)
+   - Reference: PDF p. 42 (deep glacial-blue frozen cavern, crystalline ice arches,
+     hanging icicles, bioluminescent turquoise frost crystals, misty frozen chasm).
+   - level3_bg.png (1920x1080, opaque RGBA)
+     Parallax2D: z_index = -30, scale = Vector2(0.25, 0.25), centered = false,
+                 scroll_scale = Vector2(0.15, 0.10), repeat_size = Vector2(480, 270)
+                 (or repeat_size = Vector2(480, 0) for strictly horizontal scrolling).
+   - level3_fg.png (1920x1080, true transparent RGBA — 74.4% transparent, 99.4% center clear)
+     Framing: Razor-sharp hanging icicles along top rim, snow-crusted ice spikes along bottom rim.
+     Parallax2D: z_index = 20, scale = Vector2(0.25, 0.25), centered = false,
+                 scroll_scale = Vector2(1.15, 0.15), repeat_size = Vector2(480, 0).
+
+3. LEVEL 4 — TOXIC INSECTOID HIVE / ABYSSAL SANCTUM (res://scripts/cave_master/level_4.gd)
+   - Reference: PDF pp. 17-18, 30 & 47 (organic olive-charcoal chitinous hive cavern,
+     giant dark mushrooms, bioluminescent toxic lime-green acid chasm, eerie purple fungal
+     spores, and weathered Abyssal Sanctum stone arch in the deep background).
+   - level4_bg.png (1920x1080, opaque RGBA)
+     Parallax2D: z_index = -30, scale = Vector2(0.25, 0.25), centered = false,
+                 scroll_scale = Vector2(0.15, 0.10), repeat_size = Vector2(480, 270)
+                 (or repeat_size = Vector2(480, 0) for strictly horizontal scrolling).
+   - level4_fg.png (1920x1080, true transparent RGBA — 66.5% transparent, 96.9% center clear)
+     Framing: Chitinous ceiling ribs, hanging hive tendrils & acid-green moss along top rim;
+     silhouetted cave mushrooms & toxic moss along bottom rim.
+     Parallax2D: z_index = 20, scale = Vector2(0.25, 0.25), centered = false,
+                 scroll_scale = Vector2(1.15, 0.15), repeat_size = Vector2(480, 0).

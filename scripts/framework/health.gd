@@ -20,6 +20,13 @@ func setup(value: int) -> void:
 	changed.emit(current, maximum)
 
 
+func heal(amount: int) -> void:
+	if amount <= 0 or current <= 0:
+		return
+	current = mini(current + amount, maximum)
+	changed.emit(current, maximum)
+
+
 func damage(amount: int) -> void:
 	if amount <= 0 or current <= 0:
 		return

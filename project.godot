@@ -6,10 +6,10 @@ config_version=5
 [application]
 
 config/name="Cave Master"
-config/description="Level 0 sunny surface and Level 1 sunken jungle."
+config/description="Five-stage Cave Master slice with the installed art."
 run/main_scene="res://scenes/game.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-config/icon="res://assets/placeholders/pauj.png"
+config/icon="res://assets/world/icon.png"
 
 [autoload]
 

@@ -1,7 +1,13 @@
 class_name Level1
 extends LevelStage
 
-## Descent and sunken jungle. Shaft, snakes, a vine gate, lava, and the man-eater.
+## Descent and sunken jungle. Shaft, snakes, bats, a swinging log, and the Man-Eater.
+
+const STONE := "res://assets/sprites/objects/stone_platform.png"
+const WOOD := "res://assets/sprites/objects/wood_platform.png"
+const SPIKES := "res://assets/sprites/objects/bone_spikes.png"
+const SWING := "res://assets/sprites/objects/swinging_log.png"
+const MEAT := "res://assets/sprites/objects/meat_pickup.png"
 
 var boss: ManEater
 var swing: Node2D
@@ -13,52 +19,45 @@ func _ready() -> void:
 	level_height = 740.0
 	kill_y = 760.0
 	exit_open = false
-	backdrop(Color("1a2420"))
-	# Drop shaft.
-	solid(0, 100, 140, 16, Color("5d6b45"))
-	solid(20, 190, 110, 14, Color("5d6b45"))
-	solid(150, 280, 120, 14, Color("5d6b45"))
-	solid(10, 370, 150, 14, Color("5d6b45"))
-	solid(180, 450, 160, 16, Color("4e5c3c"))
-	add_hazard(Vector2(70, 182), Vector2(36, 10), 1, false, Color("d8d2c4"))
-	# Jungle floor and a mud drag.
-	solid(0, 520, 2600, 40, Color("3e4a32"))
-	paint(0, 512, 2600, 8, Color("6d8a45"))
-	var mud := Area2D.new()
-	mud.position = Vector2(620, 508)
-	mud.collision_mask = 2
-	mud.monitorable = false
-	var mud_shape := CollisionShape2D.new()
-	var mud_rect := RectangleShape2D.new()
-	mud_rect.size = Vector2(180, 16)
-	mud_shape.shape = mud_rect
-	mud.add_child(mud_shape)
-	var mud_poly := Polygon2D.new()
-	mud_poly.polygon = PackedVector2Array([Vector2(-90, -8), Vector2(90, -8), Vector2(90, 8), Vector2(-90, 8)])
-	mud_poly.color = Color("3d5c62")
-	mud.add_child(mud_poly)
-	mud.body_entered.connect(_enter_mud)
-	mud.body_exited.connect(_leave_mud)
-	add_child(mud)
-	# Upper shortcut ledge with extra arrows.
-	solid(980, 430, 90, 12, Color("5d6b45"))
-	add_pickup(Vector2(1020, 416), "arrows", 6, "res://assets/placeholders/arrows.png")
+	ground_tex = load(STONE)
+	platform_tex = load(STONE)
+	painted_backdrop(
+		"res://assets/environments/level1_bg.png",
+		"res://assets/environments/level1_fg.png",
+		Vector2(0.15, 0.10),
+		Vector2(1.15, 0.15),
+		Vector2(480, 270),
+		Vector2(480, 0)
+	)
+	solid(0, 100, 140, 16, Color("5d6b45"), STONE)
+	solid(20, 190, 110, 32, Color("5d6b45"), WOOD)
+	solid(150, 280, 120, 14, Color("5d6b45"), STONE)
+	solid(10, 370, 150, 32, Color("5d6b45"), WOOD)
+	solid(180, 450, 160, 16, Color("4e5c3c"), STONE)
+	add_hazard(Vector2(70, 185), Vector2(36, 14), 1, false, Color("d8d2c4"), SPIKES)
+	solid(0, 520, 2600, 40, Color("3e4a32"), STONE)
+	solid(980, 430, 90, 32, Color("5d6b45"), WOOD)
+	add_pickup(Vector2(1020, 416), "meat", 2, MEAT)
+	add_torch(Vector2(300, 520))
+	add_torch(Vector2(900, 520))
+	add_torch(Vector2(1600, 520))
+	add_torch(Vector2(2100, 520))
 	spawn_pauj(Vector2(48, 99))
 	_spawn_snake(Vector2(430, 519))
 	_spawn_snake(Vector2(860, 519))
 	_spawn_plant(Vector2(760, 519))
 	_spawn_bat(Vector2(1180, 450))
 	_spawn_bat(Vector2(1320, 430))
-	_make_swing(Vector2(1080, 470))
-	add_pickup(Vector2(1240, 500), "arrows", 4, "res://assets/placeholders/arrows.png")
-	add_smash(Vector2(1480, 470), Vector2(18, 100), "", ["arrow", "lava"], Color("2f6b32"))
-	add_pickup(Vector2(1680, 500), "lava", 4.0, "res://assets/placeholders/head.png")
-	add_smash(Vector2(1860, 460), Vector2(22, 120), "", ["lava"], Color("6a3030"))
+	_make_swing(Vector2(1080, 458))
+	add_pickup(Vector2(1240, 500), "arrows", 4, "res://assets/world/arrows.png")
+	add_smash(Vector2(1480, 470), Vector2(22, 100), WOOD, ["arrow", "lava"], Color("2f6b32"))
+	add_pickup(Vector2(1680, 500), "lava", 4.0, "res://assets/world/lava.png")
+	add_smash(Vector2(1860, 460), Vector2(24, 120), "res://assets/sprites/objects/crystal_hazard.png", ["lava"], Color("6a3030"))
 	boss = ManEater.new()
 	boss.position = Vector2(2260, 519)
 	add_child(boss)
 	boss.defeated.connect(_on_boss_down)
-	add_exit(Vector2(2500, 480), Vector2(28, 70), Color("c4a15a"))
+	add_exit(Vector2(2500, 488), Vector2(36, 52), Color("c4a15a"))
 
 
 func _spawn_snake(at: Vector2) -> void:
@@ -83,19 +82,10 @@ func _make_swing(at: Vector2) -> void:
 	swing = Node2D.new()
 	swing.position = at
 	add_child(swing)
-	var hazard := add_hazard(at + Vector2(0, 28), Vector2(54, 12), 1, false, Color("6b4424"))
+	# Lowest swing point stays 26 px above the floor at y = 520.
+	var hazard := add_hazard(at + Vector2(0, 18), Vector2(58, 36), 1, false, Color("6b4424"), SWING)
 	hazard.reparent(swing)
-	hazard.position = Vector2(0, 28)
-
-
-func _enter_mud(body: Node) -> void:
-	if body is Pauj:
-		(body as Pauj).slow = 0.7
-
-
-func _leave_mud(body: Node) -> void:
-	if body is Pauj:
-		(body as Pauj).slow = 1.0
+	hazard.position = Vector2(0, 18)
 
 
 func _physics_process(delta: float) -> void:
@@ -103,9 +93,6 @@ func _physics_process(delta: float) -> void:
 	if swing:
 		swing_time += delta
 		swing.rotation = sin(swing_time * 1.6) * 0.7
-	if pauj and pauj.slow < 1.0:
-		# Mud only lasts while overlapping. Re-apply next frame if still inside.
-		pass
 
 
 func _on_boss_down() -> void:

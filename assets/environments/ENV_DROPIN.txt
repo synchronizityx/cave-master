@@ -1,0 +1,63 @@
+CAVE MASTER — ENVIRONMENT ART DROP-IN (MAIN MENU, LEVEL 0, LEVEL 1)
+==================================================================
+Installed path: res://assets/environments/
+Resolution:     1920 x 1080 px (exact 16:9, exact 4x multiple of 480x270 native viewport)
+Format:         PNG (BGs = opaque RGBA, FGs = true transparent RGBA with clean alpha)
+Art style:      Hand-inked gritty 2D prehistoric action-platformer, matched to
+                res://assets/sprites/player/ (Pauj caveman sprites) and
+                CAVE MASTER - IN IMAGES.pdf reference pages (pp. 42, 43, 48, 49).
+
+Godot 4 Viewport & Scaling Notes (from project.godot):
+- Native viewport: 480 x 270 (window override 1440 x 810, integer stretch, Nearest filter).
+- Scale factor to fill 480x270 viewport exactly: scale = Vector2(0.25, 0.25)
+  (or use TextureRect with expand_mode = EXPAND_IGNORE_SIZE, stretch_mode = STRETCH_KEEP_ASPECT_COVERED, size = Vector2(480, 270)).
+- Texture Filter: Nearest (matches default_texture_filter=0 and player sprites) OR Linear for
+  smoother downscaling of painted backdrops — test Nearest first for cohesive arcade look.
+
+FILES & SCENE MAPPING
+---------------------
+
+1. MAIN MENU / START SCREEN (res://scenes/game.tscn -> scripts/cave_master/game.gd _show_title())
+   - main_menu_bg.png (1920x1080, opaque)
+     Reference: PDF p. 48 cavern title mockup (ice stalactites, lava falls, mossy right ledges,
+     flat stone cliff on lower-left for Pauj, open misty cavern center/right for "CAVE MASTER").
+     Wiring: Replace sky_surface.png crop in _show_title() with main_menu_bg.png at scale (0.25, 0.25),
+     centered = false, behind Pauj and title text (reduce or remove the 0.35 dark shade ColorRect
+     so the cavern art shines).
+     Tip: Pauj sits naturally on the lower-left stone cliff around position (145, 190).
+   - main_menu_fg.png (1920x1080, transparent RGBA — 79.5% open center)
+     Dark slate hand-inked cave archway rocks, stalactites, and hanging vines around outer edges only.
+     Wiring: Add as Sprite2D at scale (0.25, 0.25), centered = false, ABOVE Pauj (and either
+     behind or above title labels; behind labels keeps text 100% unobstructed).
+
+2. LEVEL 0 — SUNNY SURFACE & DINO CHASE (scripts/cave_master/level_0.gd, 2400x270)
+   - level0_bg.png (1920x1080, opaque)
+     Reference: PDF p. 42 sunlit prehistoric valley & canyon waterfall.
+     Wiring: Use as parallax background at z_index = -30, scale (0.25, 0.25) -> 480x270 per tile.
+     Tile horizontally across level_width (2400 px) with slow parallax scroll (~0.12x - 0.18x
+     camera x, matching level_stage.gd's existing sky_bits drift or a Parallax2D with
+     scroll_scale = Vector2(0.15, 0.0) and repeat_size = Vector2(480, 0)).
+   - level0_fg.png (1920x1080, transparent RGBA — 99.8% clear middle gameplay band)
+     Dark hand-inked prehistoric ferns, cycads, grass tufts along bottom ~12% and sparse
+     overhanging palm fronds/vines along top ~10%.
+     Wiring: Parallax foreground overlay at z_index = 20 (above player/enemies, below HUD
+     CanvasLayer), scale (0.25, 0.25), repeat_size = Vector2(480, 0), faster parallax scroll
+     (scroll_scale = Vector2(1.15, 1.0) or ~1.12x camera x) for crisp depth without blocking gameplay.
+
+3. LEVEL 1 — DESCENT & SUNKEN JUNGLE (scripts/cave_master/level_1.gd, 2600x740)
+   - level1_bg.png (1920x1080, opaque)
+     Reference: PDF pp. 43 & 49 sunken subterranean jungle cavern with ancient mossy trees,
+     teal-emerald mist, hanging vines, and high cavern light shafts.
+     Wiring: Use as parallax background at z_index = -30, scale (0.25, 0.25) -> 480x270 per tile.
+     Since Level 1 has vertical descent (level_height = 740), either:
+       (a) Place on a CanvasLayer (layer = -10) or Parallax2D with scroll_scale = Vector2(0.15, 0.10)
+           and repeat_size = Vector2(480, 270) so it covers both the drop shaft and jungle floor, OR
+       (b) Keep the existing dark Color("1a2420") wash at z_index = -40 and align level1_bg.png
+           along the sunken jungle floor band (y ~ 260..530) with horizontal repeat_size = Vector2(480, 0).
+   - level1_fg.png (1920x1080, transparent RGBA — 97.8% clear middle gameplay band)
+     Dark mossy cavern ceiling rocks & hanging vines along top ~12% and mossy roots/ferns along
+     bottom ~12%.
+     Wiring: Foreground parallax overlay at z_index = 20 (below HUD), scale (0.25, 0.25),
+     repeat_size = Vector2(480, 0), scroll_scale = Vector2(1.15, 1.0), aligned with the main
+     jungle floor corridor (y ~ 270..540) or camera-anchored on a Parallax2D with vertical
+     scroll_scale = 0.0 / 0.15 so the cavern ceiling & mossy floor frame the viewport smoothly.

@@ -6,10 +6,12 @@ var clock: float = 0.0
 
 
 func _ready() -> void:
-	build_critter("res://assets/placeholders/bat.png", Vector2(16, 10), 1, 1)
+	build_sheet("res://assets/sprites/enemies/cave_bat.png", Vector2(144, 96), 2, 8.0, 0.25, Vector2(20, 14), 1, 1)
 	collision_mask = 0
 	super()
 	home = global_position
+	if anim:
+		anim.position = Vector2.ZERO
 
 
 func _physics_process(delta: float) -> void:

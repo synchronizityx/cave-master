@@ -1,0 +1,64 @@
+CAVE MASTER — FULL SPRITES OVERHAUL MANIFEST (ALL 5 STAGES)
+====================================================================
+All PNGs are crisp transparent RGBA, tight-cropped, chroma-cleaned (zero fringe),
+and hand-inked to match Pauj's comic-fantasy art style.
+All character/enemy frames face RIGHT (toggle flip_h = true for LEFT).
+Godot 4 import: Texture Filter = Nearest (or Linear if testing smooth downscale).
+
+--------------------------------------------------------------------
+1. PLAYER SPRITES — res://assets/sprites/player/
+--------------------------------------------------------------------
+- ALL 13 club strips + player_spritesheet.png + all 16 stone-axe strips + player_axe_spritesheet.png
+  re-centered to uniform CELL = 660 x 156 px, body center locked at X = 330, feet at Y = 151.
+- Extra single-frame thrown club: player_club_projectile_single.png (tight-cropped for Flyer Sprite2D).
+- Recommended Pauj colliders (480x270 native viewport, art_scale = 0.36):
+  * Standing body_shape: RectangleShape2D(16, 44) at position (0, -22)
+  * Standing hurtbox:    RectangleShape2D(14, 38) at position (0, -19)
+  * Ducking body_shape:  RectangleShape2D(16, 20) at position (0, -10)
+  * Ducking hurtbox:     RectangleShape2D(14, 18) at position (0, -9)   <-- MUST shrink in _apply_duck()!
+  * Melee club hitbox:   RectangleShape2D(28, 20) at position (20 * facing, -20)
+
+--------------------------------------------------------------------
+2. ENEMIES & BOSSES — res://assets/sprites/enemies/
+--------------------------------------------------------------------
+File                     | Size (WxH)  | Frames | Cell (WxH) | Anchor        | Target World Size & Forgiving Hitbox
+-------------------------+-------------+--------+------------+---------------+---------------------------------------------
+trex_run.png             | 1408 x 208  | 4      | 352 x 208  | Bottom-center | Render ~150x88 px (scale ~0.42), FPS 8-10.
+                         |             |        |            |               | Kill Area2D hitbox: 76x64 inset toward torso/jaws (x:+12, y:-34).
+trex_roar.png            | 492 x 210   | 1      | 492 x 210  | Bottom-center | Render ~206x88 px (scale ~0.42), use on catch/intro roar.
+reptoid_warrior.png      | 552 x 168   | 2      | 276 x 168  | Bottom-center | Render ~88x54 px (scale ~0.32), FPS 5-6.
+                         |             |        |            |               | Body/Hurtbox: 22x44 at (0,-22); spear Hitbox: 26x14 at (26*facing,-24).
+jungle_snake.png         | 368 x 104   | 2      | 184 x 104  | Bottom-center | f0=coiled, f1=striking. Render ~46x26 px (scale ~0.25).
+                         |             |        |            |               | Body/Hurtbox: 26x16 at (0,-8).
+cave_bat.png             | 288 x 96    | 2      | 144 x 96   | Center        | f0=wings up, f1=wings down. Render ~36x24 px (scale ~0.25), FPS 8.
+                         |             |        |            |               | Body/Hurtbox: 20x14 centered (0,0).
+maneater_plant.png       | 235 x 220   | 1      | 235 x 220  | Bottom-center | Level 1 Boss. Render ~86x80 px (scale ~0.36).
+                         |             |        |            |               | Body/Hurtbox: 48x56 at (0,-28); bite Hitbox: 34x32 at (20*facing,-34).
+ice_golem.png            | 202 x 210   | 1      | 202 x 210  | Bottom-center | Stage 2/3 Cavern Heavy Enemy/Mini-Boss. Render ~68x70 px (scale ~0.33).
+                         |             |        |            |               | Body/Hurtbox: 38x58 at (0,-29); slam Hitbox: 28x28 at (22*facing,-26).
+abyssal_boss.png         | 229 x 240   | 1      | 229 x 240  | Bottom-center | Stage 4 Final Boss (Abyssal Sanctum). Render ~92x96 px (scale ~0.40).
+                         |             |        |            |               | Body/Hurtbox: 46x78 at (0,-39); arcane burst Hitbox: 36x36 at (28*facing,-42).
+
+--------------------------------------------------------------------
+3. WORLD OBJECTS & HAZARDS — res://assets/sprites/objects/
+--------------------------------------------------------------------
+File                     | Size (WxH)  | Anchor        | Recommended World Size & Forgiving Collider Proportion
+-------------------------+-------------+---------------+-----------------------------------------------------------------
+boulder.png              | 160 x 108   | Bottom-center | Scale sprite to match solid(w,h) preserving aspect or fitting w x h.
+                         |             |               | Solid collider: 80% W x 82% H, bottom-aligned to ground_y.
+fallen_log.png           | 240 x 98    | Bottom-center | Overhead duck-under obstacle: place bottom edge >= 26 px above ground_y
+                         |             |               | (e.g. y=154..194 for ground_y=220). Collider: 88% W x 76% H centered.
+bone_spikes.png          | 192 x 70    | Bottom-center | Ground hazard: bottom-aligned to platform/ground top.
+                         |             |               | Damage Area2D hitbox: 82% W x 65% H bottom-aligned (forgiving tips).
+cave_mouth.png           | 240 x 160   | Bottom-center | Stage exit portal: render ~96x64 px, bottom-aligned to ground_y.
+                         |             |               | Exit trigger Area2D: 36x52 centered inside the dark archway opening.
+stone_platform.png       | 256 x 37    | Top-center    | One-way or solid cavern ledge: scale width to platform w, height ~14-18 px.
+                         |             |               | Collider: 96% W x 12 px aligned strictly to the FLAT walkable top edge!
+wood_platform.png        | 256 x 58    | Top-center    | Jungle/bridge ledge (hanging vines are purely decorative below collider!).
+                         |             |               | Collider: 96% W x 10 px aligned strictly to the top wooden planks (top 30% of sprite)!
+swinging_log.png         | 188 x 120   | Center        | Pendulum trap: render ~58x36 px. Ensure lowest swing point leaves >= 26 px
+                         |             |               | clearance above floor if duckable, or place over gap. Hitbox: 75% W x 55% H.
+torch.png                | 63 x 160    | Bottom-center | Decorative cavern light prop (~18x46 px). No collider. Add PointLight2D warm flicker!
+meat_pickup.png          | 96 x 62     | Center        | Health pickup (+2 HP): render ~24x16 px, gentle bobbing. Pickup Area2D: 22x18.
+crystal_hazard.png       | 146 x 160   | Bottom-center | Stage 2/3 crystal cavern hazard (~36x40 px), bottom-aligned. Hitbox: 70% W x 72% H bottom-aligned.
+lava_geyser.png          | 123 x 240   | Bottom-center | Stage 3/4 volcanic hazard (~34x68 px), bottom-aligned. Hitbox: 50% W x 85% H (narrow molten core).

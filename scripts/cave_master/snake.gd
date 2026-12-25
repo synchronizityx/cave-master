@@ -5,7 +5,7 @@ var strike: float = 0.0
 
 
 func _ready() -> void:
-	build_critter("res://assets/placeholders/snake.png", Vector2(24, 12), 2, 1)
+	build_sheet("res://assets/sprites/enemies/jungle_snake.png", Vector2(184, 104), 2, 6.0, 0.25, Vector2(26, 16), 2, 1)
 	super()
 
 
@@ -18,11 +18,11 @@ func _physics_process(delta: float) -> void:
 	if player and absf(player.global_position.x - global_position.x) < 46.0:
 		strike -= delta
 		facing = 1 if player.global_position.x >= global_position.x else -1
-		sprite.flip_h = facing < 0
+		face_player()
 		if strike <= 0.0:
 			velocity.x = 90.0 * float(facing)
 			strike = 0.7
-			sprite.modulate = Color(1, 0.5, 0.4)
+			flash(Color(1, 0.5, 0.4))
 		else:
-			sprite.modulate = Color.WHITE
+			flash(Color.WHITE)
 	move_and_slide()

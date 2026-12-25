@@ -14,39 +14,33 @@ func setup(size: Vector2, texture_path: String, kinds: Array, tint: Color) -> vo
 	collision_mask = 0
 	monitoring = false
 	monitorable = true
+	var inset := Vector2(size.x * 0.80, size.y * 0.78)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
-	rect.size = size
+	rect.size = inset
 	shape.shape = rect
+	shape.position = Vector2(0, (size.y - inset.y) * 0.5)
 	add_child(shape)
-	if texture_path != "":
+	if texture_path != "" and ResourceLoader.exists(texture_path):
 		var sprite := Sprite2D.new()
 		sprite.texture = load(texture_path)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		if sprite.texture:
+			var tex_size := sprite.texture.get_size()
+			if tex_size.x > 0.0 and tex_size.y > 0.0:
+				sprite.scale = Vector2(size.x / tex_size.x, size.y / tex_size.y)
 		add_child(sprite)
-	else:
-		add_child(_quad(size, tint))
-	# Solid until broken, so the path stays shut.
 	var body := StaticBody2D.new()
 	body.name = "Block"
 	body.collision_layer = 1
 	body.collision_mask = 0
 	var body_shape := CollisionShape2D.new()
 	var body_rect := RectangleShape2D.new()
-	body_rect.size = size
+	body_rect.size = inset
 	body_shape.shape = body_rect
+	body_shape.position = Vector2(0, (size.y - inset.y) * 0.5)
 	body.add_child(body_shape)
 	add_child(body)
-
-
-func _quad(size: Vector2, color: Color) -> Polygon2D:
-	var poly := Polygon2D.new()
-	var half := size * 0.5
-	poly.polygon = PackedVector2Array([
-		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
-		Vector2(half.x, half.y), Vector2(-half.x, half.y)
-	])
-	poly.color = color
-	return poly
 
 
 func smash(kind: String) -> bool:

@@ -1,5 +1,6 @@
 .godot/
 *.translation
 export_presets.cfg
+build/
 Thumbs.db
 Desktop.ini

@@ -18,10 +18,19 @@ func launch(dir: int, speed: float, lift: float) -> void:
 
 
 func _build(dir: int) -> void:
-	var sprite := Sprite2D.new()
-	sprite.texture = load(texture_path)
-	sprite.flip_h = dir < 0
-	add_child(sprite)
+	if kind == "club" and ResourceLoader.exists(texture_path):
+		var club := Sprite2D.new()
+		club.texture = load(texture_path)
+		club.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		club.scale = Vector2(0.55, 0.55)
+		club.flip_h = dir < 0
+		add_child(club)
+	else:
+		var sprite := Sprite2D.new()
+		sprite.texture = load(texture_path)
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.flip_h = dir < 0
+		add_child(sprite)
 	hitbox = Hitbox.new()
 	hitbox.kind = kind
 	hitbox.damage = 1
@@ -81,6 +90,6 @@ func _try_reclaim() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Pauj
 	if player == null:
 		return
-	if global_position.distance_to(player.global_position) < 16.0:
+	if global_position.distance_to(player.global_position) < 22.0:
 		player.reclaim_club()
 		queue_free()

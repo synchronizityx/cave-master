@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Loads both opening levels and checks that Pauj lands.
+## Loads every stage and checks that Pauj lands.
 
 
 func _initialize() -> void:
@@ -15,6 +15,10 @@ func _go() -> void:
 		return
 	var game := packed.instantiate()
 	get_root().add_child(game)
+	for _boot in 12:
+		await process_frame
+	if game.has_method("_begin_run") and not bool(game.get("playing")):
+		game.call("_begin_run", 0)
 	for _i in 180:
 		await process_frame
 	if not _landed(game, "level 0"):
@@ -30,12 +34,13 @@ func _go() -> void:
 		push_error("level 0 walk failed at %s" % walked.pauj.global_position)
 		quit(1)
 		return
-	game.start_level(1)
-	for _j in 180:
-		await process_frame
-	if not _landed(game, "level 1"):
-		quit(1)
-		return
+	for stage in [1, 2, 3, 4]:
+		game.start_level(stage)
+		for _j in 180:
+			await process_frame
+		if not _landed(game, "level %d" % stage):
+			quit(1)
+			return
 	print("LEVELS_OK")
 	quit(0)
 

@@ -1,0 +1,41 @@
+CAVE MASTER — PLAYER SPRITE DROP-IN (RE-CENTERED & CROPPED OVERHAUL)
+Source: CAVE MASTER - IN IMAGES.pdf, page 35 (cleaned, stray artifacts removed, body-centered).
+
+CRITICAL FIX APPLIED (ZERO TELEPORT / ZERO RUN JITTER):
+- Every frame in every strip is now locked to EXACT horizontal center X = 330 (in a 660x156 cell)
+  anchored on Pauj's torso/pelvis/feet (NOT weapon tips or flame streams), with feet baseline at
+  Y = 151 (4 px above the bottom edge of the 156 px cell).
+- In pauj.gd, update ONLY:
+    const CELL := Vector2(660, 156)
+  Keep anim.position = Vector2(0, -((CELL.y * 0.5) - 4.0) * art_scale) and anim.flip_h = facing < 0.
+  Because Pauj's body center is locked at X = 330.0 (exact cell midpoint), flipping left/right
+  has 0.0 px horizontal teleport and the 4-frame run cycle has <1 px body drift!
+
+Godot 4 import: Texture Filter = Nearest. Use SpriteFrames / AnimatedSprite2D.
+All frames face RIGHT. Flip horizontally for left.
+Background is true transparent RGBA.
+
+PRIMARY: player_spritesheet.png (wooden club)
+Cell size: 660 x 156 px | Columns: 4 | Rows: 13
+  Row 0:  idle (3 frames, 1980x156)            FPS 6   -> player_idle.png
+  Row 1:  run (4 frames, 2640x156)             FPS 10  -> player_run.png
+  Row 2:  crouch (1 frame, 660x156)            FPS 1   -> player_crouch.png
+  Row 3:  jump (1 frame, 660x156)              FPS 1   -> player_jump.png
+  Row 4:  fall (1 frame, 660x156)              FPS 1   -> player_fall.png
+  Row 5:  land (1 frame, 660x156)              FPS 8   -> player_land.png
+  Row 6:  attack (4 frames, 2640x156)          FPS 12  -> player_attack.png
+  Row 7:  throw (4 frames, 2640x156)           FPS 10  -> player_throw.png
+  Row 8:  club_projectile (2 frames, 1320x156) FPS 12  -> player_club_projectile.png
+          (single tight-cropped projectile for Flyer Sprite2D -> player_club_projectile_single.png)
+  Row 9:  fire_breath (2 frames, 1320x156)     FPS 8   -> player_fire_breath.png
+  Row 10: hurt (1 frame, 660x156)              FPS 1   -> player_hurt.png
+  Row 11: knockback (1 frame, 660x156)         FPS 6   -> player_knockback.png
+  Row 12: death (1 frame, 660x156)             FPS 1   -> player_death.png
+
+VARIANT: player_axe_spritesheet.png (stone axe — also re-centered to 660x156!)
+Cell size: 660 x 156 px | Columns: 6 | Rows: 16
+  player_axe_idle.png, player_axe_run.png, player_axe_crouch.png, player_axe_jump.png,
+  player_axe_fall.png, player_axe_land.png, player_axe_slam.png, player_axe_attack.png,
+  player_axe_throw.png, player_axe_projectile.png, player_axe_fire_breath.png,
+  player_axe_ice_breath.png, player_axe_poison_breath.png, player_axe_water_breath.png,
+  player_axe_hurt.png, player_axe_death.png
