@@ -2,7 +2,9 @@
 # Current release lives in C:\Users\jonat\Cave Master Builds\LATEST\:
 #   CaveMaster_LATEST_vX.Y.Z_Edition_PC.exe
 #   CaveMaster_LATEST_vX.Y.Z_Edition_MobileTester.exe
-# Previous LATEST builds are archived into versioned folders.
+#   CaveMaster_LATEST_vX.Y.Z_Edition_PlayersManual.pdf
+# Previous LATEST builds and their Players Manual are archived into versioned folders.
+# Do not edit or regenerate Cave_Master_Players_Manual.pdf here; copy the repo file as-is.
 
 param(
 	[string]$ProjectPath = "",
@@ -77,6 +79,9 @@ $latestDir = Join-Path $BuildsRoot "LATEST"
 $outDir = Join-Path $BuildsRoot $folderName
 $pcExe = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_PC.exe"
 $mobileExe = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_MobileTester.exe"
+$manualSrc = Join-Path $ProjectPath "Cave_Master_Players_Manual.pdf"
+$manualLatest = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_PlayersManual.pdf"
+$manualArchiveName = "CaveMaster_v${version}_${editionSlug}_PlayersManual.pdf"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 New-Item -ItemType Directory -Force -Path $latestDir | Out-Null
 
@@ -252,6 +257,16 @@ function Archive-PreviousLatest([string]$Root) {
 		}
 	}
 
+	Get-ChildItem -Path $latest -Filter "*_PlayersManual.pdf" -ErrorAction SilentlyContinue | ForEach-Object {
+		$clean = $_.Name -replace '_LATEST_', '_'
+		$dest = Join-Path $archiveDir $clean
+		if (-not (Test-Path $dest)) {
+			Move-Item -Path $_.FullName -Destination $dest -Force
+		} else {
+			Remove-Item -Path $_.FullName -Force
+		}
+	}
+
 	$rootLatest = @(
 		@{ Src = "CaveMaster_LATEST_PC.exe"; Dest = "CaveMaster_v${prevVersion}_PC.exe" },
 		@{ Src = "CaveMaster_LATEST.exe"; Dest = "CaveMaster_v${prevVersion}_PC.exe" },
@@ -291,15 +306,23 @@ if ($exportMobile) {
 	Write-Host "Skipping Mobile Tester: this version has no Portrait shell."
 }
 
+if (-not (Test-Path $manualSrc)) {
+	throw "Players Manual missing: $manualSrc"
+}
+
 if (-not $SkipLatest) {
 	Copy-Item -Path $pcExe -Destination (Join-Path $outDir "CaveMaster_v${version}_PC.exe") -Force
 	if ($exportMobile) {
 		Copy-Item -Path $mobileExe -Destination (Join-Path $outDir "CaveMaster_v${version}_MobileTester.exe") -Force
 	}
+	Copy-Item -Path $manualSrc -Destination $manualLatest -Force
+	Copy-Item -Path $manualSrc -Destination (Join-Path $outDir $manualArchiveName) -Force
+	Write-Host "Players Manual -> $manualLatest"
 	$latestNote = "$label`r`nPC: $pcExe"
 	if ($exportMobile) {
 		$latestNote += "`r`nMobile Tester: $mobileExe"
 	}
+	$latestNote += "`r`nPlayers Manual: $manualLatest"
 	Write-Utf8NoBom (Join-Path $BuildsRoot "LATEST.txt") $latestNote
 	Write-Host "LATEST refreshed in $latestDir"
 }

@@ -160,6 +160,7 @@ func _on_hit(amount: int, knockback: Vector2) -> void:
 func _die() -> void:
 	dead = true
 	var stage := get_parent()
+	GoreEngine.gib(stage if stage else self, global_position)
 	var mini := is_in_group("miniboss")
 	var boss := self is ManEater or self is IceGolem or self is AbyssalBoss or mini
 	AudioHub.play_sfx("enemy_defeat.ogg", -2.0, 0.94, 1.06)

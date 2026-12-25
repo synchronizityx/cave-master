@@ -39,22 +39,25 @@ func _parallax(path: String, z: int, _scroll: Vector2) -> void:
 	var tex := load(path) as Texture2D
 	if tex == null:
 		return
+	var drawn_h := tex.get_size().y * 0.25
+	var floor_top := FLOOR_Y - drawn_h + 6.0
 	for i in 2:
 		var art := Sprite2D.new()
 		art.texture = tex
 		art.centered = false
 		art.scale = Vector2(0.25, 0.25)
-		art.position = Vector2(float(i) * 480.0 - 20.0, -90.0)
+		art.position = Vector2(float(i) * 480.0 - 20.0, floor_top)
 		art.z_index = z
 		add_child(art)
 	if z < 0:
-		var cap := Sprite2D.new()
-		cap.texture = tex
-		cap.centered = false
-		cap.scale = Vector2(0.25, 0.25)
-		cap.position = Vector2(-20.0, -360.0)
-		cap.z_index = z - 1
-		add_child(cap)
+		for i in 2:
+			var cap := Sprite2D.new()
+			cap.texture = tex
+			cap.centered = false
+			cap.scale = Vector2(0.25, 0.25)
+			cap.position = Vector2(float(i) * 480.0 - 20.0, floor_top - drawn_h)
+			cap.z_index = z - 1
+			add_child(cap)
 
 
 func _floor() -> void:
@@ -100,7 +103,9 @@ func _floor() -> void:
 			tile.centered = false
 			tile.region_enabled = true
 			tile.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-			tile.region_rect = Rect2(0, 0, 520, 50)
+			var sy := 50.0 / maxf(floor_tex.get_size().y, 1.0)
+			tile.scale = Vector2(sy, sy)
+			tile.region_rect = Rect2(0, 0, 520.0 / sy, floor_tex.get_size().y)
 			tile.position = Vector2(-20, FLOOR_Y)
 			tile.z_index = 1
 			add_child(tile)

@@ -64,8 +64,10 @@ func deflect(dir: int) -> void:
 func _on_body(body: Node) -> void:
 	if from_player:
 		if body is Critter:
-			(body as Critter).health.damage(damage + 1)
-			(body as Critter).flash(Color(1.4, 1.2, 0.6))
+			var foe := body as Critter
+			foe.health.damage(damage + 1)
+			foe.flash(Color(1.4, 1.2, 0.6))
+			GoreEngine.spray(foe.get_parent() if foe.get_parent() else foe, foe.global_position + Vector2(0, -10), Vector2(signf(velocity.x) * 80.0, -40.0), damage + 1)
 			queue_free()
 		return
 	if body is Pauj:

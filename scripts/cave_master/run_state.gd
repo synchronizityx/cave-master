@@ -38,6 +38,8 @@ static var in_rift: bool = false
 static var rift_peace: bool = false
 static var using_gamepad: bool = false
 static var fang_mult: float = 1.0
+## Blood and gore stays on until a later version adds a player toggle.
+static var gore: bool = true
 static var score_mult: float = 1.0
 static var ronin: float = 0.0
 static var overclock: float = 0.0

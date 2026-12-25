@@ -100,6 +100,12 @@ static func stop_theme() -> void:
 		node._stop_theme()
 
 
+static func shutdown() -> void:
+	var node := hub()
+	if node:
+		node._shutdown()
+
+
 static func play_stage(index: int) -> void:
 	var node := hub()
 	if node:
@@ -434,3 +440,26 @@ func _apply_music_volume(instant: bool) -> void:
 		target,
 		DUCK_RESTORE
 	)
+
+
+func _shutdown() -> void:
+	if music_tween:
+		music_tween.kill()
+		music_tween = null
+	if fade_tween:
+		fade_tween.kill()
+		fade_tween = null
+	for player in [music, music_b, voice]:
+		if player:
+			player.stop()
+			player.stream = null
+	for player in sfx_pool:
+		if player:
+			player.stop()
+			player.stream = null
+	streams.clear()
+
+
+func _exit_tree() -> void:
+	_shutdown()
+	sfx_pool.clear()

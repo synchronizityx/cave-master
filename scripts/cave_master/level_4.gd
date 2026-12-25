@@ -3,7 +3,7 @@ extends LevelStage
 
 ## Toxic insectoid hive. Relics, mushrooms, chests, and elite reptoid squads.
 
-const STONE := "res://assets/sprites/objects/stone_platform.png"
+const STONE := ""
 const WOOD := "res://assets/sprites/objects/wood_platform.png"
 const SPIKES := "res://assets/sprites/objects/bone_spikes.png"
 const CRYSTAL := "res://assets/sprites/objects/crystal_hazard.png"

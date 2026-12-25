@@ -89,4 +89,5 @@ func _on_hit(amount: int, knockback: Vector2) -> void:
 
 
 func _die() -> void:
+	GoreEngine.gib(get_parent() if get_parent() else self, global_position)
 	queue_free()

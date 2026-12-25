@@ -839,6 +839,7 @@ func _hitstop() -> void:
 
 func _on_depleted() -> void:
 	active = false
+	GoreEngine.gib(get_parent() if get_parent() else self, global_position)
 	AudioHub.play_death()
 	died.emit()
 

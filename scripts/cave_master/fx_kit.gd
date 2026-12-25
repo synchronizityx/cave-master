@@ -4,6 +4,7 @@ extends RefCounted
 ## Hand-inked sprite FX. Replaces untextured squares, diamonds, and ColorRect shards.
 
 const ROOT := "res://assets/sprites/fx/"
+static var slash_shader: Shader
 
 
 static func tex(name: String) -> Texture2D:
@@ -61,8 +62,47 @@ static func puff(host: Node, at: Vector2, sprite_name: String = "fx_dust_puff.pn
 
 
 static func slash(host: Node, at: Vector2, facing: int) -> void:
-	puff(host, at + Vector2(10.0 * float(facing), -16.0), "fx_blade_slash.png", 28.0)
+	_slash_puff(host, at + Vector2(10.0 * float(facing), -16.0), facing)
 	burst(host, at + Vector2(12.0 * float(facing), -14.0), "fx_flint_spark.png", 6)
+
+
+static func _slash_puff(host: Node, at: Vector2, facing: int) -> void:
+	if host == null:
+		return
+	var texture := tex("fx_blade_slash.png")
+	if texture == null:
+		return
+	var art := Sprite2D.new()
+	art.texture = texture
+	var size := texture.get_size()
+	if size.x > 0.0:
+		art.scale = Vector2(32.0 / size.x, 32.0 / size.y)
+	art.flip_h = facing < 0
+	art.global_position = at
+	art.z_index = 6
+	var mat := ShaderMaterial.new()
+	mat.shader = _slash_feather()
+	art.material = mat
+	host.add_child(art)
+	var tween := art.create_tween()
+	tween.tween_property(art, "modulate:a", 0.0, 0.24)
+	tween.parallel().tween_property(art, "scale", art.scale * 1.25, 0.24)
+	tween.tween_callback(art.queue_free)
+
+
+static func _slash_feather() -> Shader:
+	if slash_shader:
+		return slash_shader
+	slash_shader = Shader.new()
+	slash_shader.code = """
+shader_type canvas_item;
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV);
+	float edge = smoothstep(1.0, 0.82, UV.x) * smoothstep(0.0, 0.08, UV.x);
+	COLOR = vec4(tex.rgb, tex.a * edge);
+}
+"""
+	return slash_shader
 
 
 static func weather_tex(stage: int) -> Texture2D:
@@ -76,7 +116,7 @@ static func weather_tex(stage: int) -> Texture2D:
 		5:
 			return tex("fx_rift_mote.png")
 		_:
-			return tex("fx_torch_ember.png")
+			return tex("fx_dust_puff.png")
 
 
 static func shot_tex(tint: Color) -> Texture2D:

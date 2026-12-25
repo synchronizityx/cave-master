@@ -3,7 +3,7 @@ extends LevelStage
 
 ## Magma caverns. Axe, fire pepper, spore pods, and a pressure-plate bridge.
 
-const STONE := "res://assets/sprites/objects/stone_platform.png"
+const STONE := ""
 const GEYSER := "res://assets/sprites/objects/lava_geyser.png"
 
 var bridge: StaticBody2D

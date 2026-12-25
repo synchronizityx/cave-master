@@ -19,7 +19,7 @@ func _go() -> void:
 	game.call("_show_title")
 	await process_frame
 	var version := game.get("version_label") as Label
-	if version == null or version.text != "Cave Master v0.5.3.12 — Bronze Age Sovereign Edition":
+	if version == null or version.text != "Cave Master v0.5.313 — Bronze Age Sovereign Edition":
 		push_error("version string mismatch")
 		quit(1)
 		return
@@ -122,4 +122,7 @@ func _go() -> void:
 		quit(1)
 		return
 	print("V053_OK")
+	AudioHub.shutdown()
+	game.queue_free()
+	await create_timer(0.25).timeout
 	quit(0)

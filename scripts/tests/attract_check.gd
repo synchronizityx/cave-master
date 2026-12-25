@@ -47,6 +47,9 @@ func _go() -> void:
 					continue
 				continue
 			print("ATTRACT_OK stage=%d t=%.1f score=%d name=%s" % [reached, elapsed, RunState.score, top])
+			AudioHub.shutdown()
+			game.queue_free()
+			await create_timer(0.25).timeout
 			quit(0)
 			return
 	var level := game.get("level") as LevelStage
@@ -54,4 +57,7 @@ func _go() -> void:
 	if level and level.pauj:
 		x = level.pauj.global_position.x
 	print("ATTRACT_PROGRESS stage=%d x=%.1f deaths=%d score=%d" % [reached, x, RunState.total_deaths, RunState.score])
+	AudioHub.shutdown()
+	game.queue_free()
+	await create_timer(0.25).timeout
 	quit(1)

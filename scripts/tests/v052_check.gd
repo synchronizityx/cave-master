@@ -88,7 +88,7 @@ func _go() -> void:
 		quit(1)
 		return
 	var version := game.get("version_label") as Label
-	if version == null or version.text != "Cave Master v0.5.3.12 — Bronze Age Sovereign Edition":
+	if version == null or version.text != "Cave Master v0.5.313 — Bronze Age Sovereign Edition":
 		push_error("version string mismatch")
 		quit(1)
 		return

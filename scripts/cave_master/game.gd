@@ -157,7 +157,8 @@ func _fit_display() -> void:
 		RunState.portrait = true
 		if OS.has_feature("mobile_tester"):
 			_shape_mobile_tester_window(true)
-		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
+		if not OS.has_feature("mobile_tester"):
+			DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 		_sync_web_layout()
 	else:
 		RunState.portrait = false
@@ -272,7 +273,7 @@ func _build_hud() -> void:
 	stage_banner.add_theme_color_override("font_color", Color("f4efe4"))
 	layer.add_child(stage_banner)
 	boss_name = Label.new()
-	boss_name.position = Vector2(140, 20)
+	boss_name.position = Vector2(140, 30)
 	boss_name.size = Vector2(200, 10)
 	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	GameFont.paint_ui(boss_name, 8, true)
@@ -357,14 +358,14 @@ func _build_hud() -> void:
 	demo_label.visible = false
 	layer.add_child(demo_label)
 	boss_bar = ColorRect.new()
-	boss_bar.position = Vector2(140, 30)
+	boss_bar.position = Vector2(140, 41)
 	boss_bar.size = Vector2(200, 8)
 	boss_bar.color = Color(0.12, 0.08, 0.08, 0.85)
 	boss_bar.visible = false
 	boss_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(boss_bar)
 	boss_fill = ColorRect.new()
-	boss_fill.position = Vector2(140, 30)
+	boss_fill.position = Vector2(140, 41)
 	boss_fill.size = Vector2(200, 8)
 	boss_fill.color = Color("c43a6a")
 	boss_fill.visible = false
@@ -494,9 +495,20 @@ func _show_title() -> void:
 	prompt.mouse_filter = Control.MOUSE_FILTER_STOP
 	prompt.gui_input.connect(_on_start_prompt)
 	start_prompt = prompt
+	var scrim := Panel.new()
+	scrim.position = prompt.position - Vector2(8, 6)
+	scrim.size = prompt.size + Vector2(16, 12)
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var scrim_style := StyleBoxFlat.new()
+	scrim_style.bg_color = Color(0.05, 0.04, 0.04, 0.62)
+	scrim_style.border_color = Color(0.42, 0.34, 0.24, 0.9)
+	scrim_style.set_border_width_all(2)
+	scrim_style.set_corner_radius_all(6)
+	scrim.add_theme_stylebox_override("panel", scrim_style)
+	title_layer.add_child(scrim)
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5.3.12 — Bronze Age Sovereign Edition"
+	version_label.text = "Cave Master v0.5.313 — Bronze Age Sovereign Edition"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
 	GameFont.paint_ui(version_label, 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
@@ -1037,12 +1049,12 @@ func _layout_hud() -> void:
 	if hint_label:
 		hint_label.position = Vector2(40, 232 if not RunState.portrait else hot_y - 22.0)
 	if boss_bar:
-		var boss_y := 54.0 if _html_play() and not RunState.portrait else 30.0
+		var boss_y := 54.0 if _html_play() and not RunState.portrait else 41.0
 		boss_bar.position.y = boss_y
 		if boss_fill:
 			boss_fill.position.y = boss_y
 		if boss_name:
-			boss_name.position.y = boss_y - 12.0
+			boss_name.position.y = 30.0 if boss_y == 41.0 else boss_y - 12.0
 	if layout_button:
 		layout_button.text = "LANDSCAPE" if RunState.portrait else "PORTRAIT"
 		layout_button.position = Vector2(8, 30) if RunState.portrait else Vector2(388, 30)
@@ -1182,9 +1194,26 @@ func _start_last_warhead() -> void:
 		return
 	if title_layer:
 		title_layer.visible = false
+	if hud_layer:
+		hud_layer.visible = false
+	if story:
+		story.visible = false
+	if banner:
+		banner.visible = false
+	if debug_hud:
+		debug_hud.visible = false
+	if touch_pad:
+		touch_pad.visible = false
+		touch_pad.set_pad_visible(false)
+	if pack_ui:
+		pack_ui.visible = false
+	if level:
+		level.visible = false
+		level.process_mode = Node.PROCESS_MODE_DISABLED
 	_clear_victory_nodes()
 	var packed := load("res://scenes/last_warhead.tscn") as PackedScene
 	if packed == null:
+		_restore_after_last_warhead()
 		_show_title()
 		return
 	last_warhead = packed.instantiate()
@@ -1194,10 +1223,25 @@ func _start_last_warhead() -> void:
 	AudioHub.duck_story(true)
 
 
+func _restore_after_last_warhead() -> void:
+	if hud_layer:
+		hud_layer.visible = true
+	if debug_hud:
+		debug_hud.visible = true
+	if touch_pad:
+		touch_pad.visible = true
+	if pack_ui:
+		pack_ui.visible = true
+	if level:
+		level.visible = true
+		level.process_mode = Node.PROCESS_MODE_INHERIT
+
+
 func _end_last_warhead() -> void:
 	last_warhead = null
 	won = false
 	playing = false
+	_restore_after_last_warhead()
 	_show_title()
 
 
@@ -1556,3 +1600,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			mouse_dragged = true
 			_set_pad_run(1 if motion.position.x >= mouse_origin.x else -1)
 			pan_release = 0.2
+
+
+func _exit_tree() -> void:
+	last_warhead = null
+	level = null
+	title_layer = null
+	debug_hud = null
+	touch_pad = null
+	pack_ui = null
+	attract_bot = null
+	AudioHub.stop_theme()
+	AudioHub.stop_voice()

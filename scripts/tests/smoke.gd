@@ -45,6 +45,9 @@ func _go() -> void:
 			quit(1)
 			return
 	print("LEVELS_OK")
+	AudioHub.shutdown()
+	game.queue_free()
+	await create_timer(0.25).timeout
 	quit(0)
 
 

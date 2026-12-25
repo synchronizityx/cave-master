@@ -3,7 +3,7 @@ extends LevelStage
 
 ## Pure ice cavern. Slippery ledges, frost crystal, feather, and the Ice Golem.
 
-const STONE := "res://assets/sprites/objects/stone_platform.png"
+const STONE := ""
 const SPIKES := "res://assets/sprites/objects/bone_spikes.png"
 const CRYSTAL := "res://assets/sprites/objects/crystal_hazard.png"
 

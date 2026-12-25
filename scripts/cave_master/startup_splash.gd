@@ -48,7 +48,7 @@ func _ready() -> void:
 		logo.material = sheen_mat
 	else:
 		fallback = Label.new()
-		fallback.text = "GAMER"
+		fallback.text = "RGNz.ca"
 		fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		GameFont.paint_title(fallback, 28)
 		fallback.add_theme_color_override("font_color", Color("e07d1a"))
@@ -100,6 +100,7 @@ func _process(delta: float) -> void:
 		var planet_out := 1.0 - clampf((clock - (PLANET_AT + PLANET_HOLD - 0.18)) / 0.18, 0.0, 1.0)
 		planet.modulate.a = minf(planet_in, planet_out)
 		var pulse := 1.0 + 0.04 * sin((clock - PLANET_AT) * 8.0)
+		planet.pivot_offset = planet.size * 0.5
 		planet.scale = Vector2(pulse, pulse)
 	if not chimed and clock >= CHIME_AT:
 		chimed = true

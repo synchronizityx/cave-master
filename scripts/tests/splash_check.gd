@@ -42,4 +42,8 @@ func _go() -> void:
 		quit(1)
 		return
 	print("SPLASH_OK")
+	if is_instance_valid(splash):
+		splash.queue_free()
+	AudioHub.shutdown()
+	await create_timer(0.25).timeout
 	quit(0)

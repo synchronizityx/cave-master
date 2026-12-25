@@ -128,6 +128,9 @@ var paddle: Sprite2D
 var pulse_art: Sprite2D
 var hud: CanvasLayer
 var ticker: Label
+var help: Label
+var status: Label
+var aim_mark: Label
 var credits_box: Control
 var credit_labels: Array[Label] = []
 var nation_nodes: Array[Node2D] = []
@@ -153,8 +156,19 @@ func _ready() -> void:
 
 
 func _build() -> void:
+	var veil := CanvasLayer.new()
+	veil.layer = 60
+	add_child(veil)
+	var black := ColorRect.new()
+	black.color = Color(0, 0, 0, 1)
+	black.set_anchors_preset(Control.PRESET_FULL_RECT)
+	black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	veil.add_child(black)
+	var stage := CanvasLayer.new()
+	stage.layer = 61
+	add_child(stage)
 	world = Node2D.new()
-	add_child(world)
+	stage.add_child(world)
 	bg = Sprite2D.new()
 	bg.texture = load(ART + "bg_foggy_space.png")
 	bg.centered = false
@@ -182,12 +196,33 @@ func _build() -> void:
 	world.add_child(finale)
 
 	hud = CanvasLayer.new()
-	hud.layer = 30
+	hud.layer = 62
 	add_child(hud)
 	ticker = Label.new()
 	ticker.position = Vector2(8, 4)
+	ticker.size = Vector2(280, 12)
 	_mono(ticker, 8)
 	hud.add_child(ticker)
+	help = Label.new()
+	help.position = Vector2(8, 16)
+	help.size = Vector2(286, 22)
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_mono(help, 7)
+	help.modulate = Color(0.86, 0.86, 0.86, 0.88)
+	hud.add_child(help)
+	status = Label.new()
+	status.position = Vector2(70, 136)
+	status.size = Vector2(340, 14)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mono(status, 8)
+	status.visible = false
+	hud.add_child(status)
+	aim_mark = Label.new()
+	aim_mark.text = "+"
+	aim_mark.size = Vector2(10, 10)
+	_mono(aim_mark, 8)
+	aim_mark.modulate = Color(1, 1, 1, 0.55)
+	hud.add_child(aim_mark)
 	credits_box = Control.new()
 	credits_box.position = Vector2(300, 0)
 	credits_box.size = Vector2(172, 270)
@@ -261,8 +296,10 @@ func _reset_run() -> void:
 	flash = 0.0
 	credits_y = 280.0
 	complete.visible = false
+	status.visible = false
 	logo.visible = false
 	finale.visible = false
+	help.modulate.a = 0.88
 	bars.visible = false
 	snow.visible = false
 	fade.color.a = 0.0
@@ -325,13 +362,17 @@ func _process(delta: float) -> void:
 	bg.position.x = fmod(bg.position.x - 6.0 * delta, 24.0) - 12.0
 	overlay.position = bg.position + Vector2(0, sin(Time.get_ticks_msec() * 0.0004) * 2.0)
 	if shake > 0.0:
-		shake = maxf(shake - delta, 0.0)
-		world.position = Vector2(randf_range(-4, 4), randf_range(-3, 3)) * (shake * 8.0)
+		shake = maxf(shake - delta * 1.6, 0.0)
+		var amp := shake * 1.4
+		world.position = Vector2(sin(Time.get_ticks_msec() * 0.018) * amp, cos(Time.get_ticks_msec() * 0.015) * amp * 0.55)
 	else:
 		world.position = Vector2.ZERO
 	if flash > 0.0:
-		flash = maxf(flash - delta, 0.0)
-		glitch.color = Color(1, 1, 1, flash)
+		flash = maxf(flash - delta * 1.8, 0.0)
+		glitch.color = Color(1, 1, 1, flash * 0.28)
+	aim_mark.position = aim + Vector2(-4, -6)
+	if help:
+		help.modulate.a = maxf(help.modulate.a - delta * 0.08, 0.28)
 	match phase:
 		"play":
 			_tick_play(delta)
@@ -346,6 +387,13 @@ func _process(delta: float) -> void:
 	if host_mode and Input.is_physical_key_pressed(KEY_ESCAPE):
 		closed.emit()
 		queue_free()
+
+
+func _exit_tree() -> void:
+	if audio:
+		audio.stop()
+		audio.stream = null
+	playback = null
 
 
 func _read_aim() -> void:
@@ -417,7 +465,7 @@ func _tick_fake(delta: float) -> void:
 	if type_i < line.length() and phase_t > 0.03 * float(type_i + 1):
 		type_i += 1
 		complete.text = line.substr(0, type_i)
-	if phase_t > 0.22:
+	if phase_t > 1.15:
 		_fire_last()
 
 
@@ -432,10 +480,14 @@ func _fire_last() -> void:
 	finale.texture = _atlas(ART + "mushroom_finale.png", 0, 4)
 	finale.position = VIEW * 0.5
 	_scale_to(finale, Vector2(40, 40))
-	flash = 1.0
-	shake = 0.8
-	noise_left = 1.6
+	flash = 0.55
+	shake = 0.32
+	noise_left = 1.2
 	flatline = true
+	complete.visible = true
+	complete.text = "THE LAST COUNTRY  ·  %s" % last_tag
+	status.visible = true
+	status.text = "DISARMAMENT FAILED"
 	_beep(90.0, 0.4)
 
 
@@ -451,7 +503,6 @@ func _tick_boom(delta: float) -> void:
 	finale.texture = _atlas(ART + "mushroom_finale.png", frame, 4)
 	var zoom := 40.0 + phase_t * 220.0
 	_scale_to(finale, Vector2(zoom, zoom))
-	shake = 0.7
 	if phase_t > 0.35:
 		bars.visible = true
 		snow.visible = true
@@ -464,6 +515,7 @@ func _tick_boom(delta: float) -> void:
 		snow.visible = false
 		finale.visible = false
 		complete.visible = false
+		status.visible = false
 		logo.visible = true
 		logo.modulate.a = 1.0
 		flatline = false
@@ -473,7 +525,7 @@ func _tick_boom(delta: float) -> void:
 
 func _tick_logo(delta: float) -> void:
 	phase_t += delta
-	if phase_t > 1.4:
+	if phase_t > 1.8:
 		phase = "fade"
 		phase_t = 0.0
 
@@ -515,8 +567,16 @@ func _refresh_nation(index: int) -> void:
 	elif int(nation.left) <= 0:
 		frame = 3
 	silo.texture = _atlas(ART + "silo_states.png", frame, 4)
-	tag.text = "%s %d" % [nation.tag, nation.left]
-	tag.modulate = Color(0.7, 0.7, 0.7) if int(nation.left) <= 0 else Color.WHITE
+	var left := int(nation.left)
+	if left <= 0:
+		tag.text = "%s  CLEAR" % nation.tag
+		tag.modulate = Color(0.62, 0.62, 0.62)
+	elif _armed_count() == 1:
+		tag.text = "%s  LAST %d" % [nation.tag, left]
+		tag.modulate = Color(1.0, 0.92, 0.72)
+	else:
+		tag.text = "%s  %d" % [nation.tag, left]
+		tag.modulate = Color.WHITE
 
 
 func _refresh_look() -> void:
@@ -532,7 +592,13 @@ func _refresh_look() -> void:
 
 
 func _refresh_hud() -> void:
-	ticker.text = "WARHEADS  %02d" % _warheads_left()
+	var armed := _armed_count()
+	ticker.text = "LAST WARHEAD    SILOS %d    WARHEADS %02d" % [armed, _warheads_left()]
+	if help:
+		if armed <= 1:
+			help.text = "One silo is still armed. Bounce the warhead into it."
+		else:
+			help.text = "Move the paddle. Bounce the warhead into a silo to disarm it."
 
 
 func _burst(at: Vector2) -> void:
@@ -585,8 +651,6 @@ func _paint_snow() -> void:
 		view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		snow.add_child(view)
 	(snow.get_node("Snow") as TextureRect).texture = ImageTexture.create_from_image(img)
-	if randf() < 0.4:
-		world.position.x += randf_range(-6, 6)
 
 
 func _beep(hz: float, dur: float) -> void:

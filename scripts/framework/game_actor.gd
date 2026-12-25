@@ -35,3 +35,5 @@ func apply_gravity(delta: float) -> void:
 func _on_hit(amount: int, knockback: Vector2) -> void:
 	health.damage(amount)
 	velocity = knockback
+	var host := get_parent()
+	GoreEngine.spray(host if host else self, global_position + Vector2(0, -10), knockback, amount)

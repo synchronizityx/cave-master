@@ -6,12 +6,13 @@ extends LevelStage
 signal boss_changed(current: int, maximum: int)
 signal handprints_ready
 
-const STONE := "res://assets/sprites/objects/stone_platform.png"
+const STONE := ""
 const SPIKES := "res://assets/sprites/objects/bone_spikes.png"
 const CRYSTAL := "res://assets/sprites/objects/crystal_hazard.png"
 
 var boss: AbyssalBoss
 var reveal_done: bool = false
+var boss_bar_live: bool = false
 
 
 func _ready() -> void:
@@ -52,7 +53,6 @@ func _ready() -> void:
 	add_child(boss)
 	boss.health.changed.connect(_on_boss_health)
 	boss.defeated.connect(_on_boss_down)
-	boss_changed.emit(boss.health.current, boss.health.maximum)
 	dress_stage(5)
 	solid(1660, 230, 90, 16, Color("3a3438"), STONE)
 	add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(1672, 230), Vector2(22, 34), -2)
@@ -91,8 +91,16 @@ func _spawn_reptoid(at: Vector2) -> void:
 	add_child(foe)
 
 
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if boss and pauj and not boss_bar_live and pauj.position.x >= boss.position.x - 420.0:
+		boss_bar_live = true
+		boss_changed.emit(boss.health.current, boss.health.maximum)
+
+
 func _on_boss_health(current: int, maximum: int) -> void:
-	boss_changed.emit(current, maximum)
+	if boss_bar_live:
+		boss_changed.emit(current, maximum)
 
 
 func _on_boss_down() -> void:

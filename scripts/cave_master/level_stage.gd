@@ -30,12 +30,13 @@ var rift_portal_at: Vector2 = Vector2.ZERO
 func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: String = "") -> void:
 	var wood := prop_path.ends_with("wood_platform.png") or prop_path.ends_with("wooden_bridge.png") or prop_path.ends_with("crumbling_ledge.png") or prop_path.ends_with("floating_stone_platform.png")
 	var stone := prop_path.ends_with("stone_platform.png")
+	var biome_ledge := prop_path == "" and h <= 36.0
 	var boulder := prop_path.ends_with("boulder.png")
 	var log := prop_path.ends_with("fallen_log.png")
 	var collider_w := w
 	var collider_h := h
 	var collider_shift := Vector2.ZERO
-	if (wood or stone) and h <= 36.0:
+	if (wood or stone or biome_ledge) and h <= 36.0:
 		collider_h = minf(8.0, h)
 	elif boulder:
 		collider_w = w * 0.62
@@ -60,7 +61,7 @@ func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: Stri
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(collider_w, collider_h)
 		shape.shape = rect
-		if (wood or stone) and h <= 36.0:
+		if (wood or stone or biome_ledge) and h <= 36.0:
 			shape.one_way_collision = true
 			shape.one_way_collision_margin = 2.0
 	body.add_child(shape)
@@ -103,11 +104,18 @@ func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: Stri
 		poly.visible = false
 		var tile := Sprite2D.new()
 		tile.texture = tex
+		var tex_size := tex.get_size()
 		tile.centered = false
 		tile.region_enabled = true
-		tile.region_rect = Rect2(0, 0, w, collider_h)
 		tile.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-		tile.position = Vector2(-w * 0.5, -collider_h * 0.5)
+		if tex_size.x > 0.0 and tex_size.y > 0.0:
+			var sy := h / tex_size.y
+			tile.region_rect = Rect2(0, 0, w / sy, tex_size.y)
+			tile.scale = Vector2(sy, sy)
+			tile.position = Vector2(-w * 0.5, (y + h) - body.position.y - h)
+		else:
+			tile.region_rect = Rect2(0, 0, w, collider_h)
+			tile.position = Vector2(-w * 0.5, -collider_h * 0.5)
 		body.add_child(tile)
 	add_child(body)
 
@@ -425,12 +433,13 @@ func burst(at: Vector2, color: Color) -> void:
 func leave_handprint(at: Vector2, three_finger: bool) -> void:
 	var mark := Node2D.new()
 	mark.position = at
-	mark.z_index = 2
+	mark.z_index = -1
+	mark.modulate = Color(1, 1, 1, 0.42)
 	var palm := Polygon2D.new()
 	palm.polygon = PackedVector2Array([
 		Vector2(-5, -2), Vector2(5, -2), Vector2(6, 6), Vector2(-6, 6)
 	])
-	palm.color = Color(0.72, 0.38, 0.18, 0.85) if not three_finger else Color(0.45, 0.28, 0.22, 0.9)
+	palm.color = Color(0.38, 0.28, 0.22, 0.55) if not three_finger else Color(0.28, 0.24, 0.22, 0.5)
 	mark.add_child(palm)
 	var fingers := 3 if three_finger else 4
 	for i in fingers:
@@ -631,8 +640,13 @@ func add_weather(stage: int) -> void:
 	var weather_tex := FxKit.weather_tex(stage)
 	if weather_tex:
 		bits.texture = weather_tex
-		bits.scale_amount_min = 0.16
-		bits.scale_amount_max = 0.28
+		if stage <= 1:
+			bits.scale_amount_min = 0.05
+			bits.scale_amount_max = 0.09
+			bits.color = Color(0.92, 0.82, 0.42, 0.28) if stage == 0 else Color(0.62, 0.82, 0.48, 0.26)
+		else:
+			bits.scale_amount_min = 0.16
+			bits.scale_amount_max = 0.28
 	add_child(bits)
 	var follow := bits
 	set_meta("weather", follow)
