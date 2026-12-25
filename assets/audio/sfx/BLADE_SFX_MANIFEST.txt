@@ -1,0 +1,17 @@
+CAVE MASTER v0.5.1 - FLINT KATANA EDITION - BLADE SFX
+Generated with ElevenLabs sound effects v3, blended with ffmpeg.
+Layer A = prehistoric base (flint / obsidian / bone). Layer B = katana / shuriken metallic ear-candy,
+high-passed and set 15 dB (dagger 15.5 dB) below Layer A in active RMS, onset aligned 8 ms after the base onset.
+All files: Ogg Vorbis q5, 44.1 kHz stereo, silence-trimmed, ~-16 LUFS integrated.
+
+blade_swing_axe.ogg       heavy flint hand-axe whoosh + faint katana draw-sing
+blade_swing_dagger.ogg    quick obsidian knife slash + faint razor steel shimmer
+blade_throw_shuriken.ogg  bone/flint throwing launch whoosh + faint spinning shuriken whirr
+blade_draw_equip.ogg      flint/obsidian blade drawn from leather/bone sheath + faint katana unsheathe ring (peak-limited)
+blade_crit_slice.ogg      obsidian cleave impact + faint resonant samurai steel cut shimmer
+
+Suggested wiring (audio_hub.gd): when RunState.weapon is "axe" or "obsidian",
+  swing  -> blade_swing_axe / blade_swing_dagger instead of club_whoosh
+  slam   -> blade_crit_slice on hit
+  throw of axe/spear -> blade_throw_shuriken
+  equip  -> blade_draw_equip alongside or instead of weapon_equip

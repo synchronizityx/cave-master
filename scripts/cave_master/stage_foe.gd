@@ -61,21 +61,25 @@ func _configure() -> void:
 			body_size = Vector2(28, 12)
 			hp = 2
 			mode = "chase"
+			voice = "enemy_reptoid_snarl.ogg"
 		"obsidian_imp":
 			art_path = "res://assets/sprites/enemies/obsidian_imp.png"
 			body_size = Vector2(22, 22)
 			hp = 3
 			mode = "melee"
+			voice = "enemy_reptoid_snarl.ogg"
 		"magma_crawler":
 			art_path = "res://assets/sprites/enemies/magma_crawler.png"
 			body_size = Vector2(28, 18)
 			hp = 3
 			mode = "spit"
+			voice = "enemy_snake_hiss.ogg"
 		"fire_elemental":
 			art_path = "res://assets/sprites/enemies/fire_elemental.png"
 			body_size = Vector2(18, 26)
 			hp = 2
 			mode = "hover"
+			voice = "enemy_plant_chomp.ogg"
 		"frost_spider":
 			art_path = "res://assets/sprites/enemies/frost_spider.png"
 			body_size = Vector2(26, 18)
@@ -87,6 +91,7 @@ func _configure() -> void:
 			body_size = Vector2(26, 14)
 			hp = 2
 			mode = "walk"
+			voice = "enemy_ice_golem.ogg"
 		"ice_worm":
 			art_path = "res://assets/sprites/enemies/ice_worm.png"
 			body_size = Vector2(22, 28)
@@ -98,6 +103,7 @@ func _configure() -> void:
 			body_size = Vector2(26, 16)
 			hp = 2
 			mode = "spit"
+			voice = "enemy_snake_hiss.ogg"
 		"swarming_wasp":
 			art_path = "res://assets/sprites/enemies/swarming_wasp.png"
 			body_size = Vector2(22, 20)
@@ -109,11 +115,13 @@ func _configure() -> void:
 			body_size = Vector2(30, 14)
 			hp = 3
 			mode = "spit"
+			voice = "enemy_snake_hiss.ogg"
 		"insectoid_drone":
 			art_path = "res://assets/sprites/enemies/insectoid_drone.png"
 			body_size = Vector2(22, 20)
 			hp = 2
 			mode = "fly"
+			voice = "enemy_bat_screech.ogg"
 		"abyssal_crawler":
 			art_path = "res://assets/sprites/enemies/abyssal_crawler.png"
 			body_size = Vector2(28, 14)

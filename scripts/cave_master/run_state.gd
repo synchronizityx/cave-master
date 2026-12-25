@@ -31,6 +31,13 @@ static var auto_run: bool = false
 static var web_touch: bool = false
 static var score: int = 0
 static var winters_seen: bool = false
+static var rifts_found: Dictionary = {}
+static var rift_find_played: bool = false
+static var rift_all_played: bool = false
+static var in_rift: bool = false
+static var rift_peace: bool = false
+static var using_gamepad: bool = false
+const RIFT_ALL_THRESHOLD := 3
 
 
 static func begin_run() -> void:
@@ -55,6 +62,11 @@ static func begin_run() -> void:
 	combo_time = 0.0
 	score = 0
 	winters_seen = false
+	rifts_found.clear()
+	rift_find_played = false
+	rift_all_played = false
+	in_rift = false
+	rift_peace = false
 	run_active = true
 	var pack := pack_node()
 	if pack:
@@ -93,7 +105,7 @@ static func spawn_point(fallback: Vector2) -> Vector2:
 
 
 static func add_score(amount: int) -> void:
-	if amount == 0 or attract:
+	if amount == 0:
 		return
 	score = maxi(score + amount, 0)
 

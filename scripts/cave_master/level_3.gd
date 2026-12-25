@@ -13,7 +13,7 @@ var boss: IceGolem
 
 
 func _ready() -> void:
-	level_width = 3600.0
+	level_width = 7200.0
 	level_height = 420.0
 	kill_y = 440.0
 	exit_open = false
@@ -25,7 +25,7 @@ func _ready() -> void:
 	drop_fangs(Vector2(150, 316), 8)
 	add_ice(0, 328, 300, 16)
 	solid(-20, 0, 20, 420, Color("6a90a4"))
-	solid(3600, 0, 20, 420, Color("6a90a4"))
+	solid(7200, 0, 20, 420, Color("6a90a4"))
 	_ice_ledge(360, 300, 120)
 	_ice_ledge(540, 260, 110)
 	_ice_ledge(710, 300, 130)
@@ -39,8 +39,11 @@ func _ready() -> void:
 	_ice_ledge(2220, 320, 140)
 	_ice_ledge(2420, 280, 120)
 	_ice_ledge(2600, 320, 140)
-	solid(2800, 340, 800, 50, Color("8eb4c8"), STONE)
-	add_ice(2800, 328, 800, 16)
+	solid(2800, 340, 200, 50, Color("8eb4c8"), STONE)
+	add_ice(2800, 328, 200, 16)
+	_extend_ice()
+	solid(6400, 340, 800, 50, Color("8eb4c8"), STONE)
+	add_ice(6400, 328, 800, 16)
 	add_hazard(Vector2(420, 292), Vector2(40, 16), 1, false, Color("d8e8f0"), SPIKES)
 	add_hazard(Vector2(770, 280), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
 	add_hazard(Vector2(1130, 302), Vector2(40, 16), 1, false, Color("d8e8f0"), SPIKES)
@@ -50,6 +53,7 @@ func _ready() -> void:
 	add_item(Vector2(1320, 254), "feather")
 	add_item(Vector2(1900, 304), "charm")
 	add_prop("campfire", Vector2(2920, 340))
+	add_prop("campfire", Vector2(6560, 340))
 	add_torch(Vector2(80, 340))
 	add_torch(Vector2(3000, 340))
 	add_torch(Vector2(3400, 340))
@@ -63,11 +67,49 @@ func _ready() -> void:
 	_spawn_bat(Vector2(1600, 190))
 	_spawn_bat(Vector2(2300, 200))
 	boss = IceGolem.new()
-	boss.position = Vector2(3180, 339)
+	boss.position = Vector2(6780, 339)
 	add_child(boss)
 	boss.defeated.connect(_on_boss_down)
-	add_exit(Vector2(3480, 308), Vector2(36, 52), Color("2a1c16"))
+	add_exit(Vector2(7080, 308), Vector2(36, 52), Color("2a1c16"))
 	dress_stage(3)
+	_ice_ledge(2860, 220, 90)
+	add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(2872, 220), Vector2(22, 34), -2)
+	add_portal("rift_samurai", Vector2(2910, 220))
+
+
+func _extend_ice() -> void:
+	_ice_ledge(3080, 300, 110)
+	_ice_ledge(3280, 260, 90)
+	_ice_ledge(3460, 300, 100)
+	_ice_ledge(3660, 250, 80)
+	_ice_ledge(3840, 300, 110)
+	_ice_ledge(4040, 270, 90)
+	_ice_ledge(4240, 310, 120)
+	_ice_ledge(4460, 260, 80)
+	_ice_ledge(4640, 300, 110)
+	_ice_ledge(4860, 250, 80)
+	_ice_ledge(5040, 300, 120)
+	_ice_ledge(5260, 270, 90)
+	_ice_ledge(5460, 310, 110)
+	_ice_ledge(5680, 260, 80)
+	_ice_ledge(5860, 300, 120)
+	_ice_ledge(6080, 280, 100)
+	_ice_ledge(6280, 310, 90)
+	add_hazard(Vector2(3320, 252), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
+	add_hazard(Vector2(4500, 252), Vector2(40, 16), 1, false, Color("d8e8f0"), SPIKES)
+	add_hazard(Vector2(5720, 252), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
+	add_decor("res://assets/sprites/objects/crystal_jump_pillar.png", Vector2(3900, 300), Vector2(16, 40), -2)
+	add_decor("res://assets/sprites/objects/obsidian_ruin_gate.png", Vector2(5100, 340), Vector2(34, 42), -2)
+	_spawn_reptoid(Vector2(3500, 299))
+	_spawn_reptoid(Vector2(4700, 299))
+	_spawn_reptoid(Vector2(5900, 299))
+	_spawn_bat(Vector2(4100, 190))
+	_spawn_bat(Vector2(5400, 180))
+	add_foe("frost_spider", Vector2(3320, 259))
+	add_foe("frost_leech_slug", Vector2(4280, 309))
+	add_foe("ice_worm", Vector2(5500, 309))
+	add_item(Vector2(3680, 234), "charm")
+	add_item(Vector2(6080, 264), "berries")
 
 
 func _ice_ledge(x: float, y: float, w: float) -> void:

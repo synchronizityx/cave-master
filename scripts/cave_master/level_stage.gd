@@ -16,6 +16,12 @@ var platform_tex: Texture2D
 var sky_bits: Array[Sprite2D] = []
 var ground_art_visible: bool = true
 var portrait_ext: Sprite2D
+var rift_room: TimeRiftRoom
+var rift_return: Vector2 = Vector2.ZERO
+var rift_saved_width: float = 480.0
+var rift_saved_height: float = 270.0
+var stage_nodes_hidden: Array[CanvasItem] = []
+var attract_safe: Vector2 = Vector2.ZERO
 
 
 func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: String = "") -> void:
@@ -296,7 +302,10 @@ func add_item(at: Vector2, kind: String, amount: float = 1.0) -> void:
 			file = "raptor_feather_pickup.png"
 		"meat":
 			file = "dino_steak_pickup.png"
-	add_pickup(at, kind, amount, "res://assets/sprites/items/" + file)
+	var item := Pickup.new()
+	item.position = at
+	add_child(item)
+	item.call_deferred("setup", kind, amount, "res://assets/sprites/items/" + file)
 
 
 func add_prop(kind: String, floor_at: Vector2) -> WorldProp:
@@ -319,7 +328,7 @@ func drop_fangs(at: Vector2, amount: int) -> void:
 	var coin := FangPickup.new()
 	coin.position = at
 	add_child(coin)
-	coin.setup(amount)
+	coin.call_deferred("setup", amount)
 
 
 func note_combo(at: Vector2, text: String) -> void:
@@ -334,7 +343,7 @@ func popup(at: Vector2, text: String) -> void:
 	var label := Label.new()
 	label.text = text
 	label.position = at + Vector2(-16, -28)
-	label.add_theme_font_size_override("font_size", 8)
+	GameFont.paint(label, 8)
 	label.add_theme_color_override("font_color", Color("fff4d0"))
 	label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	label.add_theme_constant_override("outline_size", 2)
@@ -469,8 +478,15 @@ func _process(_delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if pauj and pauj.is_on_floor() and pauj.health.current > 0:
+		attract_safe = pauj.global_position
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
-		pauj.kill(true)
+		if RunState.attract and attract_safe != Vector2.ZERO:
+			pauj.global_position = attract_safe + Vector2(-42, 0)
+			pauj.velocity = Vector2.ZERO
+			Input.action_release("jump")
+		else:
+			pauj.kill(true)
 
 
 func add_decor(path: String, at: Vector2, draw: Vector2, z: int = -1) -> Sprite2D:
@@ -587,6 +603,82 @@ func add_trap(kind: String, at: Vector2) -> StageTrap:
 	return trap
 
 
+func add_portal(rift_id: String, at: Vector2) -> TimePortal:
+	var portal := TimePortal.new()
+	add_child(portal)
+	portal.setup(rift_id, at)
+	return portal
+
+
+func enter_rift(rift_id: String, from: Vector2) -> void:
+	if rift_room or pauj == null:
+		return
+	rift_return = from
+	rift_saved_width = level_width
+	rift_saved_height = level_height
+	RunState.in_rift = true
+	if not RunState.rift_find_played:
+		RunState.rift_find_played = true
+		AudioHub.play_voice("rift_find.ogg")
+	_hide_stage_for_rift()
+	rift_room = TimeRiftRoom.new()
+	rift_room.position = Vector2(rift_saved_width + 640.0, 0)
+	add_child(rift_room)
+	rift_room.setup(rift_id)
+	rift_room.returned.connect(_leave_rift)
+	pauj.global_position = rift_room.position + Vector2(48, TimeRiftRoom.FLOOR_Y - 1.0)
+	pauj.velocity = Vector2.ZERO
+	if pauj.camera:
+		pauj.camera.limit_left = int(rift_room.position.x)
+		pauj.camera.limit_right = int(rift_room.position.x + 480.0)
+		pauj.camera.limit_top = 0
+		pauj.camera.limit_bottom = 270
+	var voice := rift_room.voice_file()
+	if voice != "":
+		AudioHub.play_voice(voice)
+
+
+func _leave_rift() -> void:
+	if rift_room == null or pauj == null:
+		return
+	var rift_id := rift_room.rift_id
+	RunState.rifts_found[rift_id] = true
+	RunState.in_rift = false
+	RunState.rift_peace = false
+	AudioHub.play_voice("rift_return.ogg")
+	if RunState.rifts_found.size() >= RunState.RIFT_ALL_THRESHOLD and not RunState.rift_all_played:
+		RunState.rift_all_played = true
+		AudioHub.play_voice("rift_all3.ogg")
+	drop_fangs(rift_return + Vector2(0, -16), 24)
+	RunState.add_score(400)
+	popup(rift_return, "RIFT BONUS")
+	pauj.global_position = rift_return
+	pauj.velocity = Vector2.ZERO
+	level_width = rift_saved_width
+	level_height = rift_saved_height
+	pauj.set_camera_limits(level_width, level_height)
+	rift_room.queue_free()
+	rift_room = null
+	_show_stage_after_rift()
+
+
+func _hide_stage_for_rift() -> void:
+	stage_nodes_hidden.clear()
+	for child in get_children():
+		if child == pauj or child == rift_room:
+			continue
+		if child is CanvasItem and (child as CanvasItem).visible:
+			(child as CanvasItem).visible = false
+			stage_nodes_hidden.append(child as CanvasItem)
+
+
+func _show_stage_after_rift() -> void:
+	for node in stage_nodes_hidden:
+		if is_instance_valid(node):
+			node.visible = true
+	stage_nodes_hidden.clear()
+
+
 func dress_stage(stage: int) -> void:
 	match stage:
 		0:
@@ -614,17 +706,21 @@ func dress_stage(stage: int) -> void:
 			add_miniboss("giant_lilypad_trap", Vector2(1680, 519))
 			add_trap("wood_ladder", Vector2(360, 520))
 			add_trap("crumbling_ledge", Vector2(1480, 430))
-			add_trap("stone_lever", Vector2(1760, 520))
+			var lever := add_trap("stone_lever", Vector2(1760, 520))
+			var secret := add_bridge(1820, 470, 90)
+			lever.linked = secret
+			add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(1860, 470), Vector2(22, 34), -2)
+			add_portal("rift_pyramids", Vector2(1888, 470))
 		2:
 			add_decor("res://assets/sprites/objects/obsidian_crystals.png", Vector2(260, 220), Vector2(28, 36), -2)
 			add_decor("res://assets/sprites/objects/smelter_pot.png", Vector2(3180, 220), Vector2(24, 34), -2)
 			add_glow(Vector2(260, 190), Color("ff6a2a"), 0.7, 0.5)
 			add_glow(Vector2(3180, 190), Color("ff8a3a"), 0.75, 0.48)
-			add_foe("fire_salamander", Vector2(620, 195))
-			add_foe("obsidian_imp", Vector2(980, 175))
-			add_foe("magma_crawler", Vector2(1500, 195))
+			add_foe("fire_salamander", Vector2(590, 167))
+			add_foe("obsidian_imp", Vector2(950, 175))
+			add_foe("magma_crawler", Vector2(1520, 195))
 			add_foe("fire_elemental", Vector2(1900, 120))
-			add_miniboss("magma_goliath", Vector2(2680, 175))
+			add_miniboss("magma_goliath", Vector2(2660, 175))
 			add_trap("obsidian_crystals", Vector2(820, 196))
 			add_trap("rolling_spiked_boulder", Vector2(2100, 176))
 		3:
@@ -633,10 +729,10 @@ func dress_stage(stage: int) -> void:
 			add_decor("res://assets/sprites/objects/frozen_bones.png", Vector2(3040, 340), Vector2(22, 32), -2)
 			add_glow(Vector2(2860, 310), Color("9ad8ff"), 0.7, 0.46)
 			add_fauna("cave_caterpillar", Vector2(160, 338))
-			add_foe("frost_spider", Vector2(620, 299))
-			add_foe("frost_leech_slug", Vector2(1100, 309))
-			add_foe("ice_worm", Vector2(1900, 319))
-			add_miniboss("frost_wight_shaman", Vector2(2480, 279))
+			add_foe("frost_spider", Vector2(590, 259))
+			add_foe("frost_leech_slug", Vector2(1120, 309))
+			add_foe("ice_worm", Vector2(1880, 319))
+			add_miniboss("frost_wight_shaman", Vector2(2470, 279))
 			add_miniboss("yeti_brute", Vector2(2920, 339))
 			add_trap("hanging_icicles", Vector2(900, 40))
 			add_trap("ice_spikes", Vector2(1700, 280))
@@ -646,11 +742,11 @@ func dress_stage(stage: int) -> void:
 			add_fauna("toxic_larva", Vector2(300, 338))
 			add_fauna("acid_worker_ant", Vector2(1500, 298))
 			add_fauna("cave_caterpillar", Vector2(3000, 338))
-			add_foe("acid_ant_soldier", Vector2(640, 299))
+			add_foe("acid_ant_soldier", Vector2(740, 299))
 			add_foe("swarming_wasp", Vector2(1100, 200))
-			add_foe("toxic_spitter_beetle", Vector2(1700, 259))
+			add_foe("toxic_spitter_beetle", Vector2(1670, 259))
 			add_foe("insectoid_drone", Vector2(2300, 190))
-			add_miniboss("brood_mother_scavenger", Vector2(2680, 299))
+			add_miniboss("brood_mother_scavenger", Vector2(2640, 259))
 			add_trap("toxic_brambles", Vector2(1280, 300))
 			add_trap("insectoid_egg_sac", Vector2(1980, 300))
 		_:

@@ -1,0 +1,64 @@
+CAVE MASTER — TIME-RIFT MYSTERY DIMENSIONS & STAGE-EXTENSION ART PACK
+=====================================================================
+17 files. All PNGs are RGBA. Environment panoramas are 1920x1080 and horizontally seamless
+(column 0 connects to column 1919). Foreground strips and sprites have true alpha transparency.
+
+Display scale note (same as the stage panoramas): 1920x1080 art shown at scale 0.25 = 480x270.
+Parallax2D repeat_size = Vector2(480, 0) for the rift BG/FG layers.
+
+------------------------------------------------------------
+PURPLE TIME PORTALS
+------------------------------------------------------------
+res://assets/sprites/rifts/purple_time_portal.png
+  512x128 RGBA, 4 horizontal frames of 128x128. Swirling violet time-rift tear.
+  Play at 8-10 FPS, loop. Place in hidden alcoves.
+
+res://assets/sprites/rifts/rift_return_beacon.png
+  128x160 RGBA. Pale-gold / violet exit arch that returns Pauj to the prehistoric cave.
+  Place at the far end of each mystery rift.
+
+------------------------------------------------------------
+5 MYSTERY TIME-RIFT DIMENSIONS (BG + FG)
+------------------------------------------------------------
+RIFT 1 — Ancient Sun-Pyramids (~2500 BC)
+  res://assets/environments/rifts/rift_pyramids_bg.png   1920x1080 RGBA opaque, horizontally seamless
+  res://assets/environments/rifts/rift_pyramids_fg.png   1920x1080 RGBA transparent, bottom ~25-30%
+  Placement: hidden alcove in Level 1 (Sunken Jungle).
+
+RIFT 2 — Feudal Moonlit Pagoda (~1600 AD)
+  res://assets/environments/rifts/rift_samurai_bg.png    1920x1080 RGBA opaque, horizontally seamless
+  res://assets/environments/rifts/rift_samurai_fg.png    1920x1080 RGBA transparent, bottom ~25-30%
+  Placement: hidden alcove in Level 3 (Pure Ice Cavern).
+
+RIFT 3 — Distant Future Overgrown Neon Ruins (~2199 AD)
+  res://assets/environments/rifts/rift_future_bg.png     1920x1080 RGBA opaque, horizontally seamless
+  res://assets/environments/rifts/rift_future_fg.png     1920x1080 RGBA transparent, bottom ~25-30%
+  Placement: hidden alcove in Level 4 or Level 5.
+
+RIFT 4 — AI Datacenter
+  res://assets/environments/rifts/rift_datacenter_bg.png 1920x1080 RGBA opaque, horizontally seamless
+  res://assets/environments/rifts/rift_datacenter_fg.png 1920x1080 RGBA transparent, bottom ~25-30%
+  Placement: hidden alcove in a later stage (Level 4 or Level 5), optional.
+  Flavor: a barely noticeable status quirk after visiting is fine; keep it subtle.
+
+RIFT 5 — 1999 Family Room — Pauj's Future Descendant
+  res://assets/environments/rifts/rift_1999_bg.png       1920x1080 RGBA opaque, horizontally seamless
+  res://assets/environments/rifts/rift_1999_fg.png       1920x1080 RGBA transparent, bottom ~25-30%
+  Cozy late-90s suburban family room: wood paneling, plaid sofa, floor lamp, framed family photos,
+  beige 1999 HP Pavilion tower and CRT, kid with messy hair (Pauj's future descendant) playing a
+  tiny cave platformer, faint violet rift shimmer in the upper-left corner.
+  Placement: hidden alcove, optional secret.
+  Gameplay note from Jon: in this zone fighting controls are disabled. Pauj can only pat the kid
+  on the back, and he only says "nice".
+
+------------------------------------------------------------
+4 STAGE-EXTENSION SET PIECES
+------------------------------------------------------------
+res://assets/sprites/objects/ancient_bone_bridge.png     256x96  RGBA  rib-post and rope bridge segment for chasm crossings
+res://assets/sprites/objects/obsidian_ruin_gate.png     192x224 RGBA  carved arch with amber/violet glyphs, milestones and rift alcoves
+res://assets/sprites/objects/crystal_jump_pillar.png    96x192  RGBA  glowing crystal column for vertical platforming
+res://assets/sprites/objects/glowing_rift_monolith.png  128x192 RGBA  cracked obsidian standing stone with violet rift veins; landmark that a hidden Purple Portal is nearby
+
+Use these fresh set pieces when doubling the length of Levels 0-5 so extended segments are not only repeated old props.
+
+Foreground strips are decorative parallax only. Keep gameplay collision on the existing terrain.

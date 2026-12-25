@@ -50,6 +50,8 @@ func write_save() -> bool:
 		"intro_seen": RunState.intro_seen,
 		"cards_seen": RunState.cards_seen.duplicate(),
 		"club_in_hand": RunState.club_in_hand,
+		"winters_seen": RunState.winters_seen,
+		"rifts_found": RunState.rifts_found.duplicate(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if file == null:
@@ -89,6 +91,10 @@ func apply_save(data: Dictionary) -> int:
 	RunState.intro_seen = bool(data.get("intro_seen", true))
 	RunState.score = int(data.get("score", 0))
 	RunState.club_in_hand = bool(data.get("club_in_hand", true))
+	RunState.winters_seen = bool(data.get("winters_seen", false))
+	var rifts: Variant = data.get("rifts_found", {})
+	if typeof(rifts) == TYPE_DICTIONARY:
+		RunState.rifts_found = rifts
 	var cards: Variant = data.get("cards_seen", {})
 	if typeof(cards) == TYPE_DICTIONARY:
 		RunState.cards_seen = cards
@@ -135,13 +141,19 @@ func load_scores() -> Array:
 	var parsed: Variant = JSON.parse_string(file.get_as_text())
 	if typeof(parsed) != TYPE_ARRAY or parsed.is_empty():
 		return DEFAULT_SCORES.duplicate(true)
-	return parsed
+	var rows: Array = parsed
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return int(a.get("score", 0)) > int(b.get("score", 0))
+	)
+	return rows
 
 
 func qualifies(score: int) -> bool:
+	if score <= 0:
+		return false
 	var rows := load_scores()
 	if rows.size() < 10:
-		return score > 0
+		return true
 	var last: Dictionary = rows[rows.size() - 1]
 	return score > int(last.get("score", 0))
 

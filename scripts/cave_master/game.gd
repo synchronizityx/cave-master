@@ -72,10 +72,21 @@ var hud_layer: CanvasLayer
 var hud_bar: ColorRect
 var layout_button: Button
 var portrait_shell: PortraitShell
+var pause_label: Label
+var hint_label: Label
+var boot: BootTerminal
+var victory_nodes: Array[Node] = []
+var hint_moved: bool = false
+var hint_jumped: bool = false
+var hint_swung: bool = false
+var pan_accum: Vector2 = Vector2.ZERO
+var pan_driving: bool = false
+var score_glyphs: Array[Button] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameFont.apply_window(get_window())
 	_build_hud()
 	touch_pad = TouchPad.new()
 	touch_pad.context_tapped.connect(_on_context_tap)
@@ -94,7 +105,18 @@ func _ready() -> void:
 	if DisplayServer.get_name() == "headless":
 		_begin_run(0)
 	else:
-		_show_title()
+		_run_boot()
+
+
+func _run_boot() -> void:
+	boot = BootTerminal.new()
+	add_child(boot)
+	boot.finished.connect(_after_boot)
+
+
+func _after_boot() -> void:
+	boot = null
+	_show_title()
 
 
 func _fit_display() -> void:
@@ -278,7 +300,7 @@ func _build_hud() -> void:
 	banner.position = Vector2(40, 110)
 	banner.size = Vector2(400, 50)
 	banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	banner.add_theme_font_size_override("font_size", 14)
+	GameFont.paint(banner, 14, true)
 	banner.add_theme_color_override("font_color", Color("fff6e4"))
 	banner.add_theme_color_override("font_outline_color", Color("1a100c"))
 	banner.add_theme_constant_override("outline_size", 3)
@@ -289,7 +311,7 @@ func _build_hud() -> void:
 	story.size = Vector2(408, 64)
 	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	story.add_theme_font_size_override("font_size", 12)
+	GameFont.paint(story, 12)
 	story.add_theme_color_override("font_color", Color("fff6e4"))
 	story.add_theme_color_override("font_outline_color", Color("1a100c"))
 	story.add_theme_constant_override("outline_size", 3)
@@ -304,6 +326,27 @@ func _build_hud() -> void:
 	layout_button.pressed.connect(_toggle_layout)
 	layout_button.visible = false
 	layer.add_child(layout_button)
+	pause_label = Label.new()
+	pause_label.text = "PAUSED"
+	pause_label.position = Vector2(160, 118)
+	pause_label.size = Vector2(160, 28)
+	pause_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint(pause_label, 22, true)
+	pause_label.add_theme_color_override("font_color", Color("fff6e4"))
+	pause_label.add_theme_color_override("font_outline_color", Color("1a100c"))
+	pause_label.add_theme_constant_override("outline_size", 4)
+	pause_label.visible = false
+	layer.add_child(pause_label)
+	hint_label = Label.new()
+	hint_label.position = Vector2(40, 232)
+	hint_label.size = Vector2(400, 28)
+	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint_label.add_theme_font_size_override("font_size", 9)
+	hint_label.add_theme_color_override("font_color", Color("fff6e4"))
+	hint_label.add_theme_color_override("font_outline_color", Color("1a100c"))
+	hint_label.add_theme_constant_override("outline_size", 2)
+	hint_label.visible = false
+	layer.add_child(hint_label)
 	vignette = ColorRect.new()
 	vignette.color = Color(0.04, 0.02, 0.02, 0.18)
 	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -314,6 +357,7 @@ func _build_hud() -> void:
 
 
 func _show_title() -> void:
+	_clear_victory_nodes()
 	playing = false
 	won = false
 	RunState.attract = false
@@ -356,7 +400,7 @@ func _show_title() -> void:
 	var name_label := Label.new()
 	name_label.text = "CAVE MASTER"
 	name_label.position = Vector2(200, 58)
-	name_label.add_theme_font_size_override("font_size", 28)
+	GameFont.paint(name_label, 28, true)
 	name_label.add_theme_color_override("font_color", Color("fff4d8"))
 	name_label.add_theme_color_override("font_outline_color", Color("2a1810"))
 	name_label.add_theme_constant_override("outline_size", 4)
@@ -372,7 +416,7 @@ func _show_title() -> void:
 	var prompt := Label.new()
 	var save := SaveHub.hub()
 	var continue_line := "C / Y  Continue\n" if save and save.has_save() else ""
-	prompt.text = continue_line + "Space / A  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   Esc / Menu save\nM mute"
+	prompt.text = continue_line + "Space / A  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
 	prompt.position = Vector2(240, 96 if not RunState.portrait else 300)
 	prompt.add_theme_font_size_override("font_size", 10)
 	prompt.add_theme_color_override("font_color", Color("f4efe4"))
@@ -380,11 +424,12 @@ func _show_title() -> void:
 	prompt.add_theme_constant_override("outline_size", 2)
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5"
+	version_label.text = "Cave Master v0.5.1 — Flint Katana Edition"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
 	version_label.add_theme_font_size_override("font_size", 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
 	title_layer.add_child(version_label)
+	_add_scoreboard(title_layer, Vector2(8, 168 if not RunState.portrait else 520))
 
 
 func _title_frames() -> SpriteFrames:
@@ -411,9 +456,9 @@ func _begin_run(index: int, demo: bool = false) -> void:
 	won = false
 	RunState.attract = demo
 	idle_time = 0.0
-	if index == 0:
-		RunState.begin_run()
-		RunState.attract = demo
+	RunState.begin_run()
+	RunState.attract = demo
+	_clear_victory_nodes()
 	if title_layer:
 		title_layer.queue_free()
 		title_layer = null
@@ -459,6 +504,7 @@ func start_level(index: int) -> void:
 	if level.pauj:
 		level.pauj.loadout_changed.connect(_refresh)
 	_refresh()
+	_reset_hints()
 	if DisplayServer.get_name() != "headless":
 		await _play_stage_story(index)
 	banner.text = TITLES[clampi(index, 0, TITLES.size() - 1)]
@@ -567,8 +613,16 @@ func _human_event(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		return true
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		RunState.using_gamepad = false
+		if entering_score:
+			_type_initial(event as InputEventKey)
 		return true
 	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
+		RunState.using_gamepad = true
+		return true
+	if event is InputEventKey and (event as InputEventKey).pressed:
+		RunState.using_gamepad = false
+	if event is InputEventPanGesture or event is InputEventMagnifyGesture:
 		return true
 	return false
 
@@ -591,6 +645,8 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if boot:
+		return
 	if human_lock > 0.0:
 		human_lock -= delta
 	if Input.is_action_just_pressed("mute"):
@@ -602,26 +658,38 @@ func _process(delta: float) -> void:
 		_tick_save_modal()
 		return
 	if entering_score:
+		if RunState.attract and attract_bot:
+			attract_bot.tick_score(initials, initial_slot, delta)
 		_tick_highscore()
+		if RunState.attract and attract_bot and attract_bot.score_finished() and not entering_score:
+			idle_time = 0.0
+		return
+	if pack_ui and pack_ui.open:
+		if pause_label:
+			pause_label.visible = false
 		return
 	if Input.is_action_just_pressed("save_exit") and playing and not RunState.attract:
 		_open_save_modal()
 		return
 	if Input.is_action_just_pressed("pause") and playing and not RunState.attract:
-		get_tree().paused = not get_tree().paused
+		_toggle_pause()
+	if pause_label:
+		pause_label.visible = get_tree().paused and playing and not RunState.attract
 	mute_label.text = "MUTE" if RunState.muted else ""
 	mute_label.visible = playing or title_layer != null
 	if demo_label:
 		demo_label.visible = RunState.attract and playing
 	if won:
-		if not entering_score and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart") or human_lock > 0.0):
+		if not entering_score and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart") or Input.is_action_just_pressed("confirm")):
+			_clear_victory_nodes()
 			_show_title()
 			if level:
 				level.queue_free()
 				level = null
 		elif RunState.attract:
 			idle_time += delta
-			if idle_time > 4.0:
+			if idle_time > 5.0:
+				_clear_victory_nodes()
 				_show_title()
 				if level:
 					level.queue_free()
@@ -633,7 +701,7 @@ func _process(delta: float) -> void:
 		if save and save.has_save() and Input.is_action_just_pressed("continue_game"):
 			_continue_run()
 			return
-		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or (human_lock > 0.0 and not Input.is_action_just_pressed("continue_game")):
+		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("confirm"):
 			AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
 			_begin_run(0, false)
 			return
@@ -645,8 +713,8 @@ func _process(delta: float) -> void:
 		if idle_time > wait:
 			_begin_run(0, true)
 		return
-	if pack_ui and pack_ui.open:
-		return
+	_tick_hints(delta)
+	_tick_touchpad(delta)
 	if Input.is_action_just_pressed("inventory") and not busy and not RunState.attract:
 		pack_ui.toggle()
 		return
@@ -772,8 +840,13 @@ func _on_cleared() -> void:
 		_show_victory()
 		_duck_music(true)
 		var save := SaveHub.hub()
-		if save and save.qualifies(RunState.score) and not RunState.attract:
+		if save and save.qualifies(RunState.score):
 			_begin_highscore()
+			if RunState.attract and attract_bot:
+				attract_bot.begin_score()
+				if demo_label:
+					demo_label.text = "DEMO  ENTERING SCORE"
+					demo_label.visible = true
 		return
 	RunState.add_score(1000)
 	_show_intermission()
@@ -846,17 +919,6 @@ func _on_context_tap() -> void:
 		level.pauj.context_action()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
-		var button := (event as InputEventMouseButton).button_index
-		if button == MOUSE_BUTTON_WHEEL_UP:
-			hot_index = (hot_index + 5) % 6
-			PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
-		elif button == MOUSE_BUTTON_WHEEL_DOWN:
-			hot_index = (hot_index + 1) % 6
-			PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
-
-
 func _layout_hud() -> void:
 	var tall := 854.0 if RunState.portrait else 270.0
 	if hud_bar:
@@ -876,7 +938,7 @@ func _layout_hud() -> void:
 	if layout_button:
 		layout_button.text = "LANDSCAPE" if RunState.portrait else "PORTRAIT"
 		layout_button.position = Vector2(388, 32)
-		layout_button.visible = false
+		layout_button.visible = _html_play()
 
 
 func _duck_music(down: bool) -> void:
@@ -933,7 +995,7 @@ func _open_save_modal() -> void:
 	save_layer.add_child(face)
 	var prompt := Label.new()
 	prompt.name = "Prompt"
-	prompt.text = "Save Game & Exit?\n> Yes     No"
+	prompt.text = "Save Game & Exit?\n[Save and Exit]     [Keep Playing]"
 	prompt.position = Vector2(150, 70)
 	prompt.add_theme_font_size_override("font_size", 14)
 	prompt.add_theme_color_override("font_color", Color("fff6e4"))
@@ -948,7 +1010,7 @@ func _tick_save_modal() -> void:
 		AudioHub.play_sfx("inv_hover.ogg", -5.0, 1.0, 1.0)
 	var prompt := save_layer.get_node_or_null("Prompt") as Label
 	if prompt:
-		prompt.text = "Save Game & Exit?\n%s Yes     %s No" % [">" if save_choice == 0 else " ", ">" if save_choice == 1 else " "]
+		prompt.text = "Save Game & Exit?\n%s [Save and Exit]     %s [Keep Playing]" % [">" if save_choice == 0 else " ", ">" if save_choice == 1 else " "]
 	if Input.is_action_just_pressed("save_exit"):
 		_close_save_modal()
 		return
@@ -968,9 +1030,15 @@ func _close_save_modal() -> void:
 
 func _confirm_save() -> void:
 	var save := SaveHub.hub()
+	var wrote := false
 	if save:
 		save.last_death_level = RunState.level_index
-		save.write_save()
+		wrote = save.write_save()
+	if not wrote:
+		var fail := save_layer.get_node_or_null("Prompt") as Label if save_layer else null
+		if fail:
+			fail.text = "Save failed"
+		return
 	AudioHub.play_sfx("ui_save_game.ogg", -1.0, 1.0, 1.0)
 	var prompt := save_layer.get_node_or_null("Prompt") as Label if save_layer else null
 	if prompt:
@@ -1010,6 +1078,7 @@ func _show_victory() -> void:
 	art.position = Vector2(40, 36)
 	art.size = Vector2(400, 150)
 	hud_layer.add_child(art)
+	victory_nodes.append(art)
 	var face := TextureRect.new()
 	face.texture = load("res://assets/sprites/characters/reptoid_overlord_portrait.png")
 	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -1017,8 +1086,10 @@ func _show_victory() -> void:
 	face.position = Vector2(48, 44)
 	face.size = Vector2(40, 40)
 	hud_layer.add_child(face)
+	victory_nodes.append(face)
 	banner.text = "The sanctum is quiet.\nScore %d\nTap or Space to play again" % RunState.score
 	banner.visible = true
+	_add_scoreboard(hud_layer, Vector2(150, 168), true)
 
 
 func _begin_highscore() -> void:
@@ -1044,6 +1115,7 @@ func _begin_highscore() -> void:
 	label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	label.add_theme_constant_override("outline_size", 3)
 	score_layer.add_child(label)
+	_add_score_taps()
 	_refresh_initials()
 
 
@@ -1056,26 +1128,75 @@ func _tick_highscore() -> void:
 		_nudge_initial(1)
 	elif Input.is_action_just_pressed("duck"):
 		_nudge_initial(-1)
-	elif Input.is_action_just_pressed("attack"):
-		var save := SaveHub.hub()
-		if save:
-			save.insert_score(initials, RunState.score)
-		entering_score = false
-		if score_layer:
-			score_layer.queue_free()
-			score_layer = null
+	elif Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("confirm"):
+		_commit_score()
 		return
 	_refresh_initials()
 
 
+func _add_score_taps() -> void:
+	if score_layer == null:
+		return
+	var up := Button.new()
+	up.text = "▲"
+	up.position = Vector2(200, 150)
+	up.size = Vector2(36, 28)
+	up.focus_mode = Control.FOCUS_NONE
+	up.pressed.connect(func() -> void:
+		_nudge_initial(1)
+		_refresh_initials()
+	)
+	score_layer.add_child(up)
+	var down := Button.new()
+	down.text = "▼"
+	down.position = Vector2(244, 150)
+	down.size = Vector2(36, 28)
+	down.focus_mode = Control.FOCUS_NONE
+	down.pressed.connect(func() -> void:
+		_nudge_initial(-1)
+		_refresh_initials()
+	)
+	score_layer.add_child(down)
+	var ok := Button.new()
+	ok.text = "OK"
+	ok.position = Vector2(288, 150)
+	ok.size = Vector2(40, 28)
+	ok.focus_mode = Control.FOCUS_NONE
+	ok.pressed.connect(_commit_score)
+	score_layer.add_child(ok)
+
+
+func _type_initial(event: InputEventKey) -> void:
+	var code := event.unicode
+	if code == 0:
+		code = event.keycode
+	var glyph := char(code).to_upper()
+	var glyphs := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
+	if glyphs.find(glyph) < 0:
+		return
+	initials = initials.substr(0, initial_slot) + glyph + initials.substr(initial_slot + 1)
+	initial_slot = mini(initial_slot + 1, 2)
+	_refresh_initials()
+
+
+func _commit_score() -> void:
+	var save := SaveHub.hub()
+	if save:
+		save.insert_score(initials, RunState.score)
+	entering_score = false
+	if score_layer:
+		score_layer.queue_free()
+		score_layer = null
+
+
 func _nudge_initial(dir: int) -> void:
 	var chars := initials
-	var code := chars.unicode_at(initial_slot) + dir
-	if code < 65:
-		code = 90
-	if code > 90:
-		code = 65
-	initials = chars.substr(0, initial_slot) + char(code) + chars.substr(initial_slot + 1)
+	var glyphs := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
+	var at := glyphs.find(chars.substr(initial_slot, 1))
+	if at < 0:
+		at = 0
+	at = (at + dir + glyphs.length()) % glyphs.length()
+	initials = chars.substr(0, initial_slot) + glyphs.substr(at, 1) + chars.substr(initial_slot + 1)
 
 
 func _refresh_initials() -> void:
@@ -1084,3 +1205,140 @@ func _refresh_initials() -> void:
 	var label := score_layer.get_node_or_null("Entry") as Label
 	if label:
 		label.text = "NEW HIGH SCORE\n%s\nStick / A D pick   Jump change   Attack confirm" % initials
+		if RunState.attract:
+			label.text = "NEW HIGH SCORE\n%s\nDEMO ENTRY" % initials
+		else:
+			label.text = "NEW HIGH SCORE\n%s\nType A-Z   Stick pick   Attack confirm" % initials
+
+
+func _toggle_pause() -> void:
+	if pack_ui and pack_ui.open:
+		pack_ui.set_open(false)
+		return
+	get_tree().paused = not get_tree().paused
+	if pause_label:
+		pause_label.visible = get_tree().paused
+
+
+func _clear_victory_nodes() -> void:
+	for node in victory_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	victory_nodes.clear()
+
+
+func _add_scoreboard(host: Node, at: Vector2, track_victory: bool = false) -> void:
+	var save := SaveHub.hub()
+	if save == null or host == null:
+		return
+	var board := Label.new()
+	board.position = at
+	board.add_theme_font_size_override("font_size", 8)
+	board.add_theme_color_override("font_color", Color("ffe7b0"))
+	board.add_theme_color_override("font_outline_color", Color("1a100c"))
+	board.add_theme_constant_override("outline_size", 2)
+	var lines := "HIGH SCORES"
+	var rows := save.load_scores()
+	for i in mini(rows.size(), 5):
+		var row: Dictionary = rows[i]
+		lines += "\n%s  %d" % [str(row.get("initials", "???")), int(row.get("score", 0))]
+	board.text = lines
+	host.add_child(board)
+	if track_victory:
+		victory_nodes.append(board)
+
+
+func _reset_hints() -> void:
+	hint_moved = false
+	hint_jumped = false
+	hint_swung = false
+	if hint_label:
+		hint_label.visible = false
+		hint_label.modulate.a = 1.0
+
+
+func _tick_hints(_delta: float) -> void:
+	if hint_label == null:
+		return
+	var show := playing and not RunState.attract and not OS.has_feature("web") and RunState.level_index == 0 and not (hint_moved and hint_jumped and hint_swung)
+	if not show:
+		if hint_label.visible:
+			hint_label.modulate.a = move_toward(hint_label.modulate.a, 0.0, 0.04)
+			if hint_label.modulate.a <= 0.02:
+				hint_label.visible = false
+		return
+	if level and level.pauj:
+		if absf(level.pauj.velocity.x) > 12.0:
+			hint_moved = true
+		if not level.pauj.is_on_floor():
+			hint_jumped = true
+	if Input.is_action_just_pressed("attack"):
+		hint_swung = true
+	if RunState.using_gamepad:
+		hint_label.text = "Stick move    A jump    X swing"
+	else:
+		hint_label.text = "A D move    Space jump    J swing"
+	hint_label.visible = true
+	hint_label.modulate.a = 1.0
+
+
+func _tick_touchpad(_delta: float) -> void:
+	if OS.has_feature("web") or not playing or RunState.attract:
+		return
+	if pack_ui and pack_ui.open:
+		return
+	if pan_accum == Vector2.ZERO and not pan_driving:
+		return
+	if pan_accum.x > 10.0:
+		Input.action_press("move_right")
+		Input.action_release("move_left")
+		pan_driving = true
+	elif pan_accum.x < -10.0:
+		Input.action_press("move_left")
+		Input.action_release("move_right")
+		pan_driving = true
+	elif pan_driving:
+		Input.action_release("move_left")
+		Input.action_release("move_right")
+		pan_driving = false
+	pan_accum = pan_accum.move_toward(Vector2.ZERO, 18.0)
+	if pan_accum.y < -12.0:
+		Input.action_press("jump")
+		pan_accum.y = 0.0
+	elif pan_accum.y > 12.0:
+		Input.action_press("duck")
+	elif pan_driving:
+		Input.action_release("duck")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if OS.has_feature("web"):
+		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
+			var web_button := (event as InputEventMouseButton).button_index
+			if web_button == MOUSE_BUTTON_WHEEL_UP:
+				hot_index = (hot_index + 5) % 6
+				PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
+			elif web_button == MOUSE_BUTTON_WHEEL_DOWN:
+				hot_index = (hot_index + 1) % 6
+				PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
+		elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed and entering_score:
+			_nudge_initial(1)
+			_refresh_initials()
+		return
+	if event is InputEventPanGesture and playing and not RunState.attract and not (pack_ui and pack_ui.open):
+		pan_accum += (event as InputEventPanGesture).delta
+		return
+	if event is InputEventMagnifyGesture and playing and not RunState.attract and not (pack_ui and pack_ui.open):
+		RunState.auto_run = not RunState.auto_run
+		return
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
+		var button := (event as InputEventMouseButton).button_index
+		if button == MOUSE_BUTTON_WHEEL_UP:
+			hot_index = (hot_index + 5) % 6
+			PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
+		elif button == MOUSE_BUTTON_WHEEL_DOWN:
+			hot_index = (hot_index + 1) % 6
+			PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and entering_score:
+		_nudge_initial(1)
+		_refresh_initials()

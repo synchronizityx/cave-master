@@ -128,12 +128,33 @@ static func play_jump() -> void:
 
 static func play_attack() -> void:
 	play_sfx("pauj_attack_1.ogg" if randi() % 2 == 0 else "pauj_attack_2.ogg", -1.0, 0.92, 1.08)
-	play_sfx("club_whoosh.ogg", -3.0, 0.90, 1.10)
+	var swing := "club_whoosh.ogg"
+	if RunState.weapon == "axe":
+		swing = "blade_swing_axe.ogg"
+	elif RunState.weapon == "obsidian":
+		swing = "blade_swing_dagger.ogg"
+	play_sfx(swing, -3.0, 0.90, 1.10)
 
 
 static func play_throw() -> void:
 	play_sfx("pauj_throw.ogg", -1.5, 0.93, 1.07)
-	play_sfx("club_whoosh.ogg", -3.0, 0.90, 1.10)
+	if RunState.weapon == "axe" or RunState.weapon == "obsidian" or RunState.spears > 0:
+		play_sfx("blade_throw_shuriken.ogg", -3.0, 0.90, 1.10)
+	else:
+		play_sfx("club_whoosh.ogg", -3.0, 0.90, 1.10)
+
+
+static func play_equip() -> void:
+	if RunState.weapon == "axe" or RunState.weapon == "obsidian":
+		play_sfx("blade_draw_equip.ogg", -2.0, 0.96, 1.04)
+	else:
+		play_sfx("weapon_equip.ogg", -2.0, 0.96, 1.04)
+	play_sfx("pickup_powerup.ogg", -2.0, 1.0, 1.0)
+
+
+static func play_crit() -> void:
+	play_sfx("blade_crit_slice.ogg", 0.2, 0.94, 1.06)
+	play_sfx("enemy_hit.ogg", -2.0, 0.94, 1.06)
 
 
 static func play_hurt() -> void:
@@ -212,16 +233,10 @@ func _stop_theme() -> void:
 	on_theme = false
 	if fade_tween:
 		fade_tween.kill()
-	if music and music.playing:
-		fade_tween = create_tween()
-		fade_tween.tween_property(music, "volume_db", -40.0, 0.35)
-		fade_tween.tween_callback(func() -> void:
-			if music:
-				music.stop()
-				music.volume_db = 0.0
-		)
-	elif music:
+		fade_tween = null
+	if music:
 		music.stop()
+		music.volume_db = 0.0
 
 
 func _play_stage(index: int) -> void:
@@ -301,7 +316,10 @@ func _play_pickup(kind: String) -> void:
 		_play_sfx("pickup_charm.ogg", -6.0, 1.0, 1.0)
 		return
 	if kind in ["axe", "obsidian", "club", "spear", "fire", "ice", "poison", "water"]:
-		_play_sfx("weapon_equip.ogg", -2.0, 0.96, 1.04)
+		if kind == "axe" or kind == "obsidian":
+			_play_sfx("blade_draw_equip.ogg", -2.0, 0.96, 1.04)
+		else:
+			_play_sfx("weapon_equip.ogg", -2.0, 0.96, 1.04)
 		_play_sfx("pickup_powerup.ogg", -2.0, 1.0, 1.0)
 		return
 	if kind == "charm" or kind == "berries":
@@ -328,11 +346,11 @@ func _process(_delta: float) -> void:
 
 func _ensure_buses() -> void:
 	_ensure_bus("Music", MUSIC_DB)
-	_ensure_bus("Voice", -3.0)
+	_ensure_bus("Voice", -5.0)
 	_ensure_bus("SFX", 0.0)
 	var voice_bus := AudioServer.get_bus_index("Voice")
 	if voice_bus >= 0:
-		AudioServer.set_bus_volume_db(voice_bus, -3.0)
+		AudioServer.set_bus_volume_db(voice_bus, -5.0)
 
 
 func _polish_voice() -> void:

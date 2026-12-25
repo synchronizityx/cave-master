@@ -19,6 +19,7 @@ var action_buttons: Array[Button] = []
 
 
 func _ready() -> void:
+	GameFont.apply_window(get_window())
 	layer = 40
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	root = Control.new()
@@ -131,7 +132,7 @@ func _process(_delta: float) -> void:
 		just_opened = false
 		_refresh()
 		return
-	if Input.is_action_just_pressed("inventory"):
+	if Input.is_action_just_pressed("inventory") or Input.is_action_just_pressed("pause") or Input.is_action_just_pressed("save_exit"):
 		set_open(false)
 		return
 	if Input.is_action_just_pressed("move_left"):

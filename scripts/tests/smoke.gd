@@ -81,6 +81,11 @@ func _audio_ready() -> bool:
 		"res://assets/audio/sfx/explosion_spore.ogg",
 		"res://assets/audio/sfx/bounce_mushroom.ogg",
 		"res://assets/audio/sfx/campfire_checkpoint.ogg",
+		"res://assets/audio/sfx/blade_swing_axe.ogg",
+		"res://assets/audio/sfx/blade_swing_dagger.ogg",
+		"res://assets/audio/sfx/blade_throw_shuriken.ogg",
+		"res://assets/audio/sfx/blade_draw_equip.ogg",
+		"res://assets/audio/sfx/blade_crit_slice.ogg",
 	]
 	for path in files:
 		if not ResourceLoader.exists(path) or load(path) == null:

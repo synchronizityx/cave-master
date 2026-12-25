@@ -11,16 +11,16 @@ var chase_on: bool = false
 
 
 func _ready() -> void:
-	level_width = 3200.0
+	level_width = 6400.0
 	level_height = 270.0
 	kill_y = 300.0
 	ground_tex = load("res://assets/sprites/objects/stone_platform.png")
 	platform_tex = ground_tex
 	ground_art_visible = false
 	panorama(0)
-	solid(0, 220, 3200, 50, Color("c6a15a"))
+	solid(0, 220, 6400, 50, Color("c6a15a"))
 	solid(-20, 0, 20, 270, Color("8a7040"))
-	solid(3200, 0, 20, 270, Color("3a2a22"))
+	solid(6400, 0, 20, 270, Color("3a2a22"))
 	solid(280, 198, 36, 22, Color("8d8474"), BOULDER)
 	solid(540, 194, 42, 26, Color("8d8474"), BOULDER)
 	solid(760, 196, 78, 24, Color("6b4424"), LOG)
@@ -54,8 +54,27 @@ func _ready() -> void:
 	dino = Dino.new()
 	dino.position = Vector2(-80, 220)
 	add_child(dino)
-	add_exit(Vector2(3100, 188), Vector2(36, 52), Color("2a1c16"))
+	_extend_surface()
+	add_exit(Vector2(6300, 188), Vector2(36, 52), Color("2a1c16"))
 	dress_stage(0)
+
+
+func _extend_surface() -> void:
+	solid(3480, 196, 86, 24, Color("6b4424"), LOG)
+	solid(3920, 194, 42, 26, Color("8d8474"), BOULDER)
+	solid(4380, 196, 80, 24, Color("6b4424"), LOG)
+	solid(4920, 198, 36, 22, Color("8d8474"), BOULDER)
+	solid(5380, 196, 78, 24, Color("6b4424"), LOG)
+	solid(5860, 188, 90, 16, Color("6b4424"), "res://assets/sprites/objects/ancient_bone_bridge.png")
+	add_decor("res://assets/sprites/objects/obsidian_ruin_gate.png", Vector2(4560, 220), Vector2(36, 44), -2)
+	add_decor("res://assets/sprites/objects/crystal_jump_pillar.png", Vector2(5120, 220), Vector2(18, 36), -2)
+	add_prop("crate", Vector2(3720, 220))
+	add_item(Vector2(4100, 206), "berries")
+	add_item(Vector2(4680, 188), "charm")
+	add_prop("campfire", Vector2(5200, 220))
+	add_foe("raptor", Vector2(4040, 219))
+	add_foe("pterodactyl", Vector2(5600, 140))
+	add_fauna("small_raptor_compie", Vector2(4780, 218))
 
 
 func begin_chase_intro() -> void:

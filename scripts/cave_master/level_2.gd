@@ -10,7 +10,7 @@ var bridge: StaticBody2D
 
 
 func _ready() -> void:
-	level_width = 3600.0
+	level_width = 7200.0
 	level_height = 270.0
 	kill_y = 290.0
 	ground_tex = load(STONE)
@@ -18,7 +18,7 @@ func _ready() -> void:
 	panorama(2)
 	solid(0, 220, 320, 50, Color("3a2420"), STONE)
 	solid(-20, 0, 20, 270, Color("2a1814"))
-	solid(3600, 0, 20, 270, Color("2a1814"))
+	solid(7200, 0, 20, 270, Color("2a1814"))
 	solid(380, 196, 110, 16, Color("4a3028"), STONE)
 	solid(550, 168, 100, 16, Color("4a3028"), STONE)
 	solid(710, 196, 130, 16, Color("4a3028"), STONE)
@@ -34,7 +34,9 @@ func _ready() -> void:
 	solid(2610, 176, 120, 16, Color("4a3028"), STONE)
 	solid(2790, 196, 140, 16, Color("4a3028"), STONE)
 	solid(2990, 168, 110, 16, Color("4a3028"), STONE)
-	solid(3160, 220, 440, 50, Color("3a2420"), STONE)
+	solid(3160, 220, 200, 50, Color("3a2420"), STONE)
+	_extend_magma()
+	solid(6760, 220, 440, 50, Color("3a2420"), STONE)
 	add_hazard(Vector2(430, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
 	add_hazard(Vector2(770, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
 	add_hazard(Vector2(1140, 166), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
@@ -52,6 +54,7 @@ func _ready() -> void:
 	var plate := add_prop("plate", Vector2(2280, 200))
 	plate.linked = bridge
 	add_prop("campfire", Vector2(3240, 220))
+	add_prop("campfire", Vector2(6900, 220))
 	add_torch(Vector2(80, 220))
 	add_torch(Vector2(220, 220))
 	add_torch(Vector2(3300, 220))
@@ -60,12 +63,52 @@ func _ready() -> void:
 	_spawn_reptoid(Vector2(180, 219))
 	_spawn_reptoid(Vector2(1140, 199))
 	_spawn_reptoid(Vector2(2860, 195))
-	_spawn_reptoid(Vector2(3380, 219))
+	_spawn_reptoid(Vector2(3280, 219))
 	_spawn_bat(Vector2(980, 120))
 	_spawn_bat(Vector2(1700, 110))
 	_spawn_bat(Vector2(2500, 120))
-	add_exit(Vector2(3480, 188), Vector2(36, 52), Color("2a1c16"))
+	add_exit(Vector2(7080, 188), Vector2(36, 52), Color("2a1c16"))
 	dress_stage(2)
+	solid(3460, 132, 80, 16, Color("4a3028"), STONE)
+	add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(3472, 132), Vector2(22, 34), -2)
+	add_portal("rift_1999", Vector2(3510, 132))
+
+
+func _extend_magma() -> void:
+	solid(3420, 196, 110, 16, Color("4a3028"), STONE)
+	solid(3600, 168, 90, 16, Color("4a3028"), STONE)
+	solid(3760, 196, 100, 16, Color("4a3028"), STONE)
+	solid(3940, 160, 80, 16, Color("4a3028"), STONE)
+	solid(4100, 196, 110, 16, Color("4a3028"), "res://assets/sprites/objects/ancient_bone_bridge.png")
+	solid(4300, 172, 90, 16, Color("4a3028"), STONE)
+	solid(4480, 196, 100, 16, Color("4a3028"), STONE)
+	solid(4660, 156, 80, 16, Color("4a3028"), STONE)
+	solid(4840, 196, 110, 16, Color("4a3028"), STONE)
+	solid(5040, 168, 90, 16, Color("4a3028"), STONE)
+	solid(5220, 196, 120, 16, Color("4a3028"), STONE)
+	solid(5440, 160, 80, 16, Color("4a3028"), STONE)
+	solid(5620, 196, 110, 16, Color("4a3028"), STONE)
+	solid(5820, 172, 90, 16, Color("4a3028"), STONE)
+	solid(6000, 196, 120, 16, Color("4a3028"), STONE)
+	solid(6220, 168, 90, 16, Color("4a3028"), STONE)
+	solid(6400, 196, 140, 16, Color("4a3028"), STONE)
+	solid(6620, 176, 100, 16, Color("4a3028"), STONE)
+	add_hazard(Vector2(3680, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
+	add_hazard(Vector2(4560, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
+	add_hazard(Vector2(5520, 166), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
+	add_hazard(Vector2(6300, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
+	add_decor("res://assets/sprites/objects/obsidian_ruin_gate.png", Vector2(4180, 196), Vector2(34, 42), -2)
+	add_decor("res://assets/sprites/objects/crystal_jump_pillar.png", Vector2(5080, 196), Vector2(16, 36), -2)
+	_spawn_reptoid(Vector2(3820, 195))
+	_spawn_reptoid(Vector2(4900, 195))
+	_spawn_reptoid(Vector2(6080, 195))
+	_spawn_bat(Vector2(4400, 110))
+	_spawn_bat(Vector2(5700, 120))
+	add_foe("fire_salamander", Vector2(3640, 167))
+	add_foe("obsidian_imp", Vector2(5260, 195))
+	add_foe("magma_crawler", Vector2(5860, 171))
+	add_item(Vector2(3960, 144), "charm")
+	add_item(Vector2(5460, 144), "steak")
 
 
 func _spawn_reptoid(at: Vector2) -> void:

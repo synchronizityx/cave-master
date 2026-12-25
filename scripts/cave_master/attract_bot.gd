@@ -1,17 +1,27 @@
 class_name AttractBot
 extends Node
 
-## Demo pilot. Walks the stages, jumps gaps, fights, and clears gates.
+## Demo pilot. Clears every stage, beats the bosses, then types a silly high-score name.
+
+const SCORE_NAMES: Array[String] = ["GPT", "BOB", "GRK", "MUZ", "AI ", "669", "420", "CPU", "NPC", "LOL", "AFK", "BOT", "RGN", "RGN"]
+const GLYPHS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
 
 var jump_hold: float = 0.0
 var stuck_time: float = 0.0
 var last_x: float = 0.0
 var attack_pulse: float = 0.0
+var score_name: String = "GPT"
+var score_wait: float = 0.0
+var score_hold: String = ""
+var score_done: bool = false
 
 
 func tick(pauj: Pauj, delta: float) -> void:
 	_release_move()
 	if pauj == null or not pauj.active or pauj.health.current <= 0:
+		return
+	if RunState.in_rift:
+		Input.action_press("move_right")
 		return
 	if jump_hold > 0.0:
 		jump_hold -= delta
@@ -27,33 +37,94 @@ func tick(pauj: Pauj, delta: float) -> void:
 		stuck_time = 0.0
 		last_x = pos.x
 	var face := 1
-	var boss := _nearest_boss(pauj)
-	if boss and absf(boss.global_position.x - pos.x) < 220.0:
-		face = 1 if boss.global_position.x >= pos.x else -1
+	var foe := _nearest_threat(pauj)
+	var boss := foe != null and (foe is ManEater or foe is IceGolem or foe is AbyssalBoss or foe.is_in_group("miniboss"))
+	if foe:
+		var dist := absf(foe.global_position.x - pos.x)
+		if boss and dist < 90.0:
+			face = 1 if foe.global_position.x >= pos.x else -1
+		elif foe.global_position.x >= pos.x and dist < 240.0:
+			face = 1
+	if _final_boss_show(pauj, foe, delta):
+		return
+	var plate := _nearby_plate(pauj)
+	if plate:
+		face = 1 if plate.global_position.x >= pos.x else -1
 	Input.action_press("move_right" if face > 0 else "move_left")
 	if _should_duck(pauj, face):
 		Input.action_press("duck")
-	if _should_jump(pauj, face) or stuck_time > 0.45:
+	var dropping := _drop_ahead(pauj, face)
+	var smash := _breakable_ahead(pauj, face)
+	if smash:
+		if attack_pulse <= 0.0:
+			Input.action_press("attack")
+			attack_pulse = 0.22
+		if pauj.is_on_floor() and stuck_time > 1.4:
+			_jump()
+			stuck_time = 0.0
+	elif plate == null and pauj.is_on_floor() and ((not dropping and _should_jump(pauj, face)) or stuck_time > 0.7):
 		_jump()
-		if stuck_time > 0.45:
+		if stuck_time > 0.7:
 			Input.action_press("attack")
 			attack_pulse = 0.22
 		stuck_time = 0.0
 	if _should_throw(pauj, face):
 		Input.action_press("throw_arrow")
-	elif _enemy_ahead(pauj, face) or _smash_ahead(pauj, face) or (boss != null and absf(boss.global_position.x - pos.x) < 42.0):
+	elif _enemy_ahead(pauj, face) or smash or (foe != null and absf(foe.global_position.x - pos.x) < 56.0):
 		if attack_pulse <= 0.0:
 			Input.action_press("attack")
-			attack_pulse = 0.28
-	if RunState.breath != "" and RunState.breath_charge > 0.4 and boss != null and absf(boss.global_position.x - pos.x) < 70.0:
+			attack_pulse = 0.24
+	if RunState.breath != "" and RunState.breath_charge > 0.4 and foe != null and absf(foe.global_position.x - pos.x) < 80.0:
 		Input.action_press("lava")
+
+
+func begin_score() -> void:
+	score_name = SCORE_NAMES[randi() % SCORE_NAMES.size()]
+	score_wait = 0.45
+	score_hold = ""
+	score_done = false
+	_release_score()
+
+
+func tick_score(current: String, slot: int, delta: float) -> void:
+	_release_score()
+	if score_done:
+		Input.action_press("attack")
+		return
+	score_wait -= delta
+	if score_wait > 0.0:
+		return
+	if slot < 0:
+		return
+	var want := score_name.substr(slot, 1)
+	var have := current.substr(slot, 1)
+	if have != want:
+		Input.action_press("jump")
+		score_hold = "jump"
+		score_wait = 0.16
+		return
+	if slot < 2:
+		Input.action_press("move_right")
+		score_hold = "move_right"
+		score_wait = 0.22
+		return
+	Input.action_press("attack")
+	score_hold = "attack"
+	score_wait = 0.3
+	score_done = true
+
+
+func score_finished() -> bool:
+	return score_done
 
 
 func stop() -> void:
 	_release_move()
+	_release_score()
 	Input.action_release("jump")
 	jump_hold = 0.0
 	stuck_time = 0.0
+	score_done = false
 
 
 func _jump() -> void:
@@ -66,12 +137,20 @@ func _release_move() -> void:
 		Input.action_release(action)
 
 
+func _release_score() -> void:
+	for action in ["move_left", "move_right", "jump", "duck", "attack"]:
+		Input.action_release(action)
+	score_hold = ""
+
+
 func _should_jump(pauj: Pauj, face: int) -> bool:
 	if not pauj.is_on_floor() and pauj.velocity.y > 40.0 and RunState.feather > 0.0:
 		return _gap_ahead(pauj, face)
 	if not pauj.is_on_floor():
 		return false
-	return _gap_ahead(pauj, face) or _wall_ahead(pauj, face) or _low_block_ahead(pauj, face) or _hazard_ahead(pauj, face)
+	if _breakable_ahead(pauj, face):
+		return false
+	return _gap_ahead(pauj, face) or _wall_ahead(pauj, face) or _low_block_ahead(pauj, face)
 
 
 func _should_duck(pauj: Pauj, face: int) -> bool:
@@ -89,9 +168,23 @@ func _should_duck(pauj: Pauj, face: int) -> bool:
 
 func _gap_ahead(pauj: Pauj, face: int) -> bool:
 	var space := pauj.get_world_2d().direct_space_state
-	var from := pauj.global_position + Vector2(28 * face, -2)
+	var from := pauj.global_position + Vector2(16 * face, -2)
 	var to := from + Vector2(0, 46)
 	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty()
+
+
+func _drop_ahead(pauj: Pauj, face: int) -> bool:
+	if not pauj.is_on_floor() or not _gap_ahead(pauj, face):
+		return false
+	var space := pauj.get_world_2d().direct_space_state
+	var from := pauj.global_position + Vector2(36 * face, 8)
+	var reach := 88.0 if pauj.on_ice else 130.0
+	var to := from + Vector2(0, reach)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+	if hit.is_empty():
+		return false
+	var land_y := float(hit.position.y)
+	return land_y > pauj.global_position.y + 18.0
 
 
 func _wall_ahead(pauj: Pauj, face: int) -> bool:
@@ -121,12 +214,27 @@ func _hazard_ahead(pauj: Pauj, face: int) -> bool:
 
 func _enemy_ahead(pauj: Pauj, face: int) -> bool:
 	for node in pauj.get_tree().get_nodes_in_group("enemy"):
-		if node is Node2D and _ahead(pauj, node as Node2D, face, 40.0, 36.0):
+		if node is Node2D and _ahead(pauj, node as Node2D, face, 52.0, 40.0):
 			return true
 	return false
 
 
 func _smash_ahead(pauj: Pauj, face: int) -> bool:
+	return _breakable_ahead(pauj, face) or _blocked_smash_ahead(pauj, face)
+
+
+func _breakable_ahead(pauj: Pauj, face: int) -> bool:
+	var kind := "obsidian" if RunState.weapon == "obsidian" else ("axe" if RunState.weapon == "axe" else "club")
+	for node in pauj.get_tree().get_nodes_in_group("smashable"):
+		if not (node is Smashable) or (node as Smashable).broken:
+			continue
+		var smash := node as Smashable
+		if smash.accepts.has(kind) and _ahead(pauj, smash, face, 36.0, 32.0):
+			return true
+	return false
+
+
+func _blocked_smash_ahead(pauj: Pauj, face: int) -> bool:
 	for node in pauj.get_tree().get_nodes_in_group("smashable"):
 		if node is Smashable and not (node as Smashable).broken and _ahead(pauj, node as Node2D, face, 34.0, 30.0):
 			return true
@@ -147,16 +255,66 @@ func _should_throw(pauj: Pauj, face: int) -> bool:
 	return false
 
 
-func _nearest_boss(pauj: Pauj) -> Node2D:
+func _nearby_plate(pauj: Pauj) -> WorldProp:
+	var best: WorldProp = null
+	var best_d := 140.0
+	for node in pauj.get_parent().get_children():
+		if not (node is WorldProp):
+			continue
+		var plate := node as WorldProp
+		if plate.kind != "plate" or plate.spent:
+			continue
+		var dist := absf(plate.global_position.x - pauj.global_position.x)
+		if dist < best_d and absf(plate.global_position.y - pauj.global_position.y) < 36.0:
+			best_d = dist
+			best = plate
+	return best
+
+
+func _final_boss_show(pauj: Pauj, foe: Node2D, _delta: float) -> bool:
+	if foe == null or not (foe is AbyssalBoss):
+		return false
+	var pos := pauj.global_position
+	var dist := foe.global_position.x - pos.x
+	var close := absf(dist) < 46.0
+	var mid := absf(dist) < 92.0
+	if _shot_near(pauj) or (close and foe is Critter and (foe as Critter).contact and (foe as Critter).contact.monitoring):
+		Input.action_press("move_left" if dist > 0.0 else "move_right")
+		_jump()
+		return true
+	if mid and not close:
+		Input.action_press("move_left" if dist > 0.0 else "move_right")
+		return true
+	Input.action_press("move_right" if dist > 0.0 else "move_left")
+	if close and attack_pulse <= 0.0:
+		Input.action_press("attack")
+		attack_pulse = 0.2
+	if absf(dist) < 70.0 and pauj.is_on_floor() and randi() % 18 == 0:
+		_jump()
+	return true
+
+
+func _shot_near(pauj: Pauj) -> bool:
+	for node in pauj.get_tree().get_nodes_in_group("enemy_shot"):
+		if node is Node2D and (node as Node2D).global_position.distance_to(pauj.global_position) < 54.0:
+			return true
+	return false
+
+
+func _nearest_threat(pauj: Pauj) -> Node2D:
 	var best: Node2D = null
 	var best_d := 9999.0
-	for node in pauj.get_parent().get_children():
-		if node is ManEater or node is IceGolem or node is AbyssalBoss:
-			var foe := node as Node2D
-			var dist := absf(foe.global_position.x - pauj.global_position.x)
-			if dist < best_d:
-				best_d = dist
-				best = foe
+	for node in pauj.get_tree().get_nodes_in_group("enemy"):
+		if not (node is Node2D):
+			continue
+		var foe := node as Node2D
+		var dist := absf(foe.global_position.x - pauj.global_position.x)
+		var boss := node is ManEater or node is IceGolem or node is AbyssalBoss or node.is_in_group("miniboss")
+		if boss:
+			dist *= 0.35
+		if dist < best_d:
+			best_d = dist
+			best = foe
 	return best
 
 

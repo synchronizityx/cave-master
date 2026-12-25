@@ -13,6 +13,7 @@ var tell: float = 0.0
 var art_path: String = ""
 var body_size: Vector2 = Vector2(48, 36)
 var title: String = "MINI-BOSS"
+var roared: bool = false
 
 
 func setup(boss_kind: String) -> void:
@@ -29,8 +30,6 @@ func _ready() -> void:
 	health.depleted.connect(_announce)
 	if sprite:
 		sprite.position = Vector2(0, -body_size.y * 0.5)
-	if DisplayServer.get_name() != "headless":
-		AudioHub.play_sfx("enemy_boss_roar.ogg", -2.0, 0.96, 1.04)
 
 
 func _configure() -> void:
@@ -88,6 +87,10 @@ func _physics_process(delta: float) -> void:
 	if player:
 		facing = 1 if player.global_position.x >= global_position.x else -1
 		face_player()
+		if not roared and absf(player.global_position.x - global_position.x) < 180.0:
+			roared = true
+			if DisplayServer.get_name() != "headless":
+				AudioHub.play_sfx("enemy_boss_roar.ogg", -2.0, 0.96, 1.04)
 	contact.monitoring = false
 	match kind:
 		"giant_lilypad_trap", "brood_mother_scavenger":

@@ -112,7 +112,7 @@ func _landscape(view: Vector2) -> void:
 	_icon_button("touch_btn_attack.png", Vector2(964.0 * s, y0 + 548.0 * s), Vector2(128, 128) * s, "attack", 0.62)
 	_icon_button("touch_btn_throw.png", Vector2(1112.0 * s, y0 + 416.0 * s), Vector2(116, 116) * s, "throw_club", 0.62)
 	_icon_button("touch_btn_inventory.png", Vector2(988.0 * s, y0 + 436.0 * s), Vector2(100, 100) * s, "inventory", 0.62)
-	_icon_button("touch_btn_pause.png", Vector2(1184.0 * s, y0 + 20.0 * s), Vector2(72, 72) * s, "pause", 0.62)
+	_icon_button("touch_btn_pause.png", Vector2(1184.0 * s, y0 + 56.0 * s), Vector2(72, 72) * s, "pause", 0.62)
 
 
 func _pad(at: Vector2, size: float) -> void:
@@ -258,7 +258,11 @@ func _icon_button(file_name: String, at: Vector2, size: Vector2, action: String,
 		button.pressed.connect(func() -> void: RunState.auto_run = not RunState.auto_run)
 	elif action == "pause":
 		button.pressed.connect(func() -> void:
-			get_tree().paused = not get_tree().paused
+			var game := get_parent()
+			if game and game.has_method("_toggle_pause"):
+				game.call("_toggle_pause")
+			else:
+				get_tree().paused = not get_tree().paused
 		)
 	else:
 		button.button_down.connect(func() -> void: Input.action_press(action))

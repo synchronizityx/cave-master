@@ -180,7 +180,7 @@ func use_slot(index: int) -> void:
 	if use.begins_with("heal"):
 		AudioHub.play_sfx("food_eat_heal.ogg", -1.0, 0.98, 1.02)
 	elif use.begins_with("equip"):
-		AudioHub.play_sfx("weapon_equip.ogg", -2.0, 0.98, 1.02)
+		AudioHub.play_equip()
 	if int(info(item_id).get("stack", 1)) > 1 or use.begins_with("heal") or use.begins_with("breath") or use in ["shield", "feather", "spear"]:
 		_consume(index, 1)
 	toast.emit("USE  " + str(info(item_id).get("name", item_id)))

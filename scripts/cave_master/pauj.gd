@@ -335,7 +335,7 @@ func _physics_process(delta: float) -> void:
 		_puff_dust(delta)
 		if dust_cd <= 0.0:
 			AudioHub.play_sfx("skid_slide.ogg", -6.0, 0.94, 1.06)
-	_try_ladder(delta)
+	var climbing := _try_ladder(delta)
 	_try_lever()
 
 	apply_gravity(delta)
@@ -349,7 +349,10 @@ func _physics_process(delta: float) -> void:
 		jump_buffer = jump_buffer_time
 	else:
 		jump_buffer -= delta
-	if jump_buffer > 0.0 and coyote > 0.0 and not ducking:
+	if climbing:
+		jump_buffer = 0.0
+		coyote = 0.0
+	elif jump_buffer > 0.0 and coyote > 0.0 and not ducking:
 		velocity.y = jump_velocity
 		if absf(velocity.x) < walk_speed * 0.55 and carry_time > 0.0:
 			velocity.x = float(carry_dir) * maxf(absf(velocity.x), walk_speed)
@@ -367,14 +370,17 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_released("jump") and velocity.y < jump_velocity * 0.35:
 		velocity.y *= jump_cut
 
-	if Input.is_action_just_pressed("attack") and cooldown <= 0.0 and RunState.club_in_hand:
+	if RunState.rift_peace:
+		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("interact"):
+			_pat_kid()
+	elif Input.is_action_just_pressed("attack") and cooldown <= 0.0 and RunState.club_in_hand:
 		if ducking and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
 			_slam()
 		else:
 			_swing()
-	elif Input.is_action_just_pressed("throw_club") and cooldown <= 0.0 and RunState.club_in_hand:
+	elif not RunState.rift_peace and Input.is_action_just_pressed("throw_club") and cooldown <= 0.0 and RunState.club_in_hand:
 		_throw_club()
-	elif Input.is_action_just_pressed("throw_arrow") and cooldown <= 0.0 and (RunState.spears > 0 or RunState.arrows > 0):
+	elif not RunState.rift_peace and Input.is_action_just_pressed("throw_arrow") and cooldown <= 0.0 and (RunState.spears > 0 or RunState.arrows > 0):
 		_throw_arrow()
 
 	move_and_slide()
@@ -637,20 +643,27 @@ func _puff_dust(delta: float) -> void:
 	tween.tween_callback(puff.queue_free)
 
 
-func _try_ladder(delta: float) -> void:
+func _try_ladder(delta: float) -> bool:
 	var climbing := false
 	for node in get_tree().get_nodes_in_group("ladder"):
 		if node is Area2D and (node as Area2D).overlaps_body(self):
 			climbing = true
 			break
 	if not climbing:
-		return
+		return false
 	var climb := Input.get_axis("duck", "jump")
 	if climb != 0.0:
 		velocity.y = -climb * 70.0
 		velocity.x *= 0.4
 	elif not is_on_floor():
 		velocity.y = minf(velocity.y, 20.0)
+	return true
+
+
+func _pat_kid() -> void:
+	cooldown = 0.45
+	attacked.emit()
+	AudioHub.play_voice("fam_pat_grunt.ogg")
 
 
 func _try_lever() -> void:
@@ -689,7 +702,10 @@ func _on_hit(amount: int, knockback: Vector2) -> void:
 
 func _on_melee_hit() -> void:
 	shake = 0.08
-	AudioHub.play_hit()
+	if slam_left > 0.0 and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
+		AudioHub.play_crit()
+	else:
+		AudioHub.play_hit()
 	_hitstop()
 
 

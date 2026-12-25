@@ -12,8 +12,9 @@ func setup(fang_amount: int) -> void:
 	amount = fang_amount
 	collision_layer = 512
 	collision_mask = 2
-	monitoring = true
+	monitoring = false
 	monitorable = false
+	set_deferred("monitoring", true)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(12, 12)

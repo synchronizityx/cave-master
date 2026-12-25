@@ -15,16 +15,16 @@ var reveal_done: bool = false
 
 
 func _ready() -> void:
-	level_width = 2800.0
+	level_width = 5600.0
 	level_height = 420.0
 	kill_y = 440.0
 	exit_open = false
 	ground_tex = load(STONE)
 	platform_tex = load(STONE)
 	panorama(5)
-	solid(0, 340, 2800, 50, Color("2a2428"), STONE)
+	solid(0, 340, 5600, 50, Color("2a2428"), STONE)
 	solid(-20, 0, 20, 420, Color("1a1418"))
-	solid(2800, 0, 20, 420, Color("1a1418"))
+	solid(5600, 0, 20, 420, Color("1a1418"))
 	solid(420, 290, 120, 16, Color("3a3438"), STONE)
 	solid(640, 250, 110, 16, Color("3a3438"), STONE)
 	solid(860, 290, 130, 16, Color("3a3438"), STONE)
@@ -46,13 +46,43 @@ func _ready() -> void:
 	spawn_pauj(Vector2(48, 339))
 	_spawn_reptoid(Vector2(360, 339))
 	_spawn_reptoid(Vector2(900, 339))
+	_extend_sanctum()
 	boss = AbyssalBoss.new()
-	boss.position = Vector2(1980, 339)
+	boss.position = Vector2(4780, 339)
 	add_child(boss)
 	boss.health.changed.connect(_on_boss_health)
 	boss.defeated.connect(_on_boss_down)
 	boss_changed.emit(boss.health.current, boss.health.maximum)
 	dress_stage(5)
+	solid(1660, 230, 90, 16, Color("3a3438"), STONE)
+	add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(1672, 230), Vector2(22, 34), -2)
+	add_portal("rift_datacenter", Vector2(1710, 230))
+
+
+func _extend_sanctum() -> void:
+	solid(2920, 290, 110, 16, Color("3a3438"), STONE)
+	solid(3140, 250, 90, 16, Color("3a3438"), STONE)
+	solid(3340, 290, 120, 16, Color("3a3438"), STONE)
+	solid(3560, 240, 80, 16, Color("3a3438"), STONE)
+	solid(3760, 290, 120, 16, Color("3a3438"), "res://assets/sprites/objects/ancient_bone_bridge.png")
+	solid(4000, 250, 90, 16, Color("3a3438"), STONE)
+	solid(4220, 290, 130, 16, Color("3a3438"), STONE)
+	add_hazard(Vector2(3200, 332), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
+	add_hazard(Vector2(3600, 220), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
+	add_hazard(Vector2(4080, 332), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
+	add_decor("res://assets/sprites/objects/obsidian_ruin_gate.png", Vector2(3480, 340), Vector2(34, 42), -2)
+	add_decor("res://assets/sprites/objects/crystal_jump_pillar.png", Vector2(3880, 340), Vector2(16, 40), -2)
+	add_torch(Vector2(3000, 340))
+	add_torch(Vector2(3600, 340))
+	add_torch(Vector2(4200, 340))
+	add_torch(Vector2(5000, 340))
+	add_torch(Vector2(5400, 340))
+	_spawn_reptoid(Vector2(3100, 339))
+	_spawn_reptoid(Vector2(3900, 339))
+	add_foe("abyssal_crawler", Vector2(4300, 339))
+	add_miniboss("shadow_beast", Vector2(4480, 339))
+	add_item(Vector2(3160, 234), "charm")
+	add_prop("campfire", Vector2(4560, 340))
 
 
 func _spawn_reptoid(at: Vector2) -> void:
@@ -66,8 +96,8 @@ func _on_boss_health(current: int, maximum: int) -> void:
 
 
 func _on_boss_down() -> void:
-	leave_handprint(Vector2(2480, 300), false)
-	leave_handprint(Vector2(2510, 300), true)
+	leave_handprint(Vector2(5280, 300), false)
+	leave_handprint(Vector2(5310, 300), true)
 	handprints_ready.emit()
 
 
