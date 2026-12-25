@@ -24,3 +24,4 @@ func _physics_process(delta: float) -> void:
 		global_position.y = home.y + sin(clock * 4.0) * 16.0
 	else:
 		global_position = home
+	try_spit(delta, 140.0, 92.0, Color("7ad8ff"))

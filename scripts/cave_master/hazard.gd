@@ -13,6 +13,7 @@ var sprite: Sprite2D
 func setup(size: Vector2, hit_damage: int, kill: bool, color: Color, texture_path: String = "") -> void:
 	damage = hit_damage
 	instant = kill
+	add_to_group("hazard")
 	collision_layer = 256
 	collision_mask = 2
 	monitoring = true

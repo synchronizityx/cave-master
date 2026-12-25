@@ -23,6 +23,10 @@ static var intro_seen: bool = false
 static var cards_seen: Dictionary = {}
 static var muted: bool = false
 static var run_active: bool = false
+static var attract: bool = false
+static var combo: int = 0
+static var combo_time: float = 0.0
+static var portrait: bool = false
 
 
 static func begin_run() -> void:
@@ -43,7 +47,19 @@ static func begin_run() -> void:
 	checkpoint_pos = Vector2.ZERO
 	intro_seen = false
 	cards_seen.clear()
+	combo = 0
+	combo_time = 0.0
 	run_active = true
+	var pack := pack_node()
+	if pack:
+		pack.reset_run()
+
+
+static func pack_node() -> Node:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null:
+		return null
+	return PackHub.hub()
 
 
 static func begin_level(index: int) -> void:

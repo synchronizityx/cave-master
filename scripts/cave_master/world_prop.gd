@@ -23,18 +23,18 @@ func setup(prop_kind: String, floor_at: Vector2) -> void:
 	match kind:
 		"crate":
 			hits_left = 1
-			_add_block(Vector2(24, 26))
+			_add_block(Vector2(18, 18))
 			_add_smash(["club", "axe", "obsidian", "lava", "spear"])
 		"chest":
-			_add_block(Vector2(34, 26))
+			_add_block(Vector2(26, 18))
 			_add_smash(["club", "axe", "obsidian", "lava"])
 		"wall":
-			_add_block(Vector2(36, 44))
+			_add_block(Vector2(26, 34))
 			_add_smash(["obsidian", "lava", "spore", "axe"])
 		"pod":
 			_add_smash(["club", "axe", "obsidian", "lava", "spear"])
 		"mushroom":
-			_add_block(Vector2(28, 10), Vector2(0, -31))
+			_add_block(Vector2(22, 8), Vector2(0, -30))
 			_add_bounce()
 		"plate":
 			_add_plate()
@@ -98,7 +98,7 @@ func _add_smash(kinds: Array) -> void:
 	var hurt := Smashable.new()
 	hurt.position = Vector2(0, -16)
 	add_child(hurt)
-	hurt.setup(Vector2(28, 30), "", kinds, Color.WHITE)
+	hurt.setup(Vector2(22, 24), "", kinds, Color.WHITE)
 	hurt.broken_open.connect(_on_smashed)
 
 
@@ -141,6 +141,7 @@ func _add_campfire() -> void:
 	shape.position = Vector2(0, -16)
 	zone.add_child(shape)
 	zone.body_entered.connect(_on_campfire)
+	zone.body_exited.connect(_on_campfire_leave)
 	add_child(zone)
 	var light := PointLight2D.new()
 	var glow := GradientTexture2D.new()
@@ -172,18 +173,36 @@ func _on_smashed(kind_hit: String) -> void:
 	elif kind == "crate":
 		AudioHub.play_smash()
 		_drop_loot()
+		_drop_fangs(randi_range(5, 20))
+		if stage and stage.has_method("note_combo"):
+			stage.note_combo(global_position, "SMASH")
 	elif kind == "chest":
 		AudioHub.play_pickup("chest")
 		_drop_loot()
 		_drop_loot()
+		_drop_fangs(randi_range(50, 150))
+		_drop_relic()
 		if stage and stage.has_method("popup"):
 			stage.popup(global_position, "CHEST")
 	elif kind == "wall":
 		AudioHub.play_smash()
+		_drop_fangs(randi_range(12, 28))
+		_drop_relic()
 		if stage and stage.has_method("popup"):
 			stage.popup(global_position, "SECRET")
 	opened.emit()
 	queue_free()
+
+
+func _drop_fangs(amount: int) -> void:
+	var stage := get_parent()
+	if stage and stage.has_method("drop_fangs"):
+		stage.drop_fangs(global_position + Vector2(0, -18), amount)
+
+
+func _drop_relic() -> void:
+	var relics := ["gemstone", "fossilized_trilobite", "golden_cave_idol", "ancient_bone", "medicinal_roots", "raw_haunch"]
+	PackHub.hub().add_item(relics[randi() % relics.size()], 1)
 
 
 func _drop_loot() -> void:
@@ -248,5 +267,11 @@ func _on_campfire(body: Node) -> void:
 	var stage := get_parent()
 	if stage and stage.has_method("leave_handprint"):
 		stage.leave_handprint(global_position + Vector2(-22, -28), false)
+	PackHub.hub().near_campfire = true
 	if stage and stage.has_method("popup"):
-		stage.popup(global_position, "REST")
+		stage.popup(global_position, "REST  E TRADE")
+
+
+func _on_campfire_leave(body: Node) -> void:
+	if body is Pauj:
+		PackHub.hub().near_campfire = false

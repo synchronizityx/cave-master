@@ -35,6 +35,12 @@ func _try_hit(area: Area2D) -> void:
 				_latched[id] = true
 			struck.emit()
 		return
+	if area is EnemyShot:
+		(area as EnemyShot).deflect(knock_sign)
+		if latch_hits:
+			_latched[id] = true
+		struck.emit()
+		return
 	if not (area is Hurtbox):
 		return
 	var hurt := area as Hurtbox

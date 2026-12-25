@@ -29,6 +29,7 @@ func _physics_process(delta: float) -> void:
 	if lash <= 0.0:
 		lash = 1.6
 		contact.position.x = 20 * facing
+	try_spit(delta, 200.0, 80.0, Color("ff6ad4"))
 
 
 func _announce() -> void:

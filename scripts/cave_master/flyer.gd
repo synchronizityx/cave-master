@@ -41,7 +41,7 @@ func _build(dir: int) -> void:
 	hitbox.latch_hits = true
 	hitbox.knock_sign = dir
 	hitbox.collision_layer = 8
-	hitbox.collision_mask = 64 + 128
+	hitbox.collision_mask = 64 + 128 + 1024
 	hitbox.monitorable = false
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()

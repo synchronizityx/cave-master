@@ -64,47 +64,13 @@ func _on_body(body: Node) -> void:
 		return
 	var pauj := body as Pauj
 	var label := "+1"
-	match kind:
-		"arrows":
-			RunState.arrows += int(amount)
-			label = "ARROWS"
-		"spear":
-			RunState.spears += int(amount)
-			label = "SPEAR"
-		"axe":
-			RunState.weapon = "axe"
+	if kind == "club":
+		pauj.reclaim_club()
+		label = "CLUB"
+	else:
+		label = PackHub.hub().add_world(kind, int(amount)).to_upper()
+		if kind in ["axe", "obsidian"]:
 			pauj.refresh_weapon()
-			label = "STONE AXE"
-		"obsidian":
-			RunState.weapon = "obsidian"
-			pauj.refresh_weapon()
-			label = "OBSIDIAN"
-		"fire", "ice", "poison", "water":
-			RunState.breath = kind
-			RunState.breath_charge = maxf(RunState.breath_charge, 6.0)
-			label = kind.to_upper()
-		"lava":
-			RunState.breath = "fire"
-			RunState.breath_charge += amount
-			label = "FIRE"
-		"steak", "meat":
-			pauj.health.heal(pauj.health.maximum)
-			label = "FULL"
-		"berries":
-			pauj.health.heal(1)
-			label = "+1"
-		"totem":
-			RunState.shield = 7.0
-			label = "SHIELD"
-		"feather":
-			RunState.feather = 9.0
-			label = "FEATHER"
-		"charm":
-			RunState.charms += 1
-			label = "CHARM"
-		"club":
-			pauj.reclaim_club()
-			label = "CLUB"
 	pauj.loadout_changed.emit()
 	AudioHub.play_pickup(kind)
 	var stage := get_parent()

@@ -231,7 +231,7 @@ func _make_hitbox(kind: String, damage: int, latch: bool) -> Hitbox:
 	box.damage = damage
 	box.latch_hits = latch
 	box.collision_layer = 8
-	box.collision_mask = 64 + 128
+	box.collision_mask = 64 + 128 + 1024
 	box.monitoring = false
 	box.monitorable = false
 	var shape := CollisionShape2D.new()
@@ -246,7 +246,7 @@ func set_camera_limits(width: float, height: float) -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(width)
-	camera.limit_bottom = int(height)
+	camera.limit_bottom = int(height + (320.0 if RunState.portrait else 0.0))
 	camera.make_current()
 
 
@@ -541,14 +541,16 @@ func reclaim_club() -> void:
 	loadout_changed.emit()
 
 
-func kill() -> void:
+func kill(force: bool = false) -> void:
 	if health.current <= 0:
+		return
+	if RunState.attract and not force:
 		return
 	health.damage(health.current)
 
 
 func _on_hit(amount: int, knockback: Vector2) -> void:
-	if not active or RunState.shield > 0.0:
+	if not active or RunState.shield > 0.0 or RunState.attract:
 		return
 	super._on_hit(amount, knockback)
 	stun = 0.16
@@ -584,11 +586,12 @@ func _process(delta: float) -> void:
 	if anim == null:
 		return
 	camera.position.x = move_toward(camera.position.x, 28.0 * float(facing), 90.0 * delta)
+	var view_shift := Vector2(0.0, 168.0 if RunState.portrait else 0.0)
 	if shake > 0.0:
 		shake -= delta
-		camera.offset = Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0))
+		camera.offset = view_shift + Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0))
 	else:
-		camera.offset = Vector2.ZERO
+		camera.offset = view_shift
 	var flash := hurtbox != null and hurtbox.is_invulnerable() and int(Time.get_ticks_msec() / 70.0) % 2 == 0
 	anim.modulate = Color(1.0, 0.45, 0.35) if flash else Color.WHITE
 	if lava_spray > 0.0 and not flash:

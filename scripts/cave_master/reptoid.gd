@@ -36,4 +36,5 @@ func _physics_process(delta: float) -> void:
 			thrust = 0.9
 		else:
 			flash(Color.WHITE)
+	try_spit(delta, 170.0, 96.0, Color("ffb24a"))
 	move_and_slide()

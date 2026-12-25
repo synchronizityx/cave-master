@@ -1,0 +1,118 @@
+CAVE MASTER — 38-SLOT RE5-STYLE INVENTORY & CURRENCY ASSET MANIFEST
+Install folder: res://assets/ui/inventory/
+Native viewport: 480x270 (1440x810 3x window, Nearest filter; all tiles 64x64 transparent RGBA PNGs)
+Source art: Native high-res icon tilesets from "CAVE MASTER - IN IMAGES.pdf" (Pages 34 & 36), preserved authentically with clean RGBA background removal, plus custom prehistoric carved-stone UI slot frames and currency coin matched to the same hand-inked style.
+
+========================================================================================
+1. GENEROUS 38-SLOT RESIDENT EVIL 5-STYLE INVENTORY SPEC (NOT RESTRICTIVE!)
+========================================================================================
+- Total Capacity: **38 VISUAL SLOTS** (generous — never a stingy burden-item inventory!)
+  - **Main Pack Grid:** 8 columns x 4 rows = **32 slots** (rendered with `slot_empty.png` / `slot_selected.png`)
+  - **Quick-Access Hotbar:** **6 slots** (keys `1`–`6`, rendered with `slot_quickslot.png` — always visible compactly on the HUD bottom-left/bottom-center and mirrored at the bottom of the Inventory overlay)
+  - **Stacking:** Consumables, ammo, breath charges, materials, and treasures stack generously **up to 99 per slot**. Unique weapons occupy 1 slot each.
+- **RE5-Style Tactile Interactions:**
+  - Open/close inventory overlay with `Tab` or `I` (pauses action cleanly while music gently ducks).
+  - Click-and-drag OR keyboard/gamepad cursor + Select/Swap to **rearrange any tile** across all 38 slots (including dragging into/out of Quickslots 1–6).
+  - Action menu on selected tile: **Use / Equip**, **Move / Swap**, **Assign to Quickslot (1–6)**, **Auto-Sort** (sorts cleanly by Weapons -> Elemental Relics -> Consumables -> Treasures/Materials), **Sell (at Campfire / Trader)**, **Drop**.
+  - Hover / cursor tooltip panel shows item name, category, flavor line, stats/effect, stack count, and Fang currency value.
+  - Compact Godot 480x270 sizing: draw each 64x64 slot tile at ~28x28 to 32x32 UI pixels (scale ~0.45–0.50) so all 8x4 + 6 hotbar slots + currency header + tooltip panel fit comfortably with breathing room!
+
+========================================================================================
+2. CURRENCY SYSTEM — PREHISTORIC FANGS (Amber Fang Coins)
+========================================================================================
+- HUD Icon: `res://assets/ui/inventory/currency_icon.png` (64x64 RGBA Carved Amber Fang Coin)
+- Alternative/Secondary Collectible Icon: `icon_bone_charm.png` (Bone Charms)
+- How players earn Fangs:
+  - Picking up `bone_charm_pickup.png` (+10 Fangs each)
+  - Smashing `breakable_crate.png` (+5–20 Fangs + loot) & opening `treasure_chest.png` (+50–150 Fangs + rare gear/relics)
+  - Defeating enemies (+15–40 Fangs) and Bosses (+200–500 Fangs)
+  - Selling surplus fossils/treasures (trilobites, ammonites, golden cave idols, gemstones, shards) at Campfire Supply Stashes!
+- How players spend Fangs (Campfire Stash / Between-Stage Upgrade Menu):
+  - Buy healing food (Cooked Haunch, Stamina Stew, Wild Berries, Healing Salve)
+  - Refill Elemental Breath charges (Lava/Ice/Poison/Water Shrunken Heads)
+  - Buy/upgrade weapons & throwing ammo (Stone Battle Axe, Obsidian Spear, Spiked Bone Club, Bone-Tipped Spears)
+  - Buy utility buffs (Amber Totem shield, Raptor Feather boost, Firestarter Kit, Torches).
+
+========================================================================================
+3. UI SLOT FRAMES & UNIFIED ATLAS (5 PNGs)
+========================================================================================
+- `slot_empty.png`      (64x64 RGBA) — Carved dark cavern stone grid slot
+- `slot_selected.png`   (64x64 RGBA) — Warm golden-amber highlighted cursor/drag slot
+- `slot_quickslot.png`  (64x64 RGBA) — Bronze/bone-riveted quick-access hotbar slot (Keys 1–6)
+- `currency_icon.png`   (64x64 RGBA) — Carved Amber Fang Coin currency emblem
+- `icons_atlas.png`     (704x512 RGBA) — Unified 11x8 atlas of all 88 icons (64x64 cells, exact order listed below)
+
+========================================================================================
+4. DIRECT MAPPING TO THE 19 EXISTING WORLD ITEMS (res://assets/sprites/items/)
+========================================================================================
+World Pickup (sprites/items/)     -> Inventory Tile Icon (ui/inventory/)      | Category / Stack
+------------------------------------------------------------------------------------------------
+stone_axe_pickup.png              -> icon_primitive_axe.png (or icon_stone_battle_axe.png) | Weapon (1)
+bone_spear_pickup.png             -> icon_bone_tipped_spear.png               | Weapon / Ammo (x99)
+obsidian_club_pickup.png          -> icon_spiked_bone_club.png (or icon_obsidian_totem.png)| Weapon (1)
+fire_pepper_pickup.png            -> icon_lava_shrunken_head.png              | Elemental Breath (x99)
+frost_crystal_pickup.png          -> icon_ice_shrunken_head.png               | Elemental Breath (x99)
+venom_sac_pickup.png              -> icon_poison_shrunken_head.png            | Elemental Breath (x99)
+aqua_pearl_pickup.png             -> icon_water_shrunken_head.png             | Elemental Breath (x99)
+dino_steak_pickup.png             -> icon_cooked_haunch.png                   | Consumable Full Heal (x99)
+cave_berries_pickup.png           -> icon_wild_berries.png                    | Consumable Quick Heal (x99)
+amber_totem_pickup.png            -> icon_volcanic_amber_shard.png (or icon_golden_cave_idol.png) | Buff / Shield (x99)
+raptor_feather_pickup.png         -> icon_feather_fletchings.png (or icon_shamans_feather_charm.png) | Buff / Speed (x99)
+bone_charm_pickup.png             -> icon_bone_charm.png (awards Fangs via currency_icon.png) | Currency / Relic (x99)
+treasure_chest.png (world prop)   -> icon_small_chest.png / icon_medium_storage_chest.png | Loot Container Icon
+
+========================================================================================
+5. COMPLETE CATALOG OF ALL 88 TRANSPARENT 64x64 ICON TILES (BY CATEGORY)
+========================================================================================
+
+A. WEAPONS — MELEE, SPEARS & THROWING (26 icons)
+   - Clubs & Maces:
+     icon_crude_club.png, icon_knotted_wooden_club.png, icon_root_stock_club.png,
+     icon_spiked_bone_club.png, icon_stone_headed_maul.png
+   - Axes & Hatchets:
+     icon_primitive_axe.png, icon_hand_axe_head.png, icon_flint_hand_axe.png,
+     icon_stone_battle_axe.png, icon_hatchet.png, icon_double_bitted_stone_axe.png,
+     icon_jade_celt_axe.png, icon_throwing_axe.png
+   - Spears & Blades:
+     icon_bone_tipped_spear.png, icon_flint_spear.png, icon_obsidian_spear.png,
+     icon_fire_hardened_spear.png, icon_spear_tip.png, icon_obsidian_knife.png,
+     icon_volcanic_glass_dagger.png, icon_flint_throwing_knife.png, icon_bone_throwing_knife.png
+   - Ranged / Ammo / Utility:
+     icon_sling_stones.png, icon_quiver.png, icon_arrow_shafts.png, icon_simple_torch.png
+
+B. ELEMENTAL BREATH RELICS & SHAMANIC CHARMS (16 icons)
+   - Core 4 Elemental Breath Relics:
+     icon_lava_shrunken_head.png (Fire), icon_ice_shrunken_head.png (Ice),
+     icon_poison_shrunken_head.png (Poison), icon_water_shrunken_head.png (Water)
+   - Secondary Elemental & Shamanic Relics:
+     icon_ancient_fire_pitch.png, icon_ancient_sanctum_sigil.png, icon_fire_opal_pendant.png,
+     icon_volcanic_amber_shard.png, icon_lava_carved_amulet.png, icon_frozen_shaman_skull.png,
+     icon_frosted_bone_mask.png, icon_riverstone_amulet.png, icon_river_spirit_talisman.png,
+     icon_serpentine_amulet.png, icon_storm_carved_amulet.png, icon_poisoned_dart_tip.png
+
+C. CONSUMABLES & FOOD (9 icons)
+   - icon_raw_haunch.png, icon_cooked_haunch.png, icon_wild_berries.png,
+     icon_medicinal_roots.png, icon_purified_water.png, icon_stamina_stew.png,
+     icon_berry_jam.png, icon_healing_salve.png, icon_water_gourd.png
+
+D. TREASURES, FOSSILS, KEYS & HIGH-VALUE SELLABLES (17 icons)
+   - icon_bone_charm.png, icon_golden_cave_idol.png, icon_gemstone.png,
+     icon_fossilized_trilobite.png, icon_fossilized_ammonite.png, icon_ancient_bone.png,
+     icon_cave_painting_shard.png, icon_clay_pot_shard.png, icon_obsidian_totem.png,
+     icon_mammoth_ivory_talisman.png, icon_fossilized_spine_charm.png,
+     icon_tribal_shrunken_head.png, icon_prehistoric_bone_whistle.png,
+     icon_shamans_feather_charm.png, icon_elemental_amber_key.png,
+     icon_ancestral_skull_relic.png, icon_primitive_amber_bead.png
+
+E. CRAFTING MATERIALS, AMMO PARTS & CONTAINERS (20 icons)
+   - Arrowheads & Blades:
+     icon_stone_arrowheads.png, icon_flint_arrowheads.png, icon_obsidian_arrowheads.png,
+     icon_flint_arrowhead_set.png, icon_obsidian_arrowhead_set.png, icon_bone_arrowhead.png,
+     icon_flint_scraper.png, icon_flint_scraper_blade.png
+   - Materials & Tools:
+     icon_feather_fletchings.png, icon_bone_needle.png, icon_hide_bundle.png,
+     icon_leather_strips.png, icon_obsidian_shard.png, icon_resin.png,
+     icon_stone_age_clay_bead.png, icon_firestarter_kit.png
+   - Containers / Storage Icons:
+     icon_small_chest.png, icon_medium_storage_chest.png,
+     icon_large_expedition_pack.png, icon_herb_pouch.png

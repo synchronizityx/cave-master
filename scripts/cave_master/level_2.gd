@@ -41,6 +41,8 @@ func _ready() -> void:
 	add_hazard(Vector2(1520, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
 	add_hazard(Vector2(1890, 162), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
 	add_hazard(Vector2(2260, 166), Vector2(34, 68), 1, false, Color("e06020"), GEYSER)
+	add_prop("crate", Vector2(118, 220))
+	drop_fangs(Vector2(150, 196), 8)
 	add_item(Vector2(200, 206), "axe")
 	add_item(Vector2(600, 152), "fire")
 	add_item(Vector2(980, 160), "charm")

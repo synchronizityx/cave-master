@@ -19,6 +19,7 @@ var story_ducked: bool = false
 var charm_streak: int = 0
 var charm_until_msec: int = 0
 var sfx_cursor: int = 0
+var unlocked: bool = false
 
 
 func _ready() -> void:
@@ -68,6 +69,22 @@ static func duck_story(down: bool) -> void:
 
 static func set_muted(muted: bool) -> void:
 	AudioServer.set_bus_mute(AudioServer.get_bus_index("Master"), muted)
+
+
+static func unlock() -> void:
+	var node := hub()
+	if node:
+		node._unlock()
+
+
+func _unlock() -> void:
+	if unlocked:
+		return
+	unlocked = true
+	if music and music.stream and not music.playing:
+		music.play()
+	elif music and music.stream:
+		music.play()
 
 
 static func play_sfx(file_name: String, volume_db: float, pitch_min: float, pitch_max: float) -> void:

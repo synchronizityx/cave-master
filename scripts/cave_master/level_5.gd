@@ -31,6 +31,8 @@ func _ready() -> void:
 	add_hazard(Vector2(500, 332), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
 	add_hazard(Vector2(760, 230), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
 	add_item(Vector2(680, 234), "charm")
+	add_prop("crate", Vector2(128, 340))
+	drop_fangs(Vector2(164, 316), 10)
 	add_item(Vector2(200, 324), "berries")
 	add_prop("chest", Vector2(1040, 340))
 	add_prop("campfire", Vector2(1180, 340))

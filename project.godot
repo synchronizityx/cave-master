@@ -15,6 +15,7 @@ config/icon="res://assets/world/icon.png"
 
 InputSetup="*res://scripts/framework/input_setup.gd"
 Audio="*res://scripts/cave_master/audio_hub.gd"
+Pack="*res://scripts/cave_master/inventory.gd"
 
 [audio]
 
@@ -29,6 +30,11 @@ window/size/window_height_override=810
 window/stretch/mode="viewport"
 window/stretch/scale_mode="integer"
 window/stretch/aspect="keep"
+window/handheld/orientation=0
+
+[input_devices]
+
+pointing/emulate_mouse_from_touch=true
 
 [layer_names]
 
@@ -42,6 +48,7 @@ window/stretch/aspect="keep"
 2d_physics/layer_8="smash"
 2d_physics/layer_9="hazard"
 2d_physics/layer_10="pickup"
+2d_physics/layer_11="enemy_shot"
 
 [rendering]
 

@@ -25,4 +25,5 @@ func _physics_process(delta: float) -> void:
 			flash(Color(1, 0.5, 0.4))
 		else:
 			flash(Color.WHITE)
+	try_spit(delta, 150.0, 78.0, Color("7dff6a"))
 	move_and_slide()

@@ -22,6 +22,8 @@ func _ready() -> void:
 	platform_tex = load(STONE)
 	panorama(1)
 	solid(0, 100, 140, 16, Color("5d6b45"), STONE)
+	add_prop("crate", Vector2(96, 116))
+	drop_fangs(Vector2(70, 88), 8)
 	solid(20, 190, 110, 32, Color("5d6b45"), WOOD)
 	solid(150, 280, 120, 14, Color("5d6b45"), STONE)
 	solid(10, 370, 150, 32, Color("5d6b45"), WOOD)

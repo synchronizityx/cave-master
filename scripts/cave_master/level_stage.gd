@@ -19,18 +19,40 @@ var ground_art_visible: bool = true
 
 func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: String = "") -> void:
 	var wood := prop_path.ends_with("wood_platform.png")
-	var collider_h := h * 0.30 if wood else h
+	var stone := prop_path.ends_with("stone_platform.png")
+	var boulder := prop_path.ends_with("boulder.png")
+	var log := prop_path.ends_with("fallen_log.png")
+	var collider_w := w
+	var collider_h := h
+	var collider_shift := Vector2.ZERO
+	if (wood or stone) and h <= 36.0:
+		collider_h = minf(8.0, h)
+	elif boulder:
+		collider_w = w * 0.62
+		collider_h = h * 0.78
+		collider_shift = Vector2(0, (h - collider_h) * 0.5)
+	elif log:
+		collider_w = w * 0.78
+		collider_h = h * 0.52
+		collider_shift = Vector2(0, (h - collider_h) * 0.5)
 	var body := StaticBody2D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
-	body.position = Vector2(x + w * 0.5, y + collider_h * 0.5)
+	body.position = Vector2(x + w * 0.5, y + collider_h * 0.5) + collider_shift
 	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(w, collider_h)
-	shape.shape = rect
+	if log:
+		var capsule := CapsuleShape2D.new()
+		capsule.radius = collider_h * 0.5
+		capsule.height = maxf(collider_w, collider_h)
+		shape.shape = capsule
+		shape.rotation = PI * 0.5
+	else:
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(collider_w, collider_h)
+		shape.shape = rect
 	body.add_child(shape)
 	var poly := Polygon2D.new()
-	var half := Vector2(w, collider_h) * 0.5
+	var half := Vector2(collider_w, collider_h) * 0.5
 	poly.polygon = PackedVector2Array([
 		Vector2(-half.x, -half.y), Vector2(half.x, -half.y),
 		Vector2(half.x, half.y), Vector2(-half.x, half.y)
@@ -268,6 +290,21 @@ func add_bridge(x: float, y: float, w: float) -> StaticBody2D:
 	return body
 
 
+func drop_fangs(at: Vector2, amount: int) -> void:
+	var coin := FangPickup.new()
+	coin.position = at
+	add_child(coin)
+	coin.setup(amount)
+
+
+func note_combo(at: Vector2, text: String) -> void:
+	RunState.combo += 1
+	RunState.combo_time = 1.4
+	popup(at, "%s  x%d" % [text, RunState.combo])
+	if pauj:
+		pauj.shake = maxf(pauj.shake, 0.16)
+
+
 func popup(at: Vector2, text: String) -> void:
 	var label := Label.new()
 	label.text = text
@@ -400,4 +437,4 @@ func _process(_delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
-		pauj.kill()
+		pauj.kill(true)

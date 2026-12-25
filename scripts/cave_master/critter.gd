@@ -6,6 +6,10 @@ extends GameActor
 var contact: Hitbox
 var dead: bool = false
 var anim: AnimatedSprite2D
+var spit_cd: float = 0.8
+var spit_tell: float = 0.0
+var spit_speed: float = 86.0
+var spit_tint: Color = Color("f0d48a")
 
 
 func build_critter(texture_path: String, body: Vector2, hp: int, touch_damage: int) -> void:
@@ -116,11 +120,52 @@ func flash(color: Color) -> void:
 		sprite.modulate = color
 
 
+func try_spit(delta: float, reach: float, speed: float, tint: Color) -> void:
+	spit_speed = speed
+	spit_tint = tint
+	spit_cd -= delta
+	if spit_tell > 0.0:
+		spit_tell -= delta
+		flash(tint)
+		if spit_tell <= 0.0:
+			_fire_spit()
+		return
+	var player := get_tree().get_first_node_in_group("player") as Node2D
+	if player == null or spit_cd > 0.0:
+		return
+	if absf(player.global_position.x - global_position.x) > reach:
+		return
+	facing = 1 if player.global_position.x >= global_position.x else -1
+	face_player()
+	spit_tell = 0.38
+	spit_cd = 1.7
+
+
+func _fire_spit() -> void:
+	var shot := EnemyShot.new()
+	get_parent().add_child(shot)
+	shot.global_position = global_position + Vector2(14.0 * float(facing), -16.0)
+	shot.launch(Vector2(float(facing), 0.0), spit_speed, spit_tint, 1)
+
+
 func _ready() -> void:
 	super()
 	health.depleted.connect(_die)
 
 
+func _on_hit(amount: int, knockback: Vector2) -> void:
+	super._on_hit(amount, knockback)
+	flash(Color(1.0, 0.45, 0.4))
+
+
 func _die() -> void:
 	dead = true
+	var stage := get_parent()
+	var boss := self is ManEater or self is IceGolem or self is AbyssalBoss
+	if stage and stage.has_method("drop_fangs"):
+		stage.drop_fangs(global_position + Vector2(0, -18), randi_range(200, 500) if boss else randi_range(15, 40))
+		if stage.has_method("note_combo"):
+			stage.note_combo(global_position, "KO")
+		if stage.has_method("add_item") and randf() < 0.5:
+			stage.add_item(global_position + Vector2(0, -22), "steak" if randf() < 0.35 else "berries")
 	queue_free()

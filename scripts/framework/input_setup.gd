@@ -16,6 +16,17 @@ func _ready() -> void:
 	_bind("restart", [KEY_R])
 	_bind("mute", [KEY_M])
 	_bind("skip", [KEY_SPACE, KEY_ENTER, KEY_J, KEY_Z])
+	_bind("inventory", [KEY_TAB, KEY_I])
+	_bind("interact", [KEY_E, KEY_F])
+	_bind("hotbar_1", [KEY_1])
+	_bind("hotbar_2", [KEY_2])
+	_bind("hotbar_3", [KEY_3])
+	_bind("hotbar_4", [KEY_4])
+	_bind("hotbar_5", [KEY_5])
+	_bind("hotbar_6", [KEY_6])
+	_joy("inventory", JOY_BUTTON_START)
+	_joy("inventory", JOY_BUTTON_BACK)
+	_joy("interact", JOY_BUTTON_Y)
 
 
 func _bind(action: String, keys: Array) -> void:
@@ -27,3 +38,11 @@ func _bind(action: String, keys: Array) -> void:
 		var event := InputEventKey.new()
 		event.physical_keycode = key
 		InputMap.action_add_event(action, event)
+
+
+func _joy(action: String, button: int) -> void:
+	if not InputMap.has_action(action):
+		InputMap.add_action(action)
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	InputMap.action_add_event(action, event)

@@ -1,0 +1,80 @@
+class_name EnemyShot
+extends Area2D
+
+## Readable enemy projectile. Slow enough to weave, bright enough to read.
+
+var velocity: Vector2 = Vector2.ZERO
+var damage: int = 1
+var life: float = 2.4
+var tint: Color = Color("f0d48a")
+var deflectable: bool = true
+var from_player: bool = false
+
+
+func launch(dir: Vector2, speed: float, shot_tint: Color, shot_damage: int = 1) -> void:
+	velocity = dir.normalized() * speed
+	tint = shot_tint
+	damage = shot_damage
+	collision_layer = 1024
+	collision_mask = 2 + 4
+	monitoring = true
+	monitorable = true
+	add_to_group("enemy_shot")
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = 5.0
+	shape.shape = circle
+	add_child(shape)
+	var glow := Polygon2D.new()
+	glow.polygon = PackedVector2Array([
+		Vector2(-5, 0), Vector2(0, -5), Vector2(5, 0), Vector2(0, 5)
+	])
+	glow.color = tint
+	add_child(glow)
+	var core := Polygon2D.new()
+	core.polygon = PackedVector2Array([
+		Vector2(-2, 0), Vector2(0, -2), Vector2(2, 0), Vector2(0, 2)
+	])
+	core.color = Color(1, 1, 1, 0.9)
+	add_child(core)
+	body_entered.connect(_on_body)
+	area_entered.connect(_on_area)
+
+
+func _physics_process(delta: float) -> void:
+	position += velocity * delta
+	life -= delta
+	rotation += 8.0 * delta
+	if life <= 0.0:
+		queue_free()
+
+
+func deflect(dir: int) -> void:
+	if not deflectable or from_player:
+		return
+	from_player = true
+	collision_mask = 4 + 64
+	velocity = Vector2(160.0 * float(dir), -20.0)
+	modulate = Color(1.4, 1.2, 0.6)
+	var stage := get_parent()
+	if stage and stage.has_method("burst"):
+		stage.burst(global_position, Color("fff1a8"))
+		stage.note_combo(global_position, "DEFLECT")
+
+
+func _on_body(body: Node) -> void:
+	if from_player:
+		if body is Critter:
+			(body as Critter).health.damage(damage + 1)
+			(body as Critter).flash(Color(1.4, 1.2, 0.6))
+			queue_free()
+		return
+	if body is Pauj:
+		(body as Pauj).hurtbox.receive_hit(damage, Vector2(signf(velocity.x) * 80.0, -50.0))
+		queue_free()
+
+
+func _on_area(area: Area2D) -> void:
+	if from_player and area is Hurtbox:
+		(area as Hurtbox).receive_hit(damage + 1, Vector2(signf(velocity.x) * 90.0, -40.0))
+		queue_free()

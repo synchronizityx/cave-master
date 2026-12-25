@@ -47,4 +47,5 @@ func _physics_process(delta: float) -> void:
 			if phase == 1 and player.global_position.distance_to(global_position) < 80.0:
 				player.hurtbox.receive_hit(1, Vector2(-90 * facing, -70))
 			tell = recover
+	try_spit(delta, 240.0, 90.0 if phase == 0 else 108.0, Color("c48cff"))
 	move_and_slide()
