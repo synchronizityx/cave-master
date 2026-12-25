@@ -18,4 +18,5 @@ func _physics_process(delta: float) -> void:
 	flash(Color(1, 0.7, 0.7) if open else Color.WHITE)
 	if snap <= 0.0:
 		snap = 1.3
+		AudioHub.play_sfx("enemy_plant_chomp.ogg", -5.0, 0.94, 1.06)
 	try_spit(delta, 130.0, 74.0, Color("d46cff"))

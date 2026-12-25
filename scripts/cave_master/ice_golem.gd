@@ -36,5 +36,6 @@ func _physics_process(delta: float) -> void:
 			flash(Color.WHITE)
 		if slam <= 0.0:
 			slam = 1.5
+			AudioHub.play_sfx("enemy_ice_golem.ogg", -4.0, 0.94, 1.04)
 	try_spit(delta, 180.0, 82.0, Color("b8f4ff"))
 	move_and_slide()

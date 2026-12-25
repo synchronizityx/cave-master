@@ -74,6 +74,7 @@ func _ready() -> void:
 	_spawn_bat(Vector2(2700, 200))
 	_spawn_snake(Vector2(3500, 339))
 	add_exit(Vector2(3680, 308), Vector2(36, 52), Color("2a1c16"))
+	dress_stage(4)
 
 
 func _spawn_reptoid(at: Vector2) -> void:

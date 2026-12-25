@@ -20,6 +20,8 @@ func _physics_process(delta: float) -> void:
 	clock += delta
 	var player := get_tree().get_first_node_in_group("player") as Node2D
 	if player and absf(player.global_position.x - home.x) < 120.0:
+		if clock < 0.05 or fmod(clock, 2.2) < delta:
+			AudioHub.play_sfx("enemy_bat_screech.ogg", -7.0, 0.96, 1.08)
 		global_position.x = home.x + sin(clock * 2.2) * 36.0
 		global_position.y = home.y + sin(clock * 4.0) * 16.0
 	else:

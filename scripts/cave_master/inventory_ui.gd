@@ -56,9 +56,11 @@ func set_open(on: bool, as_trade: bool = false) -> void:
 	get_tree().paused = on
 	if on:
 		AudioHub.duck_story(true)
+		AudioHub.play_sfx("inv_open.ogg", -2.0, 1.0, 1.0)
 		_refresh()
 	else:
 		AudioHub.duck_story(false)
+		AudioHub.play_sfx("inv_close.ogg", -2.0, 1.0, 1.0)
 		drag_from = -1
 
 
@@ -112,6 +114,7 @@ func _slot_input(index: int, event: InputEvent) -> void:
 		PackHub.hub().selected = index
 		if mouse.button_index == MOUSE_BUTTON_LEFT and mouse.pressed:
 			drag_from = index
+			AudioHub.play_sfx("inv_pickup_tile.ogg", -3.0, 0.98, 1.02)
 		elif mouse.button_index == MOUSE_BUTTON_LEFT and not mouse.pressed:
 			if drag_from >= 0 and drag_from != index:
 				PackHub.hub().swap_slots(drag_from, index)
@@ -133,8 +136,13 @@ func _process(_delta: float) -> void:
 		return
 	if Input.is_action_just_pressed("move_left"):
 		cursor = maxi(cursor - 1, 0)
+		AudioHub.play_sfx("inv_hover.ogg", -6.0, 0.98, 1.02)
 	elif Input.is_action_just_pressed("move_right"):
 		cursor = mini(cursor + 1, PackHub.hub().SLOTS - 1)
+		AudioHub.play_sfx("inv_hover.ogg", -6.0, 0.98, 1.02)
+	elif Input.is_action_just_pressed("duck"):
+		cursor = mini(cursor + 8, PackHub.hub().SLOTS - 1)
+		AudioHub.play_sfx("inv_hover.ogg", -6.0, 0.98, 1.02)
 	elif Input.is_action_just_pressed("jump"):
 		if drag_from < 0:
 			drag_from = cursor

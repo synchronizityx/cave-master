@@ -4,32 +4,43 @@ extends Node
 ## Music, Old Pauj voice, and pooled gameplay SFX.
 
 const MUSIC_DB := -8.0
+const STAGE_DB := -10.0
 const MUSIC_DUCK_DB := -15.0
+const STAGE_DUCK_DB := -14.0
 const DUCK_RESTORE := 0.35
 const SFX_POOL := 8
 const VOICE_DIR := "res://assets/audio/voice/"
 const SFX_DIR := "res://assets/audio/sfx/"
+const THEME_PATH := "res://assets/audio/theme_song.ogg"
 
 var music: AudioStreamPlayer
+var music_b: AudioStreamPlayer
 var voice: AudioStreamPlayer
 var sfx_pool: Array[AudioStreamPlayer] = []
 var streams: Dictionary = {}
 var music_tween: Tween
+var fade_tween: Tween
 var story_ducked: bool = false
 var charm_streak: int = 0
 var charm_until_msec: int = 0
 var sfx_cursor: int = 0
 var unlocked: bool = false
+var on_theme: bool = true
+var stage_index: int = -1
 
 
 func _ready() -> void:
 	_ensure_buses()
+	_polish_voice()
 	music = _make_player("Theme", "Music")
-	var theme := _stream("res://assets/audio/theme_song.ogg")
+	music_b = _make_player("StageBed", "Music")
+	var theme := _looped(THEME_PATH)
 	if theme:
-		theme.set("loop", true)
 		music.stream = theme
-		music.play()
+		if not OS.has_feature("web"):
+			music.play()
+		else:
+			unlocked = false
 	voice = _make_player("Voice", "Voice")
 	voice.pitch_scale = 1.0
 	for i in SFX_POOL:
@@ -77,14 +88,32 @@ static func unlock() -> void:
 		node._unlock()
 
 
+static func play_theme() -> void:
+	var node := hub()
+	if node:
+		node._play_theme()
+
+
+static func stop_theme() -> void:
+	var node := hub()
+	if node:
+		node._stop_theme()
+
+
+static func play_stage(index: int) -> void:
+	var node := hub()
+	if node:
+		node._play_stage(index)
+
+
 func _unlock() -> void:
 	if unlocked:
 		return
 	unlocked = true
-	if music and music.stream and not music.playing:
+	if on_theme and music and music.stream and not music.playing:
 		music.play()
-	elif music and music.stream:
-		music.play()
+	elif not on_theme and music_b and music_b.stream and not music_b.playing:
+		music_b.play()
 
 
 static func play_sfx(file_name: String, volume_db: float, pitch_min: float, pitch_max: float) -> void:
@@ -131,6 +160,7 @@ static func play_breath(kind: String) -> void:
 
 static func play_hit() -> void:
 	play_sfx("club_hit.ogg", 0.5, 0.90, 1.12)
+	play_sfx("enemy_hit.ogg", -2.0, 0.94, 1.06)
 
 
 static func play_roar() -> void:
@@ -159,7 +189,67 @@ static func play_campfire() -> void:
 	play_sfx("campfire_checkpoint.ogg", 0.0, 1.0, 1.0)
 
 
+func _audio_live() -> bool:
+	return unlocked or not OS.has_feature("web")
+
+
+func _play_theme() -> void:
+	on_theme = true
+	stage_index = -1
+	if music_b and music_b.playing:
+		music_b.stop()
+	var theme := _looped(THEME_PATH)
+	if theme == null:
+		return
+	music.stream = theme
+	music.volume_db = 0.0
+	if _audio_live() and not music.playing:
+		music.play()
+	_apply_music_volume(true)
+
+
+func _stop_theme() -> void:
+	on_theme = false
+	if fade_tween:
+		fade_tween.kill()
+	if music and music.playing:
+		fade_tween = create_tween()
+		fade_tween.tween_property(music, "volume_db", -40.0, 0.35)
+		fade_tween.tween_callback(func() -> void:
+			if music:
+				music.stop()
+				music.volume_db = 0.0
+		)
+	elif music:
+		music.stop()
+
+
+func _play_stage(index: int) -> void:
+	var next := clampi(index, 0, 5)
+	if not on_theme and stage_index == next and music_b and music_b.playing:
+		return
+	_stop_theme()
+	var path := "res://assets/audio/music/bgm_level%d.ogg" % next
+	var bed := _looped(path)
+	if bed == null:
+		return
+	var incoming := music_b
+	incoming.stream = bed
+	incoming.volume_db = -28.0
+	if _audio_live():
+		incoming.play()
+	stage_index = next
+	on_theme = false
+	if fade_tween:
+		fade_tween.kill()
+	fade_tween = create_tween()
+	fade_tween.tween_property(incoming, "volume_db", 0.0, 0.8)
+	_apply_music_volume(false)
+
+
 func _play_voice(file_name: String) -> void:
+	if not _audio_live():
+		return
 	_stop_voice()
 	var stream := _stream(VOICE_DIR + file_name)
 	if stream == null:
@@ -187,6 +277,8 @@ func _duck_story(down: bool) -> void:
 
 
 func _play_sfx(file_name: String, volume_db: float, pitch_min: float, pitch_max: float) -> void:
+	if not _audio_live():
+		return
 	var stream := _stream(SFX_DIR + file_name)
 	if stream == null or sfx_pool.is_empty():
 		return
@@ -198,6 +290,20 @@ func _play_sfx(file_name: String, volume_db: float, pitch_min: float, pitch_max:
 
 
 func _play_pickup(kind: String) -> void:
+	if kind == "fang":
+		_play_sfx("fang_coin_pickup.ogg", -1.0, 0.96, 1.06)
+		return
+	if kind == "chest":
+		_play_sfx("chest_open.ogg", -1.0, 1.0, 1.0)
+		return
+	if kind in ["steak", "meat", "berries"]:
+		_play_sfx("food_eat_heal.ogg", -2.0, 0.96, 1.04)
+		_play_sfx("pickup_charm.ogg", -6.0, 1.0, 1.0)
+		return
+	if kind in ["axe", "obsidian", "club", "spear", "fire", "ice", "poison", "water"]:
+		_play_sfx("weapon_equip.ogg", -2.0, 0.96, 1.04)
+		_play_sfx("pickup_powerup.ogg", -2.0, 1.0, 1.0)
+		return
 	if kind == "charm" or kind == "berries":
 		var now := Time.get_ticks_msec()
 		if now <= charm_until_msec:
@@ -214,15 +320,34 @@ func _play_pickup(kind: String) -> void:
 func _process(_delta: float) -> void:
 	if voice and not _voice_playing() and not story_ducked:
 		var music_bus := AudioServer.get_bus_index("Music")
-		if music_bus >= 0 and AudioServer.get_bus_volume_db(music_bus) < MUSIC_DB - 0.05:
+		var floor_db := STAGE_DB if not on_theme else MUSIC_DB
+		if music_bus >= 0 and AudioServer.get_bus_volume_db(music_bus) < floor_db - 0.05:
 			if music_tween == null or not music_tween.is_running():
 				_apply_music_volume(false)
 
 
 func _ensure_buses() -> void:
 	_ensure_bus("Music", MUSIC_DB)
-	_ensure_bus("Voice", 2.0)
+	_ensure_bus("Voice", -3.0)
 	_ensure_bus("SFX", 0.0)
+	var voice_bus := AudioServer.get_bus_index("Voice")
+	if voice_bus >= 0:
+		AudioServer.set_bus_volume_db(voice_bus, -3.0)
+
+
+func _polish_voice() -> void:
+	var voice_bus := AudioServer.get_bus_index("Voice")
+	if voice_bus < 0:
+		return
+	if AudioServer.get_bus_effect_count(voice_bus) > 0:
+		return
+	var low := AudioEffectLowPassFilter.new()
+	low.cutoff_hz = 4200.0
+	low.resonance = 0.4
+	AudioServer.add_bus_effect(voice_bus, low)
+	var gate := AudioEffectAmplify.new()
+	gate.volume_db = -1.0
+	AudioServer.add_bus_effect(voice_bus, gate)
 
 
 func _ensure_bus(bus_name: String, volume_db: float) -> void:
@@ -241,6 +366,13 @@ func _make_player(player_name: String, bus_name: String) -> AudioStreamPlayer:
 	player.bus = bus_name
 	add_child(player)
 	return player
+
+
+func _looped(path: String) -> AudioStream:
+	var stream := _stream(path)
+	if stream:
+		stream.set("loop", true)
+	return stream
 
 
 func _stream(path: String) -> AudioStream:
@@ -268,7 +400,9 @@ func _apply_music_volume(instant: bool) -> void:
 	if music_bus < 0:
 		return
 	var ducked := story_ducked or _voice_playing()
-	var target := MUSIC_DUCK_DB if ducked else MUSIC_DB
+	var open_db := STAGE_DB if not on_theme else MUSIC_DB
+	var duck_db := STAGE_DUCK_DB if not on_theme else MUSIC_DUCK_DB
+	var target := duck_db if ducked else open_db
 	if music_tween:
 		music_tween.kill()
 		music_tween = null

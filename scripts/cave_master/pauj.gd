@@ -16,13 +16,15 @@ const ART_DIR := "res://assets/sprites/player/"
 
 @export var walk_speed: float = 100.0
 @export var sprint_speed: float = 168.0
-@export var jump_velocity: float = -318.0
+@export var jump_velocity: float = -428.0
 @export var ground_accel: float = 1500.0
 @export var air_accel: float = 980.0
 @export var ground_friction: float = 1700.0
-@export var coyote_time: float = 0.12
-@export var jump_buffer_time: float = 0.10
-@export var jump_cut: float = 0.45
+@export var coyote_time: float = 0.15
+@export var jump_buffer_time: float = 0.16
+@export var jump_cut: float = 0.62
+@export var momentum_carry: float = 0.22
+@export var apex_hang: float = 0.55
 @export var slide_friction: float = 380.0
 @export var melee_damage: int = 1
 @export var attack_cooldown: float = 0.34
@@ -50,6 +52,11 @@ var hitstopping: bool = false
 var air_jump: bool = false
 var slam_left: float = 0.0
 var breath_held: bool = false
+var carry_dir: int = 1
+var carry_time: float = 0.0
+var skidding: bool = false
+var dust_cd: float = 0.0
+var run_hold: float = 0.0
 
 var melee: Hitbox
 var lava_box: Hitbox
@@ -60,6 +67,7 @@ var shake: float = 0.0
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	_build()
 	max_health = 5
 	super()
@@ -127,8 +135,8 @@ func _build() -> void:
 
 	camera = Camera2D.new()
 	camera.name = "Camera2D"
-	camera.position_smoothing_enabled = true
-	camera.position_smoothing_speed = 8.0
+	camera.position_smoothing_enabled = false
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	add_child(camera)
 
 
@@ -246,7 +254,11 @@ func set_camera_limits(width: float, height: float) -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(width)
-	camera.limit_bottom = int(height + (320.0 if RunState.portrait else 0.0))
+	camera.limit_bottom = int(height + (560.0 if RunState.portrait else 0.0))
+	if RunState.portrait:
+		camera.zoom = Vector2(1.0, 1.0)
+	else:
+		camera.zoom = Vector2.ONE
 	camera.make_current()
 
 
@@ -275,7 +287,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var axis := Input.get_axis("move_left", "move_right")
-	var sprinting := Input.is_action_pressed("sprint")
+	if RunState.auto_run and axis == 0.0 and not Input.is_action_pressed("duck"):
+		axis = float(facing if facing != 0 else 1)
 	ducking = Input.is_action_pressed("duck") and is_on_floor()
 	if ducking and (sliding or absf(velocity.x) > walk_speed * 0.85):
 		sliding = true
@@ -283,9 +296,15 @@ func _physics_process(delta: float) -> void:
 		sliding = false
 	_apply_duck()
 
-	var speed := (sprint_speed if sprinting else walk_speed) * slow
+	if axis != 0.0 and not ducking:
+		run_hold = minf(run_hold + delta, 0.32)
+	else:
+		run_hold = 0.0
+	var pace := lerpf(walk_speed, sprint_speed, clampf(run_hold / 0.28, 0.0, 1.0))
+	var speed := pace * slow
 	if RunState.feather > 0.0:
 		speed *= 1.28
+	skidding = false
 	if sliding:
 		velocity.x = move_toward(velocity.x, 0.0, slide_friction * delta)
 	elif ducking:
@@ -294,14 +313,34 @@ func _physics_process(delta: float) -> void:
 		var target := axis * speed
 		var rate := ground_accel if is_on_floor() else air_accel
 		if axis == 0.0 and is_on_floor():
-			rate = ground_friction * (ice_friction if on_ice else 1.0)
+			var slide := 0.42 if on_ice else 1.0
+			rate = ground_friction * slide * (ice_friction if on_ice else 1.0)
+			if absf(velocity.x) > walk_speed:
+				skidding = true
+		elif axis != 0.0 and signf(axis) != signf(velocity.x) and absf(velocity.x) > walk_speed * 0.6:
+			skidding = true
+			rate = ground_friction * (0.38 if on_ice else 0.72)
 		elif is_on_floor() and on_ice:
-			rate = ground_accel * 0.45
+			rate = ground_accel * 0.32
+		elif is_on_floor():
+			rate = ground_accel * 0.82
 		velocity.x = move_toward(velocity.x, target, rate * delta)
 	if axis != 0.0 and not sliding:
 		facing = 1 if axis > 0.0 else -1
+		carry_dir = facing
+		carry_time = momentum_carry
+	elif carry_time > 0.0:
+		carry_time -= delta
+	if skidding and is_on_floor():
+		_puff_dust(delta)
+		if dust_cd <= 0.0:
+			AudioHub.play_sfx("skid_slide.ogg", -6.0, 0.94, 1.06)
+	_try_ladder(delta)
+	_try_lever()
 
 	apply_gravity(delta)
+	if not is_on_floor() and absf(velocity.y) < 46.0:
+		velocity.y += gravity * (apex_hang - 1.0) * delta
 	if is_on_floor():
 		coyote = coyote_time
 	else:
@@ -312,6 +351,8 @@ func _physics_process(delta: float) -> void:
 		jump_buffer -= delta
 	if jump_buffer > 0.0 and coyote > 0.0 and not ducking:
 		velocity.y = jump_velocity
+		if absf(velocity.x) < walk_speed * 0.55 and carry_time > 0.0:
+			velocity.x = float(carry_dir) * maxf(absf(velocity.x), walk_speed)
 		coyote = 0.0
 		jump_buffer = 0.0
 		air_jump = RunState.feather > 0.0
@@ -515,6 +556,8 @@ func _update_anim() -> void:
 		next = "fall"
 	elif land_left > 0.0:
 		next = "land"
+	elif skidding:
+		next = "land"
 	elif absf(velocity.x) > 12.0:
 		next = "run"
 	next = _anim_name(next)
@@ -522,6 +565,10 @@ func _update_anim() -> void:
 		next = _anim_name("idle") if anim.sprite_frames.has_animation(_anim_name("idle")) else next
 	if anim.animation != next:
 		anim.play(next)
+	if next.ends_with("run"):
+		anim.speed_scale = clampf(absf(velocity.x) / walk_speed, 0.75, 1.55)
+	else:
+		anim.speed_scale = 1.0
 
 
 func _breath_anim() -> String:
@@ -534,6 +581,86 @@ func _breath_anim() -> String:
 			return "water_breath"
 		_:
 			return "fire_breath"
+
+
+func context_action() -> void:
+	if not active or cooldown > 0.0:
+		return
+	if _strike_ready():
+		_swing()
+		return
+	jump_buffer = jump_buffer_time
+	if coyote > 0.0 and not ducking:
+		velocity.y = jump_velocity
+		if absf(velocity.x) < walk_speed * 0.55 and carry_time > 0.0:
+			velocity.x = float(carry_dir) * maxf(absf(velocity.x), walk_speed)
+		coyote = 0.0
+		jump_buffer = 0.0
+		air_jump = RunState.feather > 0.0
+		jumped.emit()
+		AudioHub.play_jump()
+
+
+func _strike_ready() -> bool:
+	var face := facing
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is Node2D and _ahead_of(node as Node2D, face, 42.0, 36.0):
+			return true
+	for node in get_tree().get_nodes_in_group("smashable"):
+		if node is Smashable and not (node as Smashable).broken and _ahead_of(node as Node2D, face, 36.0, 32.0):
+			return true
+	for node in get_tree().get_nodes_in_group("enemy_shot"):
+		if node is Node2D and _ahead_of(node as Node2D, face, 40.0, 30.0):
+			return true
+	return false
+
+
+func _ahead_of(other: Node2D, face: int, reach: float, height: float) -> bool:
+	var dx := (other.global_position.x - global_position.x) * float(face)
+	var dy := absf(other.global_position.y - global_position.y)
+	return dx > -6.0 and dx < reach and dy < height
+
+
+func _puff_dust(delta: float) -> void:
+	dust_cd -= delta
+	if dust_cd > 0.0:
+		return
+	dust_cd = 0.08
+	var puff := Polygon2D.new()
+	puff.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(0, -3), Vector2(3, 0), Vector2(0, 2)])
+	puff.color = Color(0.82, 0.72, 0.48, 0.7)
+	puff.global_position = global_position + Vector2(-6.0 * float(facing), -2)
+	puff.z_index = 4
+	get_parent().add_child(puff)
+	var tween := puff.create_tween()
+	tween.tween_property(puff, "modulate:a", 0.0, 0.22)
+	tween.tween_callback(puff.queue_free)
+
+
+func _try_ladder(delta: float) -> void:
+	var climbing := false
+	for node in get_tree().get_nodes_in_group("ladder"):
+		if node is Area2D and (node as Area2D).overlaps_body(self):
+			climbing = true
+			break
+	if not climbing:
+		return
+	var climb := Input.get_axis("duck", "jump")
+	if climb != 0.0:
+		velocity.y = -climb * 70.0
+		velocity.x *= 0.4
+	elif not is_on_floor():
+		velocity.y = minf(velocity.y, 20.0)
+
+
+func _try_lever() -> void:
+	if not Input.is_action_just_pressed("interact"):
+		return
+	for node in get_tree().get_nodes_in_group("lever"):
+		if node is Area2D and global_position.distance_to((node as Node2D).global_position) < 28.0:
+			var trap := (node as Node).get_parent()
+			if trap and trap.has_method("pull"):
+				trap.pull()
 
 
 func reclaim_club() -> void:
@@ -585,8 +712,9 @@ func _on_depleted() -> void:
 func _process(delta: float) -> void:
 	if anim == null:
 		return
-	camera.position.x = move_toward(camera.position.x, 28.0 * float(facing), 90.0 * delta)
-	var view_shift := Vector2(0.0, 168.0 if RunState.portrait else 0.0)
+	var look := 78.0 if RunState.portrait else 28.0
+	camera.position.x = move_toward(camera.position.x, look * float(facing), 90.0 * delta)
+	var view_shift := Vector2(0.0, 196.0 if RunState.portrait else 0.0)
 	if shake > 0.0:
 		shake -= delta
 		camera.offset = view_shift + Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0))
@@ -600,6 +728,9 @@ func _process(delta: float) -> void:
 		anim.modulate = Color(1.0, 0.86, 0.4)
 	if not active and hurtbox:
 		hurtbox.monitorable = false
+	var shadow := get_node_or_null("Shadow") as CanvasItem
+	if shadow:
+		shadow.visible = is_on_floor()
 
 
 func _exit_tree() -> void:

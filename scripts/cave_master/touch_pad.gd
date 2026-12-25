@@ -1,22 +1,24 @@
 class_name TouchPad
 extends CanvasLayer
 
-## Portrait uses one thumb. Landscape keeps a two-thumb pad. Hidden on desktop.
+## HTML/mobile touch controls. Hidden on the native PC build.
 
-signal layout_toggled
+signal context_tapped
+
+const ART := "res://assets/ui/portrait/"
 
 var root: Control
 var visible_pad: bool = false
-var hint: Label
-var ring: ColorRect
-var toggle: Button
+var full_deck: bool = false
+var zone: Control
+var knob: TextureRect
+var pad_base: TextureRect
 var finger: int = -1
 var origin: Vector2 = Vector2.ZERO
 var last: Vector2 = Vector2.ZERO
 var down_msec: int = 0
-var last_tap_msec: int = 0
 var dragged: bool = false
-var long_fired: bool = false
+var holding_run: bool = false
 
 
 func _ready() -> void:
@@ -26,78 +28,101 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
-	hint = Label.new()
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 11)
-	hint.add_theme_color_override("font_color", Color("fff6e4"))
-	hint.add_theme_color_override("font_outline_color", Color("1a100c"))
-	hint.add_theme_constant_override("outline_size", 2)
-	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(hint)
-	ring = ColorRect.new()
-	ring.color = Color(0.95, 0.86, 0.55, 0.28)
-	ring.size = Vector2(54, 54)
-	ring.visible = false
-	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(ring)
-	toggle = Button.new()
-	toggle.focus_mode = Control.FOCUS_NONE
-	toggle.add_theme_font_size_override("font_size", 10)
-	toggle.pressed.connect(func() -> void: layout_toggled.emit())
-	root.add_child(toggle)
-	_rebuild()
 	set_pad_visible(false)
 
 
 func set_pad_visible(on: bool) -> void:
-	visible_pad = on
-	root.visible = on
+	visible_pad = on and wants_pad()
+	root.visible = visible_pad
 	_rebuild()
 
 
 func wants_pad() -> bool:
-	if OS.has_feature("mobile"):
-		return true
-	if OS.has_feature("web"):
-		return DisplayServer.is_touchscreen_available()
-	return DisplayServer.is_touchscreen_available()
+	if not OS.has_feature("web"):
+		return false
+	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or RunState.portrait
 
 
 func refresh_layout() -> void:
-	_clear_actions()
+	_clear_move()
 	_rebuild()
 
 
 func _rebuild() -> void:
 	for child in root.get_children():
-		if child is Button and child != toggle:
-			child.queue_free()
+		child.queue_free()
+	knob = null
+	pad_base = null
+	zone = null
+	if not visible_pad:
+		return
 	var view := get_viewport().get_visible_rect().size
-	toggle.visible = false
-	toggle.text = "LANDSCAPE" if RunState.portrait else "PORTRAIT"
-	toggle.position = Vector2(view.x - 92.0, 32.0)
-	toggle.size = Vector2(84, 22)
-	if RunState.portrait:
-		hint.text = "ONE THUMB\nDrag move   Up jump   Down duck\nTap hit   Double tap throw   Hold pack"
-		hint.position = Vector2(24, view.y - 168.0)
-		hint.size = Vector2(view.x - 48.0, 56)
-		hint.visible = visible_pad
+	if RunState.portrait and not full_deck:
+		_simple_portrait(view)
+	elif RunState.portrait:
+		_full_portrait(view)
 	else:
-		hint.visible = false
-		_button("◀", Vector2(8, view.y - 56.0), Vector2(48, 46), "move_left")
-		_button("▶", Vector2(60, view.y - 56.0), Vector2(48, 46), "move_right")
-		_button("▼", Vector2(34, view.y - 106.0), Vector2(48, 42), "duck")
-		_button("JUMP", Vector2(view.x - 212.0, view.y - 56.0), Vector2(50, 46), "jump")
-		_button("HIT", Vector2(view.x - 158.0, view.y - 56.0), Vector2(50, 46), "attack")
-		_button("THROW", Vector2(view.x - 104.0, view.y - 56.0), Vector2(48, 46), "throw_club")
-		_button("PACK", Vector2(view.x - 52.0, view.y - 56.0), Vector2(44, 46), "inventory")
-		_button("SPEAR", Vector2(view.x - 158.0, view.y - 106.0), Vector2(50, 42), "throw_arrow")
-		_button("BREATH", Vector2(view.x - 104.0, view.y - 106.0), Vector2(48, 42), "lava")
-		_button("USE", Vector2(view.x - 52.0, view.y - 106.0), Vector2(44, 42), "interact")
+		_landscape(view)
+
+
+func _simple_portrait(view: Vector2) -> void:
+	var deck_top := view.y * 0.54
+	zone = Control.new()
+	zone.position = Vector2(36, deck_top + 28)
+	zone.size = Vector2(view.x - 72, view.y - deck_top - 56)
+	zone.mouse_filter = Control.MOUSE_FILTER_STOP
+	root.add_child(zone)
+	var hint := Label.new()
+	hint.text = "HOLD RUN    TAP JUMP / HIT"
+	hint.position = Vector2(0, zone.size.y * 0.42)
+	hint.size = Vector2(zone.size.x, 20)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hint.add_theme_font_size_override("font_size", 12)
+	hint.add_theme_color_override("font_color", Color("fff6e4"))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	zone.add_child(hint)
+	_icon_button("touch_btn_inventory.png", Vector2(16, view.y - 78), Vector2(56, 56), "inventory", 1.0)
+	_text_button("CONTROLS", Vector2(view.x - 108, view.y - 70), Vector2(92, 36), func() -> void:
+		full_deck = true
+		_rebuild()
+	)
+
+
+func _full_portrait(view: Vector2) -> void:
+	var s := view.x / 720.0
+	_pad(Vector2(62, 841) * s, 256.0 * s)
+	_icon_button("touch_btn_autorun.png", Vector2(298, 753) * s, Vector2(96, 96) * s, "auto_run", 1.0)
+	_icon_button("touch_btn_jump.png", Vector2(530, 1021) * s, Vector2(150, 150) * s, "jump", 1.0)
+	_icon_button("touch_btn_attack.png", Vector2(380, 1091) * s, Vector2(140, 140) * s, "attack", 1.0)
+	_icon_button("touch_btn_throw.png", Vector2(530, 861) * s, Vector2(128, 128) * s, "throw_club", 1.0)
+	_icon_button("touch_btn_inventory.png", Vector2(380, 941) * s, Vector2(112, 112) * s, "inventory", 1.0)
+	_icon_button("touch_btn_pause.png", Vector2(602, 22) * s, Vector2(96, 96) * s, "pause", 0.9)
+	_text_button("SIMPLE", Vector2(view.x - 108, view.y - 70), Vector2(92, 36), func() -> void:
+		full_deck = false
+		_rebuild()
+	)
+
+
+func _landscape(view: Vector2) -> void:
+	var s := view.x / 1280.0
+	var y0 := view.y - 720.0 * s
+	_pad(Vector2(40.0 * s, y0 + 464.0 * s), 220.0 * s)
+	_icon_button("touch_btn_autorun.png", Vector2(280.0 * s, y0 + 584.0 * s), Vector2(96, 96) * s, "auto_run", 0.62)
+	_icon_button("touch_btn_jump.png", Vector2(1104.0 * s, y0 + 544.0 * s), Vector2(140, 140) * s, "jump", 0.62)
+	_icon_button("touch_btn_attack.png", Vector2(964.0 * s, y0 + 548.0 * s), Vector2(128, 128) * s, "attack", 0.62)
+	_icon_button("touch_btn_throw.png", Vector2(1112.0 * s, y0 + 416.0 * s), Vector2(116, 116) * s, "throw_club", 0.62)
+	_icon_button("touch_btn_inventory.png", Vector2(988.0 * s, y0 + 436.0 * s), Vector2(100, 100) * s, "inventory", 0.62)
+	_icon_button("touch_btn_pause.png", Vector2(1184.0 * s, y0 + 20.0 * s), Vector2(72, 72) * s, "pause", 0.62)
+
+
+func _pad(at: Vector2, size: float) -> void:
+	pad_base = _icon("touch_pad_base.png", at, Vector2(size, size), 0.92 if RunState.portrait else 0.62)
+	knob = _icon("touch_pad_knob.png", at + Vector2(size, size) * 0.25, Vector2(size, size) * 0.5, 0.95 if RunState.portrait else 0.75)
+	pad_base.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 func _input(event: InputEvent) -> void:
-	if not visible_pad or not RunState.portrait:
+	if not visible_pad:
 		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
@@ -107,7 +132,7 @@ func _input(event: InputEvent) -> void:
 			_release()
 	elif event is InputEventScreenDrag and (event as InputEventScreenDrag).index == finger:
 		_drag((event as InputEventScreenDrag).position)
-	elif event is InputEventMouseButton and DisplayServer.is_touchscreen_available():
+	elif event is InputEventMouseButton and wants_pad():
 		var mouse := event as InputEventMouseButton
 		if mouse.button_index != MOUSE_BUTTON_LEFT:
 			return
@@ -115,100 +140,138 @@ func _input(event: InputEvent) -> void:
 			_press(0, mouse.position)
 		elif finger == 0:
 			_release()
-	elif event is InputEventMouseMotion and finger == 0 and DisplayServer.is_touchscreen_available():
+	elif event is InputEventMouseMotion and finger == 0:
 		_drag((event as InputEventMouseMotion).position)
 
 
 func _process(_delta: float) -> void:
-	if finger < 0 or long_fired or not RunState.portrait:
+	if not holding_run:
 		return
-	if Time.get_ticks_msec() - down_msec >= 480 and not dragged:
-		long_fired = true
-		Input.action_press("inventory")
-		Input.action_release("inventory")
+	var simple := RunState.portrait and not full_deck
+	if simple:
+		var go_left := last.x < origin.x - 18.0
+		Input.action_press("move_left" if go_left else "move_right")
+		Input.action_release("move_right" if go_left else "move_left")
+		return
+	if pad_base == null:
+		return
+	var center := pad_base.position + pad_base.size * 0.5
+	var dx := last.x - center.x
+	if dx < -12.0:
+		Input.action_press("move_left")
+		Input.action_release("move_right")
+	elif dx > 12.0:
+		Input.action_press("move_right")
+		Input.action_release("move_left")
+	else:
+		Input.action_release("move_left")
+		Input.action_release("move_right")
 
 
 func _press(index: int, at: Vector2) -> void:
+	if _over_button(at):
+		return
 	var view := get_viewport().get_visible_rect().size
-	if at.y < view.y * 0.42:
+	var on_zone := zone != null and Rect2(zone.position, zone.size).has_point(at)
+	var on_pad := pad_base != null and Rect2(pad_base.position, pad_base.size).has_point(at)
+	if RunState.portrait and not full_deck and not on_zone:
 		return
-	if toggle.get_global_rect().has_point(at):
-		return
+	if full_deck or not RunState.portrait:
+		if not on_pad and not on_zone:
+			return
 	finger = index
 	origin = at
 	last = at
 	down_msec = Time.get_ticks_msec()
 	dragged = false
-	long_fired = false
-	ring.visible = true
-	ring.position = at - ring.size * 0.5
+	holding_run = true
+	_move_knob(at)
 
 
 func _drag(at: Vector2) -> void:
 	last = at
-	ring.position = at - ring.size * 0.5
-	var delta := at - origin
-	if delta.length() > 12.0:
+	if at.distance_to(origin) > 14.0:
 		dragged = true
-	_clear_actions()
-	if delta.x > 16.0:
-		Input.action_press("move_right")
-		if delta.x > 52.0:
-			Input.action_press("sprint")
-	elif delta.x < -16.0:
-		Input.action_press("move_left")
-		if delta.x < -52.0:
-			Input.action_press("sprint")
-	if delta.y < -24.0:
-		Input.action_press("jump")
-	elif delta.y > 24.0:
+	_move_knob(at)
+	if at.y > origin.y + 28.0:
 		Input.action_press("duck")
+	else:
+		Input.action_release("duck")
 
 
 func _release() -> void:
 	var held := Time.get_ticks_msec() - down_msec
-	var moved := last.distance_to(origin)
-	_clear_actions()
-	ring.visible = false
-	if not long_fired and not dragged and held < 240 and moved < 14.0:
-		var now := Time.get_ticks_msec()
-		if now - last_tap_msec <= 280:
-			Input.action_press("throw_club")
-			Input.action_release("throw_club")
-			last_tap_msec = 0
-		else:
-			Input.action_press("attack")
-			Input.action_release("attack")
-			last_tap_msec = now
+	holding_run = false
+	_clear_move()
+	if RunState.portrait and not full_deck and not dragged and held < 240:
+		context_tapped.emit()
 	finger = -1
 	dragged = false
-	long_fired = false
+	_move_knob(origin)
 
 
-func _clear_actions() -> void:
-	for action in ["move_left", "move_right", "jump", "duck", "sprint"]:
+func _move_knob(at: Vector2) -> void:
+	if knob == null or pad_base == null:
+		return
+	var center := pad_base.position + pad_base.size * 0.5
+	var offset := (at - center).limit_length(pad_base.size.x * 0.28)
+	knob.position = center + offset - knob.size * 0.5
+
+
+func _clear_move() -> void:
+	holding_run = false
+	for action in ["move_left", "move_right", "duck"]:
 		Input.action_release(action)
 
 
-func _button(text: String, at: Vector2, size: Vector2, action: String) -> void:
+func _over_button(at: Vector2) -> bool:
+	for child in root.get_children():
+		if child is BaseButton and (child as Control).get_global_rect().has_point(at):
+			return true
+	return false
+
+
+func _icon(file_name: String, at: Vector2, size: Vector2, alpha: float) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = load(ART + file_name)
+	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	rect.position = at
+	rect.size = size
+	rect.modulate = Color(1, 1, 1, alpha)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(rect)
+	return rect
+
+
+func _icon_button(file_name: String, at: Vector2, size: Vector2, action: String, alpha: float) -> void:
+	var button := TextureButton.new()
+	button.texture_normal = load(ART + file_name)
+	button.ignore_texture_size = true
+	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+	button.position = at
+	button.size = size
+	button.modulate = Color(1, 1, 1, alpha)
+	button.focus_mode = Control.FOCUS_NONE
+	if action == "auto_run":
+		button.pressed.connect(func() -> void: RunState.auto_run = not RunState.auto_run)
+	elif action == "pause":
+		button.pressed.connect(func() -> void:
+			get_tree().paused = not get_tree().paused
+		)
+	else:
+		button.button_down.connect(func() -> void: Input.action_press(action))
+		button.button_up.connect(func() -> void: Input.action_release(action))
+	root.add_child(button)
+
+
+func _text_button(text: String, at: Vector2, size: Vector2, cb: Callable) -> void:
 	var button := Button.new()
 	button.text = text
 	button.position = at
 	button.size = size
 	button.focus_mode = Control.FOCUS_NONE
-	button.mouse_filter = Control.MOUSE_FILTER_STOP
-	button.add_theme_font_size_override("font_size", 10)
-	button.add_theme_color_override("font_color", Color("fff6e4"))
-	button.add_theme_color_override("font_pressed_color", Color("1a100c"))
-	var idle := StyleBoxFlat.new()
-	idle.bg_color = Color(0.08, 0.06, 0.05, 0.62)
-	idle.border_color = Color("f4efe4")
-	idle.set_border_width_all(1)
-	var pressed := idle.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.92, 0.82, 0.55, 0.88)
-	button.add_theme_stylebox_override("normal", idle)
-	button.add_theme_stylebox_override("hover", idle)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.button_down.connect(func() -> void: Input.action_press(action))
-	button.button_up.connect(func() -> void: Input.action_release(action))
+	button.add_theme_font_size_override("font_size", 11)
+	button.pressed.connect(cb)
 	root.add_child(button)

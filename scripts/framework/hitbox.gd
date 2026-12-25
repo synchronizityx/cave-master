@@ -37,6 +37,7 @@ func _try_hit(area: Area2D) -> void:
 		return
 	if area is EnemyShot:
 		(area as EnemyShot).deflect(knock_sign)
+		AudioHub.play_sfx("projectile_deflect.ogg", -1.0, 0.96, 1.04)
 		if latch_hits:
 			_latched[id] = true
 		struck.emit()

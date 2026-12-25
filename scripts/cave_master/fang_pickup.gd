@@ -46,7 +46,8 @@ func _on_body(body: Node) -> void:
 		return
 	taken = true
 	PackHub.hub().add_fangs(amount)
-	AudioHub.play_pickup("charm")
+	AudioHub.play_pickup("fang")
+	RunState.add_score(amount * 10)
 	var stage := get_parent()
 	if stage and stage.has_method("popup"):
 		stage.popup(global_position, "+%d" % amount)

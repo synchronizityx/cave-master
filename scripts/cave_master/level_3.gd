@@ -67,6 +67,7 @@ func _ready() -> void:
 	add_child(boss)
 	boss.defeated.connect(_on_boss_down)
 	add_exit(Vector2(3480, 308), Vector2(36, 52), Color("2a1c16"))
+	dress_stage(3)
 
 
 func _ice_ledge(x: float, y: float, w: float) -> void:

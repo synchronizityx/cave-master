@@ -16,6 +16,7 @@ config/icon="res://assets/world/icon.png"
 InputSetup="*res://scripts/framework/input_setup.gd"
 Audio="*res://scripts/cave_master/audio_hub.gd"
 Pack="*res://scripts/cave_master/inventory.gd"
+Save="*res://scripts/cave_master/save_hub.gd"
 
 [audio]
 
@@ -50,9 +51,14 @@ pointing/emulate_mouse_from_touch=true
 2d_physics/layer_10="pickup"
 2d_physics/layer_11="enemy_shot"
 
+[physics]
+
+common/physics_interpolation=true
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
+textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="gl_compatibility"
 2d/snap/snap_2d_transforms_to_pixel=true
 2d/snap/snap_2d_vertices_to_pixel=true

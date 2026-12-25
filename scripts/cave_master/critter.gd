@@ -156,12 +156,16 @@ func _ready() -> void:
 func _on_hit(amount: int, knockback: Vector2) -> void:
 	super._on_hit(amount, knockback)
 	flash(Color(1.0, 0.45, 0.4))
+	AudioHub.play_sfx("enemy_hit.ogg", -3.0, 0.92, 1.08)
 
 
 func _die() -> void:
 	dead = true
 	var stage := get_parent()
-	var boss := self is ManEater or self is IceGolem or self is AbyssalBoss
+	var mini := is_in_group("miniboss")
+	var boss := self is ManEater or self is IceGolem or self is AbyssalBoss or mini
+	AudioHub.play_sfx("enemy_defeat.ogg", -2.0, 0.94, 1.06)
+	RunState.add_score(2500 if mini else (4000 if boss else 150))
 	if stage and stage.has_method("drop_fangs"):
 		stage.drop_fangs(global_position + Vector2(0, -18), randi_range(200, 500) if boss else randi_range(15, 40))
 		if stage.has_method("note_combo"):

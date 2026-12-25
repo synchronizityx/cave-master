@@ -57,6 +57,7 @@ func _ready() -> void:
 	add_child(boss)
 	boss.defeated.connect(_on_boss_down)
 	add_exit(Vector2(3260, 488), Vector2(36, 52), Color("c4a15a"))
+	dress_stage(1)
 
 
 func _spawn_snake(at: Vector2) -> void:
@@ -84,6 +85,15 @@ func _make_swing(at: Vector2) -> void:
 	var hazard := add_hazard(at + Vector2(0, 18), Vector2(58, 36), 1, false, Color("6b4424"), SWING)
 	hazard.reparent(swing)
 	hazard.position = Vector2(0, 18)
+	if ResourceLoader.exists("res://assets/sprites/objects/spiked_swinging_log.png"):
+		var art := Sprite2D.new()
+		art.texture = load("res://assets/sprites/objects/spiked_swinging_log.png")
+		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var tex := art.texture.get_size()
+		if tex.x > 0.0 and tex.y > 0.0:
+			art.scale = Vector2(58.0 / tex.x, 36.0 / tex.y)
+		swing.add_child(art)
+		art.position = Vector2(0, 18)
 
 
 func _physics_process(delta: float) -> void:

@@ -15,6 +15,7 @@ func _ready() -> void:
 	var contact_shape := contact.get_child(0) as CollisionShape2D
 	(contact_shape.shape as RectangleShape2D).size = Vector2(36, 36)
 	contact.monitoring = false
+	AudioHub.play_sfx("enemy_boss_roar.ogg", -1.0, 0.96, 1.02)
 
 
 func _on_health(current: int, maximum: int) -> void:

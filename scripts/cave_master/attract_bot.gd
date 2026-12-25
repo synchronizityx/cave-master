@@ -10,12 +10,14 @@ var attack_pulse: float = 0.0
 
 
 func tick(pauj: Pauj, delta: float) -> void:
-	_release()
+	_release_move()
 	if pauj == null or not pauj.active or pauj.health.current <= 0:
 		return
 	if jump_hold > 0.0:
 		jump_hold -= delta
 		Input.action_press("jump")
+	elif Input.is_action_pressed("jump"):
+		Input.action_release("jump")
 	if attack_pulse > 0.0:
 		attack_pulse -= delta
 	var pos := pauj.global_position
@@ -29,14 +31,13 @@ func tick(pauj: Pauj, delta: float) -> void:
 	if boss and absf(boss.global_position.x - pos.x) < 220.0:
 		face = 1 if boss.global_position.x >= pos.x else -1
 	Input.action_press("move_right" if face > 0 else "move_left")
-	Input.action_press("sprint")
 	if _should_duck(pauj, face):
-		Input.action_release("move_right")
-		Input.action_release("move_left")
 		Input.action_press("duck")
-		Input.action_press("move_right" if face > 0 else "move_left")
-	if _should_jump(pauj, face) or stuck_time > 0.55:
+	if _should_jump(pauj, face) or stuck_time > 0.45:
 		_jump()
+		if stuck_time > 0.45:
+			Input.action_press("attack")
+			attack_pulse = 0.22
 		stuck_time = 0.0
 	if _should_throw(pauj, face):
 		Input.action_press("throw_arrow")
@@ -49,18 +50,19 @@ func tick(pauj: Pauj, delta: float) -> void:
 
 
 func stop() -> void:
-	_release()
+	_release_move()
+	Input.action_release("jump")
 	jump_hold = 0.0
 	stuck_time = 0.0
 
 
 func _jump() -> void:
 	Input.action_press("jump")
-	jump_hold = 0.16
+	jump_hold = 0.46
 
 
-func _release() -> void:
-	for action in ["move_left", "move_right", "jump", "duck", "sprint", "attack", "throw_club", "throw_arrow", "lava"]:
+func _release_move() -> void:
+	for action in ["move_left", "move_right", "duck", "sprint", "attack", "throw_club", "throw_arrow", "lava"]:
 		Input.action_release(action)
 
 
@@ -87,22 +89,23 @@ func _should_duck(pauj: Pauj, face: int) -> bool:
 
 func _gap_ahead(pauj: Pauj, face: int) -> bool:
 	var space := pauj.get_world_2d().direct_space_state
-	var from := pauj.global_position + Vector2(18 * face, -2)
+	var from := pauj.global_position + Vector2(28 * face, -2)
 	var to := from + Vector2(0, 46)
 	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty()
 
 
 func _wall_ahead(pauj: Pauj, face: int) -> bool:
-	var space := pauj.get_world_2d().direct_space_state
-	var from := pauj.global_position + Vector2(8 * face, -18)
-	var to := from + Vector2(20 * face, 0)
-	return not space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty()
+	return _solid_ahead(pauj, face, -22.0, 72.0)
 
 
 func _low_block_ahead(pauj: Pauj, face: int) -> bool:
+	return _solid_ahead(pauj, face, -10.0, 64.0) or _solid_ahead(pauj, face, -16.0, 80.0)
+
+
+func _solid_ahead(pauj: Pauj, face: int, height: float, reach: float) -> bool:
 	var space := pauj.get_world_2d().direct_space_state
-	var from := pauj.global_position + Vector2(8 * face, -8)
-	var to := from + Vector2(22 * face, 0)
+	var from := pauj.global_position + Vector2(10 * face, height)
+	var to := from + Vector2(reach * float(face), 0)
 	return not space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty()
 
 

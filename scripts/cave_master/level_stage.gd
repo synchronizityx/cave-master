@@ -15,10 +15,11 @@ var ground_tex: Texture2D
 var platform_tex: Texture2D
 var sky_bits: Array[Sprite2D] = []
 var ground_art_visible: bool = true
+var portrait_ext: Sprite2D
 
 
 func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: String = "") -> void:
-	var wood := prop_path.ends_with("wood_platform.png")
+	var wood := prop_path.ends_with("wood_platform.png") or prop_path.ends_with("wooden_bridge.png") or prop_path.ends_with("crumbling_ledge.png") or prop_path.ends_with("floating_stone_platform.png")
 	var stone := prop_path.ends_with("stone_platform.png")
 	var boulder := prop_path.ends_with("boulder.png")
 	var log := prop_path.ends_with("fallen_log.png")
@@ -50,6 +51,9 @@ func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: Stri
 		var rect := RectangleShape2D.new()
 		rect.size = Vector2(collider_w, collider_h)
 		shape.shape = rect
+		if (wood or stone) and h <= 36.0:
+			shape.one_way_collision = true
+			shape.one_way_collision_margin = 2.0
 	body.add_child(shape)
 	var poly := Polygon2D.new()
 	var half := Vector2(collider_w, collider_h) * 0.5
@@ -147,10 +151,31 @@ func painted_backdrop(bg_path: String, fg_path: String, bg_scroll: Vector2 = Vec
 
 
 func panorama(stage: int) -> void:
+	if RunState.portrait and OS.has_feature("web"):
+		_add_portrait_extension(stage)
 	painted_backdrop(
 		"res://assets/environments/level%d_bg.png" % stage,
 		"res://assets/environments/level%d_fg.png" % stage
 	)
+	add_weather(stage)
+
+
+func _add_portrait_extension(stage: int) -> void:
+	var path := "res://assets/ui/portrait/portrait_ext_level%d.png" % stage
+	if not ResourceLoader.exists(path):
+		return
+	var art := Sprite2D.new()
+	art.texture = load(path)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.centered = false
+	var tex := art.texture.get_size()
+	if tex.x > 0.0:
+		var sx := 480.0 / tex.x
+		art.scale = Vector2(sx, sx)
+	art.position = Vector2(0, -220)
+	art.z_index = -50
+	add_child(art)
+	portrait_ext = art
 
 
 func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> void:
@@ -428,6 +453,14 @@ func _on_exit(body: Node) -> void:
 
 
 func _process(_delta: float) -> void:
+	if portrait_ext:
+		portrait_ext.visible = RunState.portrait and OS.has_feature("web")
+		if pauj and pauj.camera:
+			portrait_ext.position.x = pauj.camera.get_screen_center_position().x - 240.0
+	if has_meta("weather") and pauj and pauj.camera:
+		var weather := get_meta("weather") as CPUParticles2D
+		if weather:
+			weather.position.x = pauj.camera.get_screen_center_position().x
 	if pauj == null or sky_bits.is_empty():
 		return
 	var drift := pauj.global_position.x * 0.12
@@ -438,3 +471,198 @@ func _process(_delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
 		pauj.kill(true)
+
+
+func add_decor(path: String, at: Vector2, draw: Vector2, z: int = -1) -> Sprite2D:
+	if not ResourceLoader.exists(path):
+		return null
+	var art := Sprite2D.new()
+	art.texture = load(path)
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var tex := art.texture.get_size()
+	if tex.x > 0.0 and tex.y > 0.0:
+		art.scale = Vector2(draw.x / tex.x, draw.y / tex.y)
+	art.position = at + Vector2(0, -draw.y * 0.5)
+	art.z_index = z
+	add_child(art)
+	return art
+
+
+func add_glow(at: Vector2, color: Color, energy: float = 0.65, scale: float = 0.42) -> void:
+	var light := PointLight2D.new()
+	var glow := GradientTexture2D.new()
+	glow.width = 64
+	glow.height = 64
+	glow.fill = GradientTexture2D.FILL_RADIAL
+	glow.fill_from = Vector2(0.5, 0.5)
+	glow.fill_to = Vector2(0.5, 0.0)
+	var gradient := Gradient.new()
+	gradient.colors = PackedColorArray([Color(color.r, color.g, color.b, 0.9), Color(color.r, color.g, color.b, 0.0)])
+	glow.gradient = gradient
+	light.texture = glow
+	light.color = color
+	light.energy = energy
+	light.texture_scale = scale
+	light.position = at
+	add_child(light)
+
+
+func add_weather(stage: int) -> void:
+	var bits := CPUParticles2D.new()
+	bits.amount = 18
+	bits.lifetime = 3.4
+	bits.preprocess = 1.2
+	bits.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	bits.emission_rect_extents = Vector2(260, 20)
+	bits.position = Vector2(240, 20)
+	bits.z_index = 8
+	match stage:
+		0:
+			bits.direction = Vector2(0.2, 1)
+			bits.gravity = Vector2(8, 12)
+			bits.color = Color(1.0, 0.92, 0.55, 0.35)
+			bits.initial_velocity_min = 6.0
+			bits.initial_velocity_max = 14.0
+		1:
+			bits.direction = Vector2(0, 1)
+			bits.gravity = Vector2(0, 40)
+			bits.color = Color(0.7, 0.85, 0.9, 0.4)
+			bits.initial_velocity_min = 18.0
+			bits.initial_velocity_max = 36.0
+		2:
+			bits.direction = Vector2(0, -1)
+			bits.gravity = Vector2(0, -18)
+			bits.color = Color(1.0, 0.45, 0.15, 0.45)
+			bits.position = Vector2(240, 240)
+		3:
+			bits.direction = Vector2(0.1, 1)
+			bits.gravity = Vector2(4, 16)
+			bits.color = Color(0.85, 0.95, 1.0, 0.5)
+		4:
+			bits.direction = Vector2(0.3, -0.2)
+			bits.gravity = Vector2(6, -4)
+			bits.color = Color(0.7, 0.85, 0.3, 0.4)
+			bits.position = Vector2(240, 180)
+		_:
+			bits.direction = Vector2(0, -1)
+			bits.gravity = Vector2(0, -8)
+			bits.color = Color(0.55, 0.4, 0.85, 0.4)
+			bits.position = Vector2(240, 200)
+	add_child(bits)
+	var follow := bits
+	set_meta("weather", follow)
+
+
+func add_foe(kind: String, at: Vector2) -> StageFoe:
+	var foe := StageFoe.new()
+	foe.setup(kind)
+	foe.position = at
+	add_child(foe)
+	return foe
+
+
+func add_miniboss(kind: String, at: Vector2) -> MiniBoss:
+	var boss := MiniBoss.new()
+	boss.setup(kind)
+	boss.position = at
+	add_child(boss)
+	boss.health_changed.connect(func(current: int, maximum: int) -> void:
+		var game := get_parent()
+		if game and game.has_method("_on_boss_changed"):
+			game.call("_on_boss_changed", current, maximum)
+	)
+	return boss
+
+
+func add_fauna(kind: String, at: Vector2) -> void:
+	var critter := AmbientFauna.new()
+	add_child(critter)
+	critter.setup(kind, at)
+
+
+func add_trap(kind: String, at: Vector2) -> StageTrap:
+	var trap := StageTrap.new()
+	add_child(trap)
+	trap.setup(kind, at)
+	return trap
+
+
+func dress_stage(stage: int) -> void:
+	match stage:
+		0:
+			add_decor("res://assets/sprites/objects/ancient_tree_gnarled.png", Vector2(120, 220), Vector2(46, 58), -3)
+			add_decor("res://assets/sprites/objects/fern_tree.png", Vector2(640, 220), Vector2(36, 56), -3)
+			add_decor("res://assets/sprites/objects/jungle_fern_clump.png", Vector2(250, 220), Vector2(28, 24))
+			add_decor("res://assets/sprites/objects/tropical_palm_bush.png", Vector2(860, 220), Vector2(30, 30))
+			add_decor("res://assets/sprites/objects/swamp_cattails.png", Vector2(1040, 220), Vector2(16, 28))
+			add_decor("res://assets/sprites/objects/ancient_stump.png", Vector2(1320, 220), Vector2(28, 26))
+			add_fauna("small_raptor_compie", Vector2(300, 218))
+			add_fauna("small_raptor_compie", Vector2(1500, 218))
+			add_foe("raptor", Vector2(980, 219))
+			add_foe("pterodactyl", Vector2(1680, 140))
+			add_trap("spike_pit", Vector2(1240, 220))
+			solid(1880, 188, 90, 16, Color("6b4424"), "res://assets/sprites/objects/wooden_bridge.png")
+		1:
+			add_decor("res://assets/sprites/objects/jungle_stone_pillar.png", Vector2(240, 520), Vector2(16, 40), -2)
+			add_decor("res://assets/sprites/objects/jungle_stone_arch.png", Vector2(760, 520), Vector2(36, 42), -2)
+			add_decor("res://assets/sprites/objects/hanging_vines.png", Vector2(500, 360), Vector2(28, 36), -1)
+			add_decor("res://assets/sprites/objects/jungle_fern_clump.png", Vector2(980, 520), Vector2(28, 24))
+			add_fauna("giant_snail_shell", Vector2(400, 518))
+			add_fauna("cave_caterpillar", Vector2(1320, 518))
+			add_foe("jungle_spider", Vector2(720, 430))
+			add_foe("spitting_mudskipper", Vector2(1040, 519))
+			add_miniboss("giant_lilypad_trap", Vector2(1680, 519))
+			add_trap("wood_ladder", Vector2(360, 520))
+			add_trap("crumbling_ledge", Vector2(1480, 430))
+			add_trap("stone_lever", Vector2(1760, 520))
+		2:
+			add_decor("res://assets/sprites/objects/obsidian_crystals.png", Vector2(260, 220), Vector2(28, 36), -2)
+			add_decor("res://assets/sprites/objects/smelter_pot.png", Vector2(3180, 220), Vector2(24, 34), -2)
+			add_glow(Vector2(260, 190), Color("ff6a2a"), 0.7, 0.5)
+			add_glow(Vector2(3180, 190), Color("ff8a3a"), 0.75, 0.48)
+			add_foe("fire_salamander", Vector2(620, 195))
+			add_foe("obsidian_imp", Vector2(980, 175))
+			add_foe("magma_crawler", Vector2(1500, 195))
+			add_foe("fire_elemental", Vector2(1900, 120))
+			add_miniboss("magma_goliath", Vector2(2680, 175))
+			add_trap("obsidian_crystals", Vector2(820, 196))
+			add_trap("rolling_spiked_boulder", Vector2(2100, 176))
+		3:
+			add_decor("res://assets/sprites/objects/frosted_mushrooms.png", Vector2(200, 340), Vector2(28, 24), -2)
+			add_decor("res://assets/sprites/objects/glowing_ice_fungi.png", Vector2(2860, 340), Vector2(26, 30), -2)
+			add_decor("res://assets/sprites/objects/frozen_bones.png", Vector2(3040, 340), Vector2(22, 32), -2)
+			add_glow(Vector2(2860, 310), Color("9ad8ff"), 0.7, 0.46)
+			add_fauna("cave_caterpillar", Vector2(160, 338))
+			add_foe("frost_spider", Vector2(620, 299))
+			add_foe("frost_leech_slug", Vector2(1100, 309))
+			add_foe("ice_worm", Vector2(1900, 319))
+			add_miniboss("frost_wight_shaman", Vector2(2480, 279))
+			add_miniboss("yeti_brute", Vector2(2920, 339))
+			add_trap("hanging_icicles", Vector2(900, 40))
+			add_trap("ice_spikes", Vector2(1700, 280))
+		4:
+			add_decor("res://assets/sprites/objects/purple_spore_caps.png", Vector2(220, 340), Vector2(28, 30), -2)
+			add_glow(Vector2(220, 310), Color("c070e0"), 0.6, 0.44)
+			add_fauna("toxic_larva", Vector2(300, 338))
+			add_fauna("acid_worker_ant", Vector2(1500, 298))
+			add_fauna("cave_caterpillar", Vector2(3000, 338))
+			add_foe("acid_ant_soldier", Vector2(640, 299))
+			add_foe("swarming_wasp", Vector2(1100, 200))
+			add_foe("toxic_spitter_beetle", Vector2(1700, 259))
+			add_foe("insectoid_drone", Vector2(2300, 190))
+			add_miniboss("brood_mother_scavenger", Vector2(2680, 299))
+			add_trap("toxic_brambles", Vector2(1280, 300))
+			add_trap("insectoid_egg_sac", Vector2(1980, 300))
+		_:
+			add_decor("res://assets/sprites/objects/hanging_void_lanterns.png", Vector2(520, 80), Vector2(30, 28), -1)
+			add_decor("res://assets/sprites/objects/broken_statue.png", Vector2(760, 340), Vector2(30, 34), -2)
+			add_decor("res://assets/sprites/objects/shadowy_arch.png", Vector2(1320, 340), Vector2(34, 42), -2)
+			add_decor("res://assets/sprites/objects/demonic_altar.png", Vector2(1680, 340), Vector2(32, 38), -2)
+			add_glow(Vector2(520, 100), Color("8a6cff"), 0.7, 0.5)
+			add_glow(Vector2(1680, 310), Color("a050c0"), 0.65, 0.46)
+			add_fauna("spectral_serpent", Vector2(900, 250))
+			add_foe("abyssal_crawler", Vector2(640, 339))
+			add_miniboss("shadow_beast", Vector2(1100, 339))
+			add_miniboss("reptoid_master_lance", Vector2(1500, 339))
+			solid(980, 280, 80, 16, Color("3a3438"), "res://assets/sprites/objects/floating_stone_platform.png")
+			add_trap("spike_pit", Vector2(400, 340))

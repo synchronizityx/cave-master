@@ -177,6 +177,10 @@ func use_slot(index: int) -> void:
 	if use == "":
 		return
 	_apply_use(use)
+	if use.begins_with("heal"):
+		AudioHub.play_sfx("food_eat_heal.ogg", -1.0, 0.98, 1.02)
+	elif use.begins_with("equip"):
+		AudioHub.play_sfx("weapon_equip.ogg", -2.0, 0.98, 1.02)
 	if int(info(item_id).get("stack", 1)) > 1 or use.begins_with("heal") or use.begins_with("breath") or use in ["shield", "feather", "spear"]:
 		_consume(index, 1)
 	toast.emit("USE  " + str(info(item_id).get("name", item_id)))
@@ -211,6 +215,7 @@ func swap_slots(a: int, b: int) -> void:
 	var tmp: Dictionary = slots[a]
 	slots[a] = slots[b]
 	slots[b] = tmp
+	AudioHub.play_sfx("inv_drop_swap.ogg", -3.0, 0.98, 1.02)
 	changed.emit()
 
 
@@ -248,6 +253,7 @@ func combine_slot(index: int) -> void:
 		_remove_id(other, 1)
 		add_item(recipe[2], 3 if recipe[2] == "bone_tipped_spear" else 1)
 		toast.emit("COMBINE  " + str(info(recipe[2]).name))
+		AudioHub.play_sfx("inv_combine.ogg", -1.0, 1.0, 1.0)
 		return
 	toast.emit("NO RECIPE")
 

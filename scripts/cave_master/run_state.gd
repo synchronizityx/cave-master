@@ -27,6 +27,10 @@ static var attract: bool = false
 static var combo: int = 0
 static var combo_time: float = 0.0
 static var portrait: bool = false
+static var auto_run: bool = false
+static var web_touch: bool = false
+static var score: int = 0
+static var winters_seen: bool = false
 
 
 static func begin_run() -> void:
@@ -49,6 +53,8 @@ static func begin_run() -> void:
 	cards_seen.clear()
 	combo = 0
 	combo_time = 0.0
+	score = 0
+	winters_seen = false
 	run_active = true
 	var pack := pack_node()
 	if pack:
@@ -84,6 +90,12 @@ static func spawn_point(fallback: Vector2) -> Vector2:
 	if checkpoint_level == level_index:
 		return checkpoint_pos
 	return fallback
+
+
+static func add_score(amount: int) -> void:
+	if amount == 0 or attract:
+		return
+	score = maxi(score + amount, 0)
 
 
 static func note_death() -> String:

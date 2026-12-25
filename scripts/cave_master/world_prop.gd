@@ -176,6 +176,7 @@ func _on_smashed(kind_hit: String) -> void:
 		_drop_fangs(randi_range(5, 20))
 		if stage and stage.has_method("note_combo"):
 			stage.note_combo(global_position, "SMASH")
+		RunState.add_score(50)
 	elif kind == "chest":
 		AudioHub.play_pickup("chest")
 		_drop_loot()

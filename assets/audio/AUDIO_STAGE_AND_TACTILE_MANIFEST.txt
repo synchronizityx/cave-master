@@ -1,0 +1,100 @@
+CAVE MASTER — STAGE BIOME AMBIENCE & TACTILE SFX MANIFEST (GODOT 4)
+================================================================
+Generated via ElevenLabs (2026-12-24).
+Stage beds: ElevenLabs Sound Effects v3, seamless loop enabled, 26s source, 0.40s equal-power loop crossfade.
+SFX: ElevenLabs Sound Effects v3, leading/trailing silence trimmed.
+Format: Ogg Vorbis (.ogg), 44.1 kHz stereo, -c:a libvorbis -q:a 5.
+
+DIRECTION (Jon): stage music is ultra-minimalist and biome-weather-first.
+The natural biome weather and environment make most of the noise, with only
+ultra-sparse whisper-soft musical texture underneath. These are NOT busy songs.
+Earlier busier musical takes were discarded and are not installed.
+
+Loudness:
+- Stage beds normalized near -20 LUFS (softer than the main menu theme).
+- SFX normalized near -16 LUFS where the clip is long enough to measure integrated loudness.
+  Very short UI/combat ticks are peak-safe (about -1.5 dBTP) and matched by repeated-playback loudness near -16 LUFS.
+
+MAIN MENU MUSIC — STOP ON START
+-------------------------------
+res://assets/audio/theme_song.ogg is the main menu theme only.
+The instant the player presses Start (or otherwise leaves the title/menu into play),
+STOP theme_song.ogg. Do not let it continue under gameplay.
+Then crossfade (~0.8s) into the current stage bed:
+  Level 0 -> res://assets/audio/music/bgm_level0.ogg
+  Level 1 -> res://assets/audio/music/bgm_level1.ogg
+  Level 2 -> res://assets/audio/music/bgm_level2.ogg
+  Level 3 -> res://assets/audio/music/bgm_level3.ogg
+  Level 4 -> res://assets/audio/music/bgm_level4.ogg
+  Level 5 -> res://assets/audio/music/bgm_level5.ogg
+On stage change, crossfade the previous stage bed out and the next stage bed in (~1.0s).
+Enable loop on every bgm_level*.ogg import (loop=true).
+Recommended stage-bed bus: about -2 dB to -4 dB under SFX, and duck another ~4 dB while Old Pauj speaks.
+Return to theme_song.ogg only when the player is back on the main menu / title.
+
+STAGE BEDS (res://assets/audio/music/) — 6 files
+------------------------------------------------
+1. music/bgm_level0.ogg  (25.60s)  Level 0 Sunny Surface
+   Warm sunlit breeze through prehistoric tall grass and rustling leaves, distant birds,
+   ultra-sparse soft wooden flute/wind notes. Loop. Hook: starts after Start, replaces theme_song.ogg.
+
+2. music/bgm_level1.ogg  (25.60s)  Level 1 Sunken Jungle
+   Lush misty rainforest canopy rain/drips, distant jungle insects and rustling ferns,
+   whisper-soft distant wooden pulse. Loop. Hook: Stage 2 / level_1 enter.
+
+3. music/bgm_level2.ogg  (25.60s)  Level 2 Magma Caverns & Obsidian Forge
+   Deep crackling volcanic embers, distant subterranean lava rumbles and hot rushing air,
+   ultra-minimal low stone drone. Loop. Hook: Stage 3 / level_2 enter.
+
+4. music/bgm_level3.ogg  (25.60s)  Level 3 Pure Ice Cavern
+   Howling hollow glacial cavern wind, subtle creaking ice and sparkling frost drafts,
+   whisper-soft sparse crystal chime. Loop. Hook: Stage 4 / level_3 enter.
+
+5. music/bgm_level4.ogg  (25.60s)  Level 4 Toxic Insectoid Hive
+   Echoing damp cave drips, eerie bubbling pools and distant faint insect hum,
+   ultra-minimal tense drone. Loop. Hook: Stage 5 / level_4 enter.
+   Note: integrated loudness is about -22.7 LUFS because sparse drip peaks already sit near the ceiling.
+
+6. music/bgm_level5.ogg  (25.60s)  Level 5 Abyssal Sanctum
+   Deep cavernous wind rushing through ancient stone halls, distant subterranean echoes,
+   ultra-sparse solemn low drum pulse. Loop. Hook: Stage 6 / level_5 enter.
+
+ENEMY NOISES & COMBAT (res://assets/audio/sfx/) — 8 files
+---------------------------------------------------------
+1. sfx/enemy_snake_hiss.ogg     (1.18s)  Jungle viper hiss and venom spit. Hook: snake/viper attack or aggro.
+2. sfx/enemy_bat_screech.ogg    (0.94s)  Cave bat echolocation chirp/screech. Hook: bat aggro or dive.
+3. sfx/enemy_plant_chomp.ogg    (0.87s)  Wet snapping vine and chomp bite. Hook: carnivorous plant bite.
+4. sfx/enemy_reptoid_snarl.ogg  (1.43s)  Guttural reptilian warrior hiss/snarl. Hook: reptoid aggro or attack.
+5. sfx/enemy_ice_golem.ogg      (1.56s)  Grinding crystalline ice crack and rumble. Hook: ice golem / frost brute move or attack.
+6. sfx/enemy_boss_roar.ogg      (1.98s)  Deep echoing abyssal boss bellow. Hook: boss intro or roar. Distinct from existing sfx/trex_roar.ogg.
+7. sfx/enemy_hit.ogg            (0.27s)  Punchy meaty impact thwack. Hook: enemy takes a hit.
+8. sfx/enemy_defeat.ogg         (0.45s)  Puff/thump creature defeat pop. Hook: enemy death.
+
+CURRENCY & ITEM PICKUPS (res://assets/audio/sfx/) — 4 files
+-----------------------------------------------------------
+9.  sfx/fang_coin_pickup.ogg  (0.45s)  Bone-and-amber coin clink with warm chime. Hook: Fang currency pickup.
+10. sfx/chest_open.ogg        (1.29s)  Wooden chest latch pop and tribal treasure chime. Hook: chest open.
+11. sfx/food_eat_heal.ogg     (0.89s)  Crunchy bite and warm healing shimmer. Hook: eat food / heal.
+12. sfx/weapon_equip.ogg      (0.15s)  Heavy wooden/stone weapon grip thwack. Hook: equip or swap weapon.
+
+INVENTORY & UI TACTILE FEEDBACK (res://assets/audio/sfx/) — 11 files
+--------------------------------------------------------------------
+13. sfx/inv_open.ogg           (0.44s)  Leather satchel unlatch and rustle. Hook: open 38-slot inventory.
+14. sfx/inv_close.ogg          (0.36s)  Leather pouch snap shut. Hook: close inventory.
+15. sfx/inv_hover.ogg          (0.35s)  Tiny carved-stone cursor tick. Hook: inventory cursor moves onto a slot.
+16. sfx/inv_pickup_tile.ogg    (0.34s)  Stone-tile lift click. Hook: pick up an inventory tile.
+17. sfx/inv_drop_swap.ogg      (0.35s)  Carved-stone tile clack into slot. Hook: drop or swap inventory tile.
+18. sfx/inv_combine.ogg        (0.79s)  Sparkling stone-crafting chime. Hook: successful item combine/craft.
+19. sfx/ui_confirm.ogg         (0.28s)  Warm stone-and-wood menu confirm click. Hook: menu confirm / yes.
+20. sfx/ui_save_game.ogg       (1.20s)  Warm echoing fireside stone chime. Hook: Escape save confirm, when "Game Saved" appears.
+21. sfx/highscore_fanfare.ogg  (2.13s)  Short prehistoric horn and drum victory flourish. Hook: new high score / initials entry.
+22. sfx/projectile_deflect.ogg (0.40s)  Wooden club parry spark clang. Hook: deflect or smash a projectile.
+23. sfx/skid_slide.ogg         (0.48s)  Dusty gravel/ice shoe skid swoosh. Hook: Mario/Ice Climber stop or turnaround skid.
+
+DO NOT OVERWRITE existing files:
+  res://assets/audio/theme_song.ogg
+  res://assets/audio/AUDIO_MANIFEST.txt
+  res://assets/audio/sfx/ (previous Pauj, club, pickup, roar clips)
+  res://assets/audio/voice/
+
+FILE COUNT IN THIS PACK: 6 stage beds + 23 SFX + this manifest = 30 files.

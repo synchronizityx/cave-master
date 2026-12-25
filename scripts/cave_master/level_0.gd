@@ -55,6 +55,7 @@ func _ready() -> void:
 	dino.position = Vector2(-80, 220)
 	add_child(dino)
 	add_exit(Vector2(3100, 188), Vector2(36, 52), Color("2a1c16"))
+	dress_stage(0)
 
 
 func begin_chase_intro() -> void:

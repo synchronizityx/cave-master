@@ -52,6 +52,7 @@ func _ready() -> void:
 	boss.health.changed.connect(_on_boss_health)
 	boss.defeated.connect(_on_boss_down)
 	boss_changed.emit(boss.health.current, boss.health.maximum)
+	dress_stage(5)
 
 
 func _spawn_reptoid(at: Vector2) -> void:

@@ -1,0 +1,83 @@
+CAVE MASTER — PDF COMPLETION ASSET MANIFEST
+============================================================
+Total newly extracted & installed assets: 65 PNGs (100% native hand-inked PDF art)
+Source: 49-page Cave Master Visual Art Book PDF (Pages 22, 31, 32, 33, 37, 38, 39, 40, 41)
+All sprites are true RGBA transparent PNGs with defringed edges and zero text labels.
+All portraits are 256x256 PNGs; all bonus cutscene/key-art backdrops are 1920x1080 PNGs.
+
+=== MINI-BOSSES & STAGE SUB-BOSSES (7) ===
+- res://assets/sprites/minibosses/giant_lilypad_trap.png  (218x100, PDF p.40) — Giant Carnivorous Lily-Pad Trap (Man-Eater Pad) | Usage: Level 1 Descent - Jungle mini-boss / water ambush
+- res://assets/sprites/minibosses/magma_goliath.png  (170x160, PDF p.40) — Magma-Goliath (Rock-Core Brute) | Usage: Level 2 Magma Caverns mini-boss
+- res://assets/sprites/minibosses/frost_wight_shaman.png  (160x181, PDF p.40) — Frost-Wight Shaman (Ice-Priest) | Usage: Level 3 Pure Ice Cavern ranged caster mini-boss
+- res://assets/sprites/minibosses/brood_mother_scavenger.png  (238x152, PDF p.40) — Brood-Mother Scavenger (Acid Queen) | Usage: Level 4 Toxic Insectoid Hive mini-boss
+- res://assets/sprites/minibosses/yeti_brute.png  (128x128, PDF p.40) — Yeti Brute (Yeti-Ape Pound Chest) | Usage: Level 3 Pure Ice Cavern heavy melee mini-boss
+- res://assets/sprites/minibosses/shadow_beast.png  (208x201, PDF p.39) — Shadow Beast | Usage: Level 5 Abyssal Sanctum elite stalker mini-boss
+- res://assets/sprites/minibosses/reptoid_master_lance.png  (238x98, PDF p.37) — Reptoid Master (Plasma-Lance Lunge) | Usage: Level 5 Abyssal Sanctum sub-boss / elite
+
+=== ADDITIONAL STAGE ENEMIES (16) ===
+- res://assets/sprites/enemies/raptor.png  (153x96, PDF p.39) — Raptor (Pack Hunter) | Usage: Level 0 Surface - Forest fast pack enemy
+- res://assets/sprites/enemies/pterodactyl.png  (200x89, PDF p.39) — Pterodactyl | Usage: Level 0 Surface - Forest swooping aerial enemy
+- res://assets/sprites/enemies/jungle_spider.png  (158x168, PDF p.39) — Jungle Spider | Usage: Level 1 Descent - Jungle ceiling ambusher
+- res://assets/sprites/enemies/spitting_mudskipper.png  (136x96, PDF p.40) — Spitting Mud-Skipper | Usage: Level 1 Descent - Jungle water-edge ranged enemy
+- res://assets/sprites/enemies/fire_salamander.png  (168x74, PDF p.40) — Fire Salamander (Lava-Surfer) | Usage: Level 2 Magma Caverns fast lava-skimming enemy
+- res://assets/sprites/enemies/obsidian_imp.png  (135x120, PDF p.40) — Obsidian Imp (Hammer) | Usage: Level 2 Magma Caverns heavy hammer-swinging imp
+- res://assets/sprites/enemies/magma_crawler.png  (184x117, PDF p.41) — Magma Crawler (Fire-Breathing Rock Imp) | Usage: Level 2 Magma Caverns fire-spitting crawler
+- res://assets/sprites/enemies/fire_elemental.png  (116x168, PDF p.39) — Fire Elemental | Usage: Level 2 Magma Caverns floating flame hazard enemy
+- res://assets/sprites/enemies/frost_spider.png  (168x117, PDF p.41) — Frost Spider | Usage: Level 3 Pure Ice Cavern spiky ice arachnid
+- res://assets/sprites/enemies/frost_leech_slug.png  (149x98, PDF p.40) — Frost Leech Slug | Usage: Level 3 Pure Ice Cavern sliding ice slug
+- res://assets/sprites/enemies/ice_worm.png  (147x184, PDF p.39) — Ice Worm | Usage: Level 3 Pure Ice Cavern burrowing frost wyrm
+- res://assets/sprites/enemies/acid_ant_soldier.png  (157x106, PDF p.40) — Acid Ant Soldier | Usage: Level 4 Toxic Insectoid Hive acid-spitting soldier
+- res://assets/sprites/enemies/swarming_wasp.png  (168x163, PDF p.39) — Swarming Wasp | Usage: Level 4 Toxic Insectoid Hive aerial stinger
+- res://assets/sprites/enemies/toxic_spitter_beetle.png  (200x83, PDF p.41) — Toxic Spitter Beetle | Usage: Level 4 Toxic Insectoid Hive acid-cloud beetle
+- res://assets/sprites/enemies/insectoid_drone.png  (152x144, PDF p.39) — Insectoid Drone | Usage: Level 4 Toxic Insectoid Hive darting drone
+- res://assets/sprites/enemies/abyssal_crawler.png  (184x80, PDF p.39) — Abyssal Crawler | Usage: Level 5 Abyssal Sanctum void-armored stalker
+
+=== AMBIENT PREHISTORIC FAUNA & CRITTERS (6) ===
+- res://assets/sprites/fauna/toxic_larva.png  (120x82, PDF p.39) — Toxic Larva | Usage: Level 4 Toxic Insectoid Hive ambient/squashable grub
+- res://assets/sprites/fauna/cave_caterpillar.png  (104x81, PDF p.41) — Cave Caterpillar | Usage: Level 1/4 ambient crawling critter
+- res://assets/sprites/fauna/giant_snail_shell.png  (104x83, PDF p.38) — Prehistoric Snail Shell | Usage: Level 1 Descent - Jungle ambient fauna/prop
+- res://assets/sprites/fauna/small_raptor_compie.png  (120x61, PDF p.39) — Compsognathus (Small Pack Dino) | Usage: Level 0 Surface - Forest scurrying background fauna
+- res://assets/sprites/fauna/spectral_serpent.png  (127x110, PDF p.37) — Spectral Void Serpent | Usage: Level 5 Abyssal Sanctum arcane summon / ambient spirit
+- res://assets/sprites/fauna/acid_worker_ant.png  (104x47, PDF p.38) — Acid Worker Ant | Usage: Level 4 Toxic Insectoid Hive ambient hive worker
+
+=== HERO & BOSS PORTRAITS (2) ===
+- res://assets/sprites/characters/pauj_hero_portrait.png  (256x256, PDF p.31) — Pauj Hero Portrait (Bone-Lashed Club) | Usage: Save/Continue card, HUD dialogue, victory/high-score portrait
+- res://assets/sprites/characters/reptoid_overlord_portrait.png  (256x256, PDF p.22) — Abyssal Reptoid Overlord Portrait | Usage: Boss intro banner, Level 5 Abyssal Sanctum dialogue/cutscene
+
+=== WORLD PROPS, TRAPS, HAZARDS & FOLIAGE (31) ===
+- res://assets/sprites/objects/rolling_spiked_boulder.png  (100x96, PDF p.40) — Rolling Spiked Boulder Trap | Usage: Universal rolling hazard trap
+- res://assets/sprites/objects/spiked_swinging_log.png  (126x89, PDF p.40) — Spiked Swinging Log Trap | Usage: Level 0/1 upgraded spiked pendulum hazard
+- res://assets/sprites/objects/wooden_bridge.png  (200x83, PDF p.38) — Wooden Rope Bridge Segment | Usage: Level 0/1 gap-crossing bridge
+- res://assets/sprites/objects/jungle_stone_pillar.png  (48x117, PDF p.38) — Mossy Ruin Pillar | Usage: Level 1 Descent - Jungle ancient ruin decor
+- res://assets/sprites/objects/jungle_stone_arch.png  (116x134, PDF p.38) — Mossy Ruin Archway | Usage: Level 1 Descent - Jungle ruin gate/decor
+- res://assets/sprites/objects/obsidian_crystals.png  (126x168, PDF p.38) — Obsidian Crystal Cluster | Usage: Level 2 Magma Caverns hazard/decor
+- res://assets/sprites/objects/smelter_pot.png  (103x152, PDF p.38) — Molten Smelter Cauldron | Usage: Level 2 Magma Caverns glowing forge prop
+- res://assets/sprites/objects/hanging_icicles.png  (168x135, PDF p.38) — Hanging Icicles | Usage: Level 3 Pure Ice Cavern ceiling hazard
+- res://assets/sprites/objects/ice_spikes.png  (152x84, PDF p.38) — Floor Ice Spikes | Usage: Level 3 Pure Ice Cavern floor spike hazard
+- res://assets/sprites/objects/frosted_mushrooms.png  (136x116, PDF p.38) — Frosted Mushrooms | Usage: Level 3 Pure Ice Cavern bioluminescent flora
+- res://assets/sprites/objects/glowing_ice_fungi.png  (128x148, PDF p.38) — Glowing Ice Crystal Fungi | Usage: Level 3 Pure Ice Cavern crystal flora
+- res://assets/sprites/objects/frozen_bones.png  (104x152, PDF p.38) — Frozen Ribcage & Bones | Usage: Level 3 Pure Ice Cavern fossil decor
+- res://assets/sprites/objects/purple_spore_caps.png  (147x152, PDF p.38) — Glowing Purple Spore Caps | Usage: Level 4 Toxic Insectoid Hive spore flora
+- res://assets/sprites/objects/toxic_brambles.png  (151x168, PDF p.38) — Toxic Bramble Thicket | Usage: Level 4 Toxic Insectoid Hive thorny hazard
+- res://assets/sprites/objects/insectoid_egg_sac.png  (138x168, PDF p.38) — Insectoid Nest & Egg Sac | Usage: Level 4 Toxic Insectoid Hive destructible nest
+- res://assets/sprites/objects/floating_stone_platform.png  (200x85, PDF p.38) — Abyssal Floating Stone Platform | Usage: Level 5 Abyssal Sanctum levitating platform
+- res://assets/sprites/objects/hanging_void_lanterns.png  (152x133, PDF p.38) — Abyssal Hanging Lanterns | Usage: Level 5 Abyssal Sanctum ceiling lighting
+- res://assets/sprites/objects/broken_statue.png  (160x168, PDF p.38) — Broken Ancient Statue | Usage: Level 5 Abyssal Sanctum ruin monument
+- res://assets/sprites/objects/shadowy_arch.png  (152x184, PDF p.38) — Abyssal Shadowy Archway | Usage: Level 5 Abyssal Sanctum dark portal arch
+- res://assets/sprites/objects/demonic_altar.png  (170x200, PDF p.38) — Abyssal Demonic Altar | Usage: Level 5 Abyssal Sanctum boss shrine/altar
+- res://assets/sprites/objects/spike_pit.png  (152x141, PDF p.38) — Spike Pit Hazard | Usage: Universal pit/floor spike trap
+- res://assets/sprites/objects/crumbling_ledge.png  (150x76, PDF p.38) — Crumbling Stone Ledge | Usage: Universal timed collapsing platform
+- res://assets/sprites/objects/stone_lever.png  (120x73, PDF p.38) — Stone Switch / Lever Pad | Usage: Universal puzzle/gate trigger
+- res://assets/sprites/objects/wood_ladder.png  (78x168, PDF p.38) — Climbable Wooden Ladder | Usage: Universal vertical climbable prop
+- res://assets/sprites/objects/ancient_tree_gnarled.png  (182x232, PDF p.33) — Gnarled Ancient Tree | Usage: Level 0/1 foreground/midground tree
+- res://assets/sprites/objects/fern_tree.png  (147x232, PDF p.33) — Spiky Prehistoric Fern Tree | Usage: Level 0/1 prehistoric palm/fern tree
+- res://assets/sprites/objects/jungle_fern_clump.png  (152x133, PDF p.33) — Jungle Fern Clump | Usage: Level 0/1 lush ground foliage
+- res://assets/sprites/objects/tropical_palm_bush.png  (146x152, PDF p.33) — Tropical Broadleaf Bush | Usage: Level 0/1 lush jungle foliage
+- res://assets/sprites/objects/swamp_cattails.png  (84x152, PDF p.33) — Swamp Cattail Reeds | Usage: Level 0/1 water-edge reeds
+- res://assets/sprites/objects/hanging_vines.png  (147x168, PDF p.33) — Hanging Jungle Vines | Usage: Level 1 Descent - Jungle ceiling foliage
+- res://assets/sprites/objects/ancient_stump.png  (152x147, PDF p.33) — Hollow Ancient Tree Stump | Usage: Level 0/1 terrain prop
+
+=== BONUS CUTSCENE, MURAL & KEY-ART BACKDROPS (3) ===
+- res://assets/environments/extras/sanctum_prophecy_mural.png  (1920x1080, PDF p.22) — Abyssal Prophecy Cave Mural (Pauj vs Reptoid Overlord) | Usage: Game Victory / Ending / Lore Cutscene / High-Score Leaderboard backdrop
+- res://assets/environments/extras/hero_magma_keyart.png  (1920x1080, PDF p.31) — Pauj Magma Cavern Key Art | Usage: Title / Continue Save Screen / Pause-Save backdrop
+- res://assets/environments/extras/lava_chasm_cutscene.png  (1920x1080, PDF p.32) — Magma Chasm Vista Backdrop | Usage: Stage Intermission / Game Over / High-Score Entry backdrop

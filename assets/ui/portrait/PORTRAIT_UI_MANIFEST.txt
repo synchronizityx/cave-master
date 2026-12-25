@@ -1,0 +1,90 @@
+CAVE MASTER - PORTRAIT MODE & ONE-HANDED MOBILE GRAPHICS PACK
+=============================================================
+
+PLATFORM RULE
+-------------
+These assets are ONLY for the HTML5 web demo build.
+- HTML5 default: Portrait Mode (9:16), one-handed thumb play.
+- HTML5 rotated: Landscape widescreen with translucent edge touch controls.
+- Native PC desktop build: stays 100% untouched, native 16:9 widescreen,
+  and must ignore this folder entirely (no touch overlays, no portrait camera).
+  Load these textures only when OS.has_feature("web") and a touchscreen /
+  mobile browser is detected.
+
+Coordinate space below assumes a 720 x 1280 portrait canvas and a
+1280 x 720 landscape canvas. Scale proportionally for other screen sizes
+(keep the deck anchored to the bottom and the controls anchored to the
+bottom corners, respecting safe-area insets).
+
+FILES (17)
+----------
+portrait_deck_bg.png            720 x 720   RGB   Carved dark basalt thumb-deck backdrop, amber torch-lit petroglyph border. No text.
+portrait_viewport_divider.png   720 x 64    RGBA  Stone-and-bone ledge bar. Transparent above and below the ledge.
+touch_pad_base.png              256 x 256   RGBA  Directional thumb pad ring with 4-way arrow notches.
+touch_pad_knob.png              128 x 128   RGBA  Amber/bone thumb nub. Draw centered on the pad, offset toward the touch.
+touch_btn_jump.png              128 x 128   RGBA  Upward leap chevron + claw marks.
+touch_btn_attack.png            128 x 128   RGBA  Club / axe strike emblem.
+touch_btn_throw.png             128 x 128   RGBA  Spear + burst emblem (throw / elemental breath).
+touch_btn_inventory.png         128 x 128   RGBA  Satchel emblem (opens the 38-slot inventory).
+touch_btn_pause.png              96 x 96    RGBA  Twin carved bars.
+touch_btn_autorun.png            96 x 96    RGBA  Running footprint / sprint toggle for one-handed play.
+portrait_ext_level0.png         540 x 960   RGBA  Sunny Surface: sunlit sky and treetops down to terracotta bedrock.
+portrait_ext_level1.png         540 x 960   RGBA  Sunken Jungle: misty emerald canopy down to mossy jungle stone.
+portrait_ext_level2.png         540 x 960   RGBA  Magma Caverns: smoky obsidian stalactites down to lava fissures.
+portrait_ext_level3.png         540 x 960   RGBA  Pure Ice Cavern: crystalline icicle vault down to frozen permafrost.
+portrait_ext_level4.png         540 x 960   RGBA  Toxic Insectoid Hive: bioluminescent chitin ceiling down to amber-slime floor.
+portrait_ext_level5.png         540 x 960   RGBA  Abyssal Sanctum: obsidian monolith vault down to glowing runic abyss.
+PORTRAIT_UI_MANIFEST.txt          -          text  This file.
+
+All touch_*.png and the divider have clean transparent backgrounds (magenta
+key removed and despilled). Buttons have no baked text.
+
+PORTRAIT LAYOUT (720 x 1280, default for the HTML5 demo)
+--------------------------------------------------------
+Upper gameplay viewport : x 0,   y 0,    w 720, h 691   (~54% of height)
+Divider seam            : x 0,   y 659,  w 720, h 64    (centered on y = 691)
+Lower thumb deck        : x 0,   y 691,  w 720, h 589   (~46% of height)
+  portrait_deck_bg.png is 720x720; draw it scaled to 720 wide and crop the
+  vertical center (or anchor it to the bottom) so the carved border stays visible.
+
+Camera: render the stage into the upper viewport only. Place
+portrait_ext_levelN.png behind the stage background, scaled so its width
+matches the viewport width (720 / 540 = 1.333x, giving 720 x 1280), and
+scroll it vertically with the camera. It fills any area above the sky or
+below the ground so vertical pans never show a hard cut or black bar.
+Fade the top and bottom edges of the stage background band into the
+extension (about 20-30% of the band height) for a seamless blend.
+
+One-handed controls (right-thumb friendly; mirror horizontally for left-handed):
+  touch_pad_base.png       x 62,  y 841,  256 x 256   (lower-left, thumb slide to move)
+  touch_pad_knob.png       centered on pad (x 126, y 905 at rest), follows the thumb
+  touch_btn_autorun.png    x 298, y 753,   96 x 96    (toggle, just above-right of the pad)
+  touch_btn_jump.png       x 530, y 1021, 150 x 150   (primary, lower-right)
+  touch_btn_attack.png     x 380, y 1091, 140 x 140   (left of Jump)
+  touch_btn_throw.png      x 530, y 861,  128 x 128   (above Jump)
+  touch_btn_inventory.png  x 380, y 941,  112 x 112   (above-left of Attack)
+  touch_btn_pause.png      x 602, y 22,    96 x 96    (top-right of the viewport, ~90% opacity)
+
+Suggested one-thumb gestures: slide on the pad to walk/run, flick up to jump,
+tap Jump / Attack / Throw. Auto-run lets the player steer with one thumb only.
+Buttons should scale down slightly (~0.94) and brighten while pressed.
+
+LANDSCAPE MOBILE LAYOUT (1280 x 720, when the phone is rotated)
+--------------------------------------------------------------
+Full widescreen gameplay, same camera as PC. Overlay translucent controls
+(~60-65% opacity, ~75% for the knob) along the bottom edges:
+  touch_pad_base.png       x 40,   y 464, 220 x 220
+  touch_pad_knob.png       centered on pad, 110 x 110
+  touch_btn_autorun.png    x 280,  y 584,  96 x 96
+  touch_btn_jump.png       x 1104, y 544, 140 x 140
+  touch_btn_attack.png     x 964,  y 548, 128 x 128
+  touch_btn_throw.png      x 1112, y 416, 116 x 116
+  touch_btn_inventory.png  x 988,  y 436, 100 x 100
+  touch_btn_pause.png      x 1184, y 20,   72 x 72
+Hide all touch controls when a keyboard/mouse desktop browser is used.
+Mobile browsers block audio until the first tap; start music/SFX on first touch.
+
+PC BUILD
+--------
+Do not load, show, or reposition anything from this folder in the native PC
+desktop build. PC remains the original 16:9 game with keyboard/gamepad input.

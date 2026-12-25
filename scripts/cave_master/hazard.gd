@@ -26,8 +26,10 @@ func setup(size: Vector2, hit_damage: int, kill: bool, color: Color, texture_pat
 		inset = Vector2(size.x * 0.82, size.y * 0.65)
 	elif texture_path.ends_with("crystal_hazard.png"):
 		inset = Vector2(size.x * 0.70, size.y * 0.72)
-	elif texture_path.ends_with("swinging_log.png"):
-		inset = Vector2(size.x * 0.75, size.y * 0.55)
+	elif texture_path.ends_with("swinging_log.png") or texture_path.ends_with("spiked_swinging_log.png"):
+		inset = Vector2(size.x * 0.72, size.y * 0.52)
+	elif texture_path.ends_with("spike_pit.png") or texture_path.ends_with("ice_spikes.png"):
+		inset = Vector2(size.x * 0.74, size.y * 0.58)
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = inset

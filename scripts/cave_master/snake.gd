@@ -23,6 +23,7 @@ func _physics_process(delta: float) -> void:
 			velocity.x = 90.0 * float(facing)
 			strike = 0.7
 			flash(Color(1, 0.5, 0.4))
+			AudioHub.play_sfx("enemy_snake_hiss.ogg", -5.0, 0.94, 1.06)
 		else:
 			flash(Color.WHITE)
 	try_spit(delta, 150.0, 78.0, Color("7dff6a"))

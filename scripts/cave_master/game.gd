@@ -56,19 +56,33 @@ var fang_icon: TextureRect
 var fang_label: Label
 var fang_pop: Label
 var toast_label: Label
+var score_label: Label
+var version_label: Label
+var vignette: ColorRect
+var save_layer: CanvasLayer
+var save_choice: int = 0
+var score_layer: CanvasLayer
+var initials: String = "AAA"
+var initial_slot: int = 0
+var entering_score: bool = false
 var hotbar_icons: Array[TextureRect] = []
 var hotbar_slots: Array[TextureRect] = []
 var hot_index: int = 0
 var hud_layer: CanvasLayer
 var hud_bar: ColorRect
 var layout_button: Button
+var portrait_shell: PortraitShell
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_hud()
 	touch_pad = TouchPad.new()
-	touch_pad.layout_toggled.connect(_toggle_layout)
+	touch_pad.context_tapped.connect(_on_context_tap)
 	add_child(touch_pad)
+	if OS.has_feature("web"):
+		portrait_shell = PortraitShell.new()
+		add_child(portrait_shell)
 	attract_bot = AttractBot.new()
 	add_child(attract_bot)
 	pack_ui = InventoryUI.new()
@@ -84,7 +98,7 @@ func _ready() -> void:
 
 
 func _fit_display() -> void:
-	if _web_or_mobile():
+	if _html_play():
 		RunState.portrait = true
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 		_sync_web_layout()
@@ -92,19 +106,19 @@ func _fit_display() -> void:
 		RunState.portrait = false
 
 
-func _web_or_mobile() -> bool:
-	return OS.has_feature("web") or OS.has_feature("mobile")
+func _html_play() -> bool:
+	return OS.has_feature("web")
 
 
 func _sync_web_layout() -> void:
-	if not _web_or_mobile() or DisplayServer.get_name() == "headless":
+	if not _html_play() or DisplayServer.get_name() == "headless":
 		if RunState.portrait:
 			RunState.portrait = false
 			_apply_layout()
 		return
-	var screen := DisplayServer.screen_get_size()
-	if screen.x <= 0 or screen.y <= 0:
-		screen = DisplayServer.window_get_size()
+	var screen := DisplayServer.window_get_size()
+	if screen.x <= 1 or screen.y <= 1:
+		screen = DisplayServer.screen_get_size()
 	var want_portrait := screen.y >= screen.x
 	if want_portrait == RunState.portrait and get_window().content_scale_size == (Vector2i(480, 854) if want_portrait else Vector2i(480, 270)):
 		return
@@ -117,7 +131,7 @@ func _sync_web_layout() -> void:
 
 
 func _apply_layout() -> void:
-	if not _web_or_mobile():
+	if not _html_play():
 		RunState.portrait = false
 		_layout_hud()
 		return
@@ -130,12 +144,14 @@ func _apply_layout() -> void:
 	_layout_hud()
 	if touch_pad:
 		touch_pad.refresh_layout()
+	if portrait_shell:
+		portrait_shell.refresh()
 	if level and level.pauj:
 		level.pauj.set_camera_limits(level.level_width, level.level_height)
 
 
 func _toggle_layout() -> void:
-	if not _web_or_mobile():
+	if not _html_play():
 		return
 	RunState.portrait = not RunState.portrait
 	_apply_layout()
@@ -180,6 +196,13 @@ func _build_hud() -> void:
 	fang_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	fang_label.add_theme_constant_override("outline_size", 2)
 	layer.add_child(fang_label)
+	score_label = Label.new()
+	score_label.position = Vector2(108, 4)
+	score_label.add_theme_font_size_override("font_size", 10)
+	score_label.add_theme_color_override("font_color", Color("fff1a8"))
+	score_label.add_theme_color_override("font_outline_color", Color("1a100c"))
+	score_label.add_theme_constant_override("outline_size", 2)
+	layer.add_child(score_label)
 	fang_pop = Label.new()
 	fang_pop.position = Vector2(96, 18)
 	fang_pop.add_theme_font_size_override("font_size", 10)
@@ -215,7 +238,7 @@ func _build_hud() -> void:
 		layer.add_child(icon)
 		hotbar_icons.append(icon)
 	hud = Label.new()
-	hud.position = Vector2(108, 4)
+	hud.position = Vector2(168, 4)
 	hud.add_theme_font_size_override("font_size", 10)
 	hud.add_theme_color_override("font_color", Color("f4efe4"))
 	hud.add_theme_color_override("font_outline_color", Color("1a100c"))
@@ -281,6 +304,12 @@ func _build_hud() -> void:
 	layout_button.pressed.connect(_toggle_layout)
 	layout_button.visible = false
 	layer.add_child(layout_button)
+	vignette = ColorRect.new()
+	vignette.color = Color(0.04, 0.02, 0.02, 0.18)
+	vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	vignette.visible = false
+	layer.add_child(vignette)
 	_layout_hud()
 
 
@@ -296,6 +325,7 @@ func _show_title() -> void:
 	if touch_pad:
 		touch_pad.set_pad_visible(false)
 	_duck_music(true)
+	AudioHub.play_theme()
 	title_layer = CanvasLayer.new()
 	title_layer.layer = 20
 	add_child(title_layer)
@@ -331,14 +361,30 @@ func _show_title() -> void:
 	name_label.add_theme_color_override("font_outline_color", Color("2a1810"))
 	name_label.add_theme_constant_override("outline_size", 4)
 	title_layer.add_child(name_label)
+	var portrait := TextureRect.new()
+	portrait.texture = load("res://assets/sprites/characters/pauj_hero_portrait.png")
+	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	portrait.position = Vector2(200, 92)
+	portrait.size = Vector2(36, 36)
+	title_layer.add_child(portrait)
 	var prompt := Label.new()
-	prompt.text = "Tap or Space  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D move   Shift sprint   S duck\nJ attack   K throw   L spear   U breath\nM mute"
-	prompt.position = Vector2(214, 104 if not RunState.portrait else 300)
-	prompt.add_theme_font_size_override("font_size", 11)
+	var save := SaveHub.hub()
+	var continue_line := "C / Y  Continue\n" if save and save.has_save() else ""
+	prompt.text = continue_line + "Space / A  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   Esc / Menu save\nM mute"
+	prompt.position = Vector2(240, 96 if not RunState.portrait else 300)
+	prompt.add_theme_font_size_override("font_size", 10)
 	prompt.add_theme_color_override("font_color", Color("f4efe4"))
 	prompt.add_theme_color_override("font_outline_color", Color("1a100c"))
 	prompt.add_theme_constant_override("outline_size", 2)
 	title_layer.add_child(prompt)
+	version_label = Label.new()
+	version_label.text = "Cave Master v0.5"
+	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
+	version_label.add_theme_font_size_override("font_size", 8)
+	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
+	title_layer.add_child(version_label)
 
 
 func _title_frames() -> SpriteFrames:
@@ -372,6 +418,7 @@ func _begin_run(index: int, demo: bool = false) -> void:
 		title_layer.queue_free()
 		title_layer = null
 	_duck_music(false)
+	AudioHub.stop_theme()
 	if touch_pad:
 		touch_pad.set_pad_visible(touch_pad.wants_pad() and not demo)
 	if demo_label:
@@ -408,6 +455,7 @@ func start_level(index: int) -> void:
 		(level as Level5).boss_changed.connect(_on_boss_changed)
 		(level as Level5).handprints_ready.connect(_on_handprints)
 	add_child(level)
+	AudioHub.play_stage(index)
 	if level.pauj:
 		level.pauj.loadout_changed.connect(_refresh)
 	_refresh()
@@ -436,6 +484,9 @@ func _play_stage_story(index: int) -> void:
 		if level and level.pauj:
 			level.pauj.active = true
 		return
+	if index == 1 and not RunState.winters_seen:
+		RunState.winters_seen = true
+		await _winters_card()
 	if CARDS.has(index) and not RunState.cards_seen.has(index):
 		RunState.cards_seen[index] = true
 		await _say(str(CARDS[index]), str(CARD_VOICE[index]))
@@ -471,6 +522,29 @@ func _pause_story(seconds: float) -> void:
 		held += get_process_delta_time()
 
 
+func _winters_card() -> void:
+	story_lock = true
+	_duck_music(true)
+	var card := TextureRect.new()
+	card.texture = load("res://assets/ui/quote_winters_card.png")
+	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	card.position = Vector2(40, 36 if not RunState.portrait else 220)
+	card.size = Vector2(400, 160)
+	hud_layer.add_child(card)
+	AudioHub.play_voice("quote_winters.ogg")
+	await get_tree().process_frame
+	while story_lock:
+		if _any_skip() or not AudioHub.voice_playing():
+			story_lock = false
+			break
+		await get_tree().process_frame
+	AudioHub.stop_voice()
+	card.queue_free()
+	_duck_music(false)
+
+
 func _any_skip() -> bool:
 	if RunState.attract:
 		return false
@@ -493,6 +567,8 @@ func _human_event(event: InputEvent) -> bool:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		return true
 	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		return true
+	if event is InputEventJoypadButton and (event as InputEventJoypadButton).pressed:
 		return true
 	return false
 
@@ -520,14 +596,25 @@ func _process(delta: float) -> void:
 	if Input.is_action_just_pressed("mute"):
 		RunState.muted = not RunState.muted
 		AudioHub.set_muted(RunState.muted)
-	if _web_or_mobile():
+	if _html_play():
 		_sync_web_layout()
+	if save_layer:
+		_tick_save_modal()
+		return
+	if entering_score:
+		_tick_highscore()
+		return
+	if Input.is_action_just_pressed("save_exit") and playing and not RunState.attract:
+		_open_save_modal()
+		return
+	if Input.is_action_just_pressed("pause") and playing and not RunState.attract:
+		get_tree().paused = not get_tree().paused
 	mute_label.text = "MUTE" if RunState.muted else ""
 	mute_label.visible = playing or title_layer != null
 	if demo_label:
 		demo_label.visible = RunState.attract and playing
 	if won:
-		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart") or human_lock > 0.0:
+		if not entering_score and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart") or human_lock > 0.0):
 			_show_title()
 			if level:
 				level.queue_free()
@@ -542,7 +629,12 @@ func _process(delta: float) -> void:
 		return
 	if not playing:
 		idle_time += delta
-		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or human_lock > 0.0:
+		var save := SaveHub.hub()
+		if save and save.has_save() and Input.is_action_just_pressed("continue_game"):
+			_continue_run()
+			return
+		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or (human_lock > 0.0 and not Input.is_action_just_pressed("continue_game")):
+			AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
 			_begin_run(0, false)
 			return
 		for i in 6:
@@ -565,6 +657,14 @@ func _process(delta: float) -> void:
 		if Input.is_action_just_pressed("hotbar_%d" % (i + 1)):
 			hot_index = i
 			PackHub.hub().use_slot(PackHub.hub().PACK + i)
+	if Input.is_action_just_pressed("hotbar_prev"):
+		hot_index = (hot_index + 5) % 6
+		PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
+	if Input.is_action_just_pressed("hotbar_next"):
+		hot_index = (hot_index + 1) % 6
+		PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
+	if Input.is_action_just_pressed("auto_run") and not busy and not RunState.attract:
+		RunState.auto_run = not RunState.auto_run
 	if Input.is_action_just_pressed("restart") and not busy and not RunState.attract:
 		start_level(RunState.level_index)
 	if RunState.combo_time > 0.0:
@@ -586,9 +686,14 @@ func _refresh() -> void:
 		hp_pips[i].color = Color("d45a3a") if i < hp else Color("3a2a24")
 		hp_pips[i].visible = playing and not won
 	hud.visible = playing and not won
+	if score_label:
+		score_label.text = "%06d" % RunState.score
+		score_label.visible = playing and not won
+	if vignette:
+		vignette.visible = playing and not won
 	if not playing:
 		return
-	hud.text = "S%d  %s  %s  CHARMS %d  DEATHS %d" % [RunState.level_index, weapon, breath, RunState.charms, RunState.total_deaths]
+	hud.text = "S%d  %s  %s  CHARMS %d  DEATHS %d%s" % [RunState.level_index, weapon, breath, RunState.charms, RunState.total_deaths, "  AUTO" if RunState.auto_run else ""]
 	if fang_label:
 		fang_label.text = str(PackHub.hub().fangs)
 		fang_label.visible = playing and not won
@@ -618,6 +723,9 @@ func _on_failed() -> void:
 
 func _restart_after_death() -> void:
 	var line := RunState.note_death()
+	var save := SaveHub.hub()
+	if save:
+		save.note_death_level(RunState.level_index)
 	start_level(RunState.level_index)
 	if line != "":
 		_play_death_line(line)
@@ -657,14 +765,18 @@ func _on_cleared() -> void:
 		playing = false
 		boss_bar.visible = false
 		boss_fill.visible = false
+		RunState.add_score(5000)
 		if RunState.total_deaths == 0:
+			RunState.add_score(3000)
 			await _say("Master? I was lost most of the time.", "sec_1.ogg")
-		banner.text = "The sanctum is quiet.\nTap or Space to play again"
-		banner.visible = true
+		_show_victory()
 		_duck_music(true)
+		var save := SaveHub.hub()
+		if save and save.qualifies(RunState.score) and not RunState.attract:
+			_begin_highscore()
 		return
-	banner.text = "The cave mouth opens.\nNext stage"
-	banner.visible = true
+	RunState.add_score(1000)
+	_show_intermission()
 	await get_tree().create_timer(1.0).timeout
 	start_level(RunState.level_index + 1)
 
@@ -729,6 +841,11 @@ func _on_toast(text: String) -> void:
 	tween.tween_callback(func() -> void: toast_label.visible = false)
 
 
+func _on_context_tap() -> void:
+	if level and level.pauj and not RunState.attract:
+		level.pauj.context_action()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
 		var button := (event as InputEventMouseButton).button_index
@@ -764,3 +881,206 @@ func _layout_hud() -> void:
 
 func _duck_music(down: bool) -> void:
 	AudioHub.duck_story(down)
+
+
+func _continue_run() -> void:
+	var save := SaveHub.hub()
+	if save == null or not save.has_save():
+		_begin_run(0, false)
+		return
+	AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
+	var stage := save.apply_save(save.read_save())
+	playing = true
+	won = false
+	RunState.attract = false
+	if title_layer:
+		title_layer.queue_free()
+		title_layer = null
+	AudioHub.stop_theme()
+	if touch_pad:
+		touch_pad.set_pad_visible(touch_pad.wants_pad())
+	start_level(stage)
+
+
+func _open_save_modal() -> void:
+	if save_layer:
+		return
+	get_tree().paused = true
+	save_choice = 0
+	save_layer = CanvasLayer.new()
+	save_layer.layer = 50
+	save_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(save_layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.04, 0.03, 0.02, 0.72)
+	dim.size = Vector2(480, 854 if RunState.portrait else 270)
+	save_layer.add_child(dim)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/environments/extras/hero_magma_keyart.png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.position = Vector2(70, 40)
+	art.size = Vector2(340, 150)
+	art.modulate = Color(1, 1, 1, 0.55)
+	save_layer.add_child(art)
+	var face := TextureRect.new()
+	face.texture = load("res://assets/sprites/characters/pauj_hero_portrait.png")
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.position = Vector2(86, 58)
+	face.size = Vector2(48, 48)
+	save_layer.add_child(face)
+	var prompt := Label.new()
+	prompt.name = "Prompt"
+	prompt.text = "Save Game & Exit?\n> Yes     No"
+	prompt.position = Vector2(150, 70)
+	prompt.add_theme_font_size_override("font_size", 14)
+	prompt.add_theme_color_override("font_color", Color("fff6e4"))
+	prompt.add_theme_color_override("font_outline_color", Color("1a100c"))
+	prompt.add_theme_constant_override("outline_size", 3)
+	save_layer.add_child(prompt)
+
+
+func _tick_save_modal() -> void:
+	if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+		save_choice = 1 - save_choice
+		AudioHub.play_sfx("inv_hover.ogg", -5.0, 1.0, 1.0)
+	var prompt := save_layer.get_node_or_null("Prompt") as Label
+	if prompt:
+		prompt.text = "Save Game & Exit?\n%s Yes     %s No" % [">" if save_choice == 0 else " ", ">" if save_choice == 1 else " "]
+	if Input.is_action_just_pressed("save_exit"):
+		_close_save_modal()
+		return
+	if Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("jump"):
+		if save_choice == 1:
+			_close_save_modal()
+			return
+		_confirm_save()
+
+
+func _close_save_modal() -> void:
+	if save_layer:
+		save_layer.queue_free()
+		save_layer = null
+	get_tree().paused = false
+
+
+func _confirm_save() -> void:
+	var save := SaveHub.hub()
+	if save:
+		save.last_death_level = RunState.level_index
+		save.write_save()
+	AudioHub.play_sfx("ui_save_game.ogg", -1.0, 1.0, 1.0)
+	var prompt := save_layer.get_node_or_null("Prompt") as Label if save_layer else null
+	if prompt:
+		prompt.text = "Game Saved"
+	await get_tree().create_timer(0.8, true, true).timeout
+	_close_save_modal()
+	if OS.has_feature("web"):
+		if level:
+			level.queue_free()
+			level = null
+		_show_title()
+	else:
+		get_tree().quit()
+
+
+func _show_intermission() -> void:
+	banner.text = "The cave mouth opens.\nNext stage"
+	banner.visible = true
+	var art := TextureRect.new()
+	art.texture = load("res://assets/environments/extras/lava_chasm_cutscene.png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.position = Vector2(80, 48)
+	art.size = Vector2(320, 90)
+	art.modulate = Color(1, 1, 1, 0.8)
+	hud_layer.add_child(art)
+	get_tree().create_timer(1.0).timeout.connect(art.queue_free)
+
+
+func _show_victory() -> void:
+	var art := TextureRect.new()
+	art.texture = load("res://assets/environments/extras/sanctum_prophecy_mural.png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.position = Vector2(40, 36)
+	art.size = Vector2(400, 150)
+	hud_layer.add_child(art)
+	var face := TextureRect.new()
+	face.texture = load("res://assets/sprites/characters/reptoid_overlord_portrait.png")
+	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	face.position = Vector2(48, 44)
+	face.size = Vector2(40, 40)
+	hud_layer.add_child(face)
+	banner.text = "The sanctum is quiet.\nScore %d\nTap or Space to play again" % RunState.score
+	banner.visible = true
+
+
+func _begin_highscore() -> void:
+	entering_score = true
+	initials = "AAA"
+	initial_slot = 0
+	AudioHub.play_sfx("highscore_fanfare.ogg", -1.0, 1.0, 1.0)
+	score_layer = CanvasLayer.new()
+	score_layer.layer = 55
+	add_child(score_layer)
+	var art := TextureRect.new()
+	art.texture = load("res://assets/environments/extras/lava_chasm_cutscene.png")
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art.size = Vector2(480, 270)
+	score_layer.add_child(art)
+	var label := Label.new()
+	label.name = "Entry"
+	label.position = Vector2(120, 90)
+	label.add_theme_font_size_override("font_size", 16)
+	label.add_theme_color_override("font_color", Color("fff6e4"))
+	label.add_theme_color_override("font_outline_color", Color("1a100c"))
+	label.add_theme_constant_override("outline_size", 3)
+	score_layer.add_child(label)
+	_refresh_initials()
+
+
+func _tick_highscore() -> void:
+	if Input.is_action_just_pressed("move_left"):
+		initial_slot = maxi(initial_slot - 1, 0)
+	elif Input.is_action_just_pressed("move_right"):
+		initial_slot = mini(initial_slot + 1, 2)
+	elif Input.is_action_just_pressed("jump"):
+		_nudge_initial(1)
+	elif Input.is_action_just_pressed("duck"):
+		_nudge_initial(-1)
+	elif Input.is_action_just_pressed("attack"):
+		var save := SaveHub.hub()
+		if save:
+			save.insert_score(initials, RunState.score)
+		entering_score = false
+		if score_layer:
+			score_layer.queue_free()
+			score_layer = null
+		return
+	_refresh_initials()
+
+
+func _nudge_initial(dir: int) -> void:
+	var chars := initials
+	var code := chars.unicode_at(initial_slot) + dir
+	if code < 65:
+		code = 90
+	if code > 90:
+		code = 65
+	initials = chars.substr(0, initial_slot) + char(code) + chars.substr(initial_slot + 1)
+
+
+func _refresh_initials() -> void:
+	if score_layer == null:
+		return
+	var label := score_layer.get_node_or_null("Entry") as Label
+	if label:
+		label.text = "NEW HIGH SCORE\n%s\nStick / A D pick   Jump change   Attack confirm" % initials

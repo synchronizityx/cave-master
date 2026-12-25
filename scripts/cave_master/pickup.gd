@@ -73,6 +73,7 @@ func _on_body(body: Node) -> void:
 			pauj.refresh_weapon()
 	pauj.loadout_changed.emit()
 	AudioHub.play_pickup(kind)
+	RunState.add_score(80 if kind == "charm" else 40)
 	var stage := get_parent()
 	if stage and stage.has_method("popup"):
 		stage.popup(global_position, label)

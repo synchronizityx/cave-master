@@ -34,6 +34,7 @@ func _physics_process(delta: float) -> void:
 			contact.position = Vector2(26 * facing, -24)
 			flash(Color(1, 0.7, 0.45))
 			thrust = 0.9
+			AudioHub.play_sfx("enemy_reptoid_snarl.ogg", -5.0, 0.94, 1.06)
 		else:
 			flash(Color.WHITE)
 	try_spit(delta, 170.0, 96.0, Color("ffb24a"))
