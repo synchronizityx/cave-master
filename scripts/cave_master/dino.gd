@@ -11,7 +11,6 @@ var kill_box: Area2D
 
 func _ready() -> void:
 	anim = AnimatedSprite2D.new()
-	anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	anim.sprite_frames = _frames()
 	anim.scale = Vector2(0.42, 0.42)
 	anim.flip_h = false

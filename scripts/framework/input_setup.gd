@@ -31,7 +31,6 @@ func _ready() -> void:
 	_bind("hotbar_6", [KEY_6])
 	_bind("hotbar_prev", [])
 	_bind("hotbar_next", [])
-	_mouse("attack", MOUSE_BUTTON_LEFT)
 	_mouse("throw_club", MOUSE_BUTTON_RIGHT)
 	_joy("move_left", JOY_BUTTON_DPAD_LEFT)
 	_joy("move_right", JOY_BUTTON_DPAD_RIGHT)

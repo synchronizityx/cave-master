@@ -276,20 +276,25 @@ func _final_boss_show(pauj: Pauj, foe: Node2D, _delta: float) -> bool:
 		return false
 	var pos := pauj.global_position
 	var dist := foe.global_position.x - pos.x
-	var close := absf(dist) < 46.0
-	var mid := absf(dist) < 92.0
-	if _shot_near(pauj) or (close and foe is Critter and (foe as Critter).contact and (foe as Critter).contact.monitoring):
-		Input.action_press("move_left" if dist > 0.0 else "move_right")
-		_jump()
+	var gap := absf(dist)
+	var toward := "move_right" if dist > 0.0 else "move_left"
+	var away := "move_left" if dist > 0.0 else "move_right"
+	var rushing := foe is Critter and (foe as Critter).contact != null and (foe as Critter).contact.monitoring
+	if _shot_near(pauj) or (rushing and gap < 70.0):
+		Input.action_press(away)
+		if pauj.is_on_floor():
+			_jump()
+		if gap < 52.0 and attack_pulse <= 0.0:
+			Input.action_press("attack")
+			attack_pulse = 0.18
 		return true
-	if mid and not close:
-		Input.action_press("move_left" if dist > 0.0 else "move_right")
-		return true
-	Input.action_press("move_right" if dist > 0.0 else "move_left")
-	if close and attack_pulse <= 0.0:
+	Input.action_press(toward)
+	if gap < 58.0 and attack_pulse <= 0.0:
 		Input.action_press("attack")
-		attack_pulse = 0.2
-	if absf(dist) < 70.0 and pauj.is_on_floor() and randi() % 18 == 0:
+		attack_pulse = 0.18
+	elif gap > 78.0 and (RunState.spears > 0 or RunState.arrows > 0):
+		Input.action_press("throw_arrow")
+	if gap < 84.0 and pauj.is_on_floor() and (rushing or randi() % 22 == 0):
 		_jump()
 	return true
 

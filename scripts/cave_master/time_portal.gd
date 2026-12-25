@@ -23,7 +23,6 @@ func setup(id: String, at: Vector2) -> void:
 	add_child(shape)
 	sprite = Sprite2D.new()
 	sprite.texture = load("res://assets/sprites/rifts/purple_time_portal.png")
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.region_enabled = true
 	sprite.region_rect = Rect2(0, 0, 128, 128)
 	sprite.scale = Vector2(0.28, 0.28)
@@ -45,5 +44,7 @@ func _on_body(body: Node) -> void:
 	if not (body is Pauj) or RunState.in_rift or RunState.attract:
 		return
 	var stage := get_parent()
+	if stage and "rift_cool" in stage and float(stage.get("rift_cool")) > 0.0:
+		return
 	if stage and stage.has_method("enter_rift"):
-		stage.call_deferred("enter_rift", rift_id, (body as Pauj).global_position)
+		stage.call_deferred("enter_rift", rift_id, global_position)

@@ -100,7 +100,6 @@ func _build() -> void:
 
 	anim = AnimatedSprite2D.new()
 	anim.name = "Anim"
-	anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	anim.sprite_frames = _make_frames()
 	anim.scale = Vector2(art_scale, art_scale)
 	anim.position = Vector2(0, -((CELL.y * 0.5) - 4.0) * art_scale)
@@ -136,6 +135,7 @@ func _build() -> void:
 	camera = Camera2D.new()
 	camera.name = "Camera2D"
 	camera.position_smoothing_enabled = false
+	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	add_child(camera)
 
@@ -254,11 +254,12 @@ func set_camera_limits(width: float, height: float) -> void:
 	camera.limit_left = 0
 	camera.limit_top = 0
 	camera.limit_right = int(width)
-	camera.limit_bottom = int(height + (560.0 if RunState.portrait else 0.0))
 	if RunState.portrait:
-		camera.zoom = Vector2(1.0, 1.0)
+		camera.zoom = Vector2(2.15, 2.15)
+		camera.limit_bottom = int(height + 420.0)
 	else:
 		camera.zoom = Vector2.ONE
+		camera.limit_bottom = int(height)
 	camera.make_current()
 
 
@@ -589,11 +590,13 @@ func _breath_anim() -> String:
 			return "fire_breath"
 
 
-func context_action() -> void:
+func context_action(upper_half: bool = false) -> void:
 	if not active or cooldown > 0.0:
 		return
 	if _strike_ready():
 		_swing()
+		return
+	if not upper_half and not _jump_context():
 		return
 	jump_buffer = jump_buffer_time
 	if coyote > 0.0 and not ducking:
@@ -605,6 +608,25 @@ func context_action() -> void:
 		air_jump = RunState.feather > 0.0
 		jumped.emit()
 		AudioHub.play_jump()
+
+
+func _jump_context() -> bool:
+	if not is_on_floor():
+		return true
+	var space := get_world_2d().direct_space_state
+	var face := facing
+	var gap_from := global_position + Vector2(16 * face, -2)
+	var gap_to := gap_from + Vector2(0, 46)
+	if space.intersect_ray(PhysicsRayQueryParameters2D.create(gap_from, gap_to, 1)).is_empty():
+		return true
+	var wall_from := global_position + Vector2(10 * face, -22)
+	var wall_to := wall_from + Vector2(28 * face, 0)
+	if not space.intersect_ray(PhysicsRayQueryParameters2D.create(wall_from, wall_to, 1)).is_empty():
+		return true
+	for node in get_tree().get_nodes_in_group("hazard"):
+		if node is Node2D and _ahead_of(node as Node2D, face, 40.0, 32.0):
+			return true
+	return false
 
 
 func _strike_ready() -> bool:
@@ -728,9 +750,9 @@ func _on_depleted() -> void:
 func _process(delta: float) -> void:
 	if anim == null:
 		return
-	var look := 78.0 if RunState.portrait else 28.0
+	var look := 54.0 if RunState.portrait else 28.0
 	camera.position.x = move_toward(camera.position.x, look * float(facing), 90.0 * delta)
-	var view_shift := Vector2(0.0, 196.0 if RunState.portrait else 0.0)
+	var view_shift := Vector2(0.0, 18.0 if RunState.portrait else 0.0)
 	if shake > 0.0:
 		shake -= delta
 		camera.offset = view_shift + Vector2(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0))

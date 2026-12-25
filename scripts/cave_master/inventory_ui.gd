@@ -73,7 +73,6 @@ func _build_grid() -> void:
 	for i in PackHub.hub().SLOTS:
 		var slot := TextureRect.new()
 		slot.texture = load("res://assets/ui/inventory/slot_quickslot.png" if i >= PackHub.hub().PACK else "res://assets/ui/inventory/slot_empty.png")
-		slot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		slot.stretch_mode = TextureRect.STRETCH_SCALE
 		slot.size = Vector2(28, 28)
@@ -87,7 +86,6 @@ func _build_grid() -> void:
 		root.add_child(slot)
 		slots_ui.append(slot)
 		var icon := TextureRect.new()
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.position = slot.position + Vector2(3, 3)
@@ -97,7 +95,7 @@ func _build_grid() -> void:
 		icons.append(icon)
 		var count := Label.new()
 		count.position = slot.position + Vector2(12, 16)
-		count.add_theme_font_size_override("font_size", 8)
+		GameFont.paint_ui(count, 8)
 		count.add_theme_color_override("font_color", Color("fff6e4"))
 		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		root.add_child(count)
@@ -189,7 +187,7 @@ func _rebuild_trade() -> void:
 		var cost := int(offer.cost)
 		var count := int(offer.get("count", 1))
 		row.text = "%s  %d" % [PackHub.hub().info(item_id).name, cost]
-		row.add_theme_font_size_override("font_size", 8)
+		GameFont.paint_ui(row, 8)
 		row.pressed.connect(func() -> void: PackHub.hub().buy(item_id, cost, count))
 		trade_box.add_child(row)
 
@@ -199,7 +197,7 @@ func _label(at: Vector2, size: Vector2, font: int) -> Label:
 	label.position = at
 	label.size = size
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", font)
+	GameFont.paint_ui(label, font)
 	label.add_theme_color_override("font_color", Color("fff6e4"))
 	root.add_child(label)
 	return label
@@ -210,7 +208,7 @@ func _action(text: String, at: Vector2, cb: Callable) -> void:
 	button.text = text
 	button.position = at
 	button.size = Vector2(44, 18)
-	button.add_theme_font_size_override("font_size", 8)
+	GameFont.paint_ui(button, 8)
 	button.pressed.connect(cb)
 	root.add_child(button)
 	action_buttons.append(button)

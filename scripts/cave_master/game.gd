@@ -81,13 +81,26 @@ var hint_jumped: bool = false
 var hint_swung: bool = false
 var pan_accum: Vector2 = Vector2.ZERO
 var pan_driving: bool = false
+var pan_release: float = 0.0
+var pad_run_dir: int = 0
+var mouse_held: bool = false
+var mouse_dragged: bool = false
+var mouse_origin: Vector2 = Vector2.ZERO
+var last_tap_msec: int = 0
+var pinch_lock: float = 0.0
+var pad_jump: bool = false
+var pad_duck: bool = false
 var score_glyphs: Array[Button] = []
+var sharpen_rect: ColorRect
+var start_prompt: Label
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameFont.apply_window(get_window())
 	_build_hud()
+	if DisplayServer.get_name() != "headless":
+		_add_sharpen()
 	touch_pad = TouchPad.new()
 	touch_pad.context_tapped.connect(_on_context_tap)
 	add_child(touch_pad)
@@ -204,7 +217,6 @@ func _build_hud() -> void:
 		hp_pips.append(pip)
 	fang_icon = TextureRect.new()
 	fang_icon.texture = load("res://assets/ui/inventory/currency_icon.png")
-	fang_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	fang_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fang_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	fang_icon.position = Vector2(58, 4)
@@ -213,21 +225,21 @@ func _build_hud() -> void:
 	layer.add_child(fang_icon)
 	fang_label = Label.new()
 	fang_label.position = Vector2(76, 4)
-	fang_label.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(fang_label, 10)
 	fang_label.add_theme_color_override("font_color", Color("ffe08a"))
 	fang_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	fang_label.add_theme_constant_override("outline_size", 2)
 	layer.add_child(fang_label)
 	score_label = Label.new()
 	score_label.position = Vector2(108, 4)
-	score_label.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(score_label, 10)
 	score_label.add_theme_color_override("font_color", Color("fff1a8"))
 	score_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	score_label.add_theme_constant_override("outline_size", 2)
 	layer.add_child(score_label)
 	fang_pop = Label.new()
 	fang_pop.position = Vector2(96, 18)
-	fang_pop.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(fang_pop, 10)
 	fang_pop.add_theme_color_override("font_color", Color("fff1a8"))
 	fang_pop.visible = false
 	layer.add_child(fang_pop)
@@ -235,14 +247,13 @@ func _build_hud() -> void:
 	toast_label.position = Vector2(140, 48)
 	toast_label.size = Vector2(200, 16)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_label.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(toast_label, 10)
 	toast_label.add_theme_color_override("font_color", Color("fff6e4"))
 	toast_label.visible = false
 	layer.add_child(toast_label)
 	for i in 6:
 		var slot := TextureRect.new()
 		slot.texture = load("res://assets/ui/inventory/slot_quickslot.png")
-		slot.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		slot.stretch_mode = TextureRect.STRETCH_SCALE
 		slot.position = Vector2(168 + i * 24, 244)
@@ -251,7 +262,6 @@ func _build_hud() -> void:
 		layer.add_child(slot)
 		hotbar_slots.append(slot)
 		var icon := TextureRect.new()
-		icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.position = slot.position + Vector2(2, 2)
@@ -261,21 +271,21 @@ func _build_hud() -> void:
 		hotbar_icons.append(icon)
 	hud = Label.new()
 	hud.position = Vector2(168, 4)
-	hud.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(hud, 10)
 	hud.add_theme_color_override("font_color", Color("f4efe4"))
 	hud.add_theme_color_override("font_outline_color", Color("1a100c"))
 	hud.add_theme_constant_override("outline_size", 2)
 	layer.add_child(hud)
 	mute_label = Label.new()
 	mute_label.position = Vector2(430, 4)
-	mute_label.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(mute_label, 10)
 	mute_label.add_theme_color_override("font_color", Color("f4efe4"))
 	layer.add_child(mute_label)
 	demo_label = Label.new()
 	demo_label.position = Vector2(150, 32)
 	demo_label.size = Vector2(180, 16)
 	demo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	demo_label.add_theme_font_size_override("font_size", 10)
+	GameFont.paint_ui(demo_label, 10, true)
 	demo_label.add_theme_color_override("font_color", Color("fff6e4"))
 	demo_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	demo_label.add_theme_constant_override("outline_size", 2)
@@ -322,7 +332,7 @@ func _build_hud() -> void:
 	layout_button.position = Vector2(388, 32)
 	layout_button.size = Vector2(84, 20)
 	layout_button.focus_mode = Control.FOCUS_NONE
-	layout_button.add_theme_font_size_override("font_size", 9)
+	GameFont.paint_ui(layout_button, 9, true)
 	layout_button.pressed.connect(_toggle_layout)
 	layout_button.visible = false
 	layer.add_child(layout_button)
@@ -341,7 +351,7 @@ func _build_hud() -> void:
 	hint_label.position = Vector2(40, 232)
 	hint_label.size = Vector2(400, 28)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint_label.add_theme_font_size_override("font_size", 9)
+	GameFont.paint_ui(hint_label, 9)
 	hint_label.add_theme_color_override("font_color", Color("fff6e4"))
 	hint_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	hint_label.add_theme_constant_override("outline_size", 2)
@@ -381,11 +391,9 @@ func _show_title() -> void:
 	var bg := Sprite2D.new()
 	bg.centered = false
 	bg.texture = load("res://assets/environments/main_menu_bg.png")
-	bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	bg.scale = Vector2(0.25, 0.25)
 	title_layer.add_child(bg)
 	var hero := AnimatedSprite2D.new()
-	hero.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	hero.sprite_frames = _title_frames()
 	hero.scale = Vector2(0.36, 0.36)
 	hero.position = Vector2(145, 190)
@@ -393,7 +401,6 @@ func _show_title() -> void:
 	title_layer.add_child(hero)
 	var fg := Sprite2D.new()
 	fg.texture = load("res://assets/environments/main_menu_fg.png")
-	fg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	fg.centered = false
 	fg.scale = Vector2(0.25, 0.25)
 	title_layer.add_child(fg)
@@ -407,7 +414,6 @@ func _show_title() -> void:
 	title_layer.add_child(name_label)
 	var portrait := TextureRect.new()
 	portrait.texture = load("res://assets/sprites/characters/pauj_hero_portrait.png")
-	portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.position = Vector2(200, 92)
@@ -416,17 +422,19 @@ func _show_title() -> void:
 	var prompt := Label.new()
 	var save := SaveHub.hub()
 	var continue_line := "C / Y  Continue\n" if save and save.has_save() else ""
-	prompt.text = continue_line + "Space / A  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
+	prompt.text = continue_line + "Space / Enter  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
 	prompt.position = Vector2(240, 96 if not RunState.portrait else 300)
-	prompt.add_theme_font_size_override("font_size", 10)
+	prompt.size = Vector2(230, 150)
+	GameFont.paint_ui(prompt, 10)
 	prompt.add_theme_color_override("font_color", Color("f4efe4"))
-	prompt.add_theme_color_override("font_outline_color", Color("1a100c"))
-	prompt.add_theme_constant_override("outline_size", 2)
+	prompt.mouse_filter = Control.MOUSE_FILTER_STOP
+	prompt.gui_input.connect(_on_start_prompt)
+	start_prompt = prompt
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5.1 — Flint Katana Edition"
+	version_label.text = "Cave Master v0.5.2 — Obsidian Edge Edition"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
-	version_label.add_theme_font_size_override("font_size", 8)
+	GameFont.paint_ui(version_label, 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
 	title_layer.add_child(version_label)
 	_add_scoreboard(title_layer, Vector2(8, 168 if not RunState.portrait else 520))
@@ -573,7 +581,6 @@ func _winters_card() -> void:
 	_duck_music(true)
 	var card := TextureRect.new()
 	card.texture = load("res://assets/ui/quote_winters_card.png")
-	card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	card.position = Vector2(40, 36 if not RunState.portrait else 220)
@@ -701,7 +708,7 @@ func _process(delta: float) -> void:
 		if save and save.has_save() and Input.is_action_just_pressed("continue_game"):
 			_continue_run()
 			return
-		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("confirm"):
+		if Input.is_action_just_pressed("confirm"):
 			AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
 			_begin_run(0, false)
 			return
@@ -915,8 +922,12 @@ func _on_toast(text: String) -> void:
 
 
 func _on_context_tap() -> void:
+	_context_tap(true)
+
+
+func _context_tap(upper_half: bool) -> void:
 	if level and level.pauj and not RunState.attract:
-		level.pauj.context_action()
+		level.pauj.context_action(upper_half)
 
 
 func _layout_hud() -> void:
@@ -928,17 +939,33 @@ func _layout_hud() -> void:
 	if demo_label:
 		demo_label.position = Vector2(150, 32)
 	if banner:
-		banner.position = Vector2(40, 110 if not RunState.portrait else 280)
+		banner.position = Vector2(40, 110 if not RunState.portrait else 168)
 	if story:
-		story.position = Vector2(36, 188 if not RunState.portrait else 620)
-	var hot_y := 244.0 if not RunState.portrait else tall - 210.0
+		story.position = Vector2(36, 188 if not RunState.portrait else 214)
+	if pause_label:
+		pause_label.position = Vector2(160, 118 if not RunState.portrait else 196)
+	var hot_y := 244.0
+	if RunState.portrait:
+		hot_y = 50.0
+	elif _html_play():
+		hot_y = 42.0
 	for i in hotbar_slots.size():
 		hotbar_slots[i].position = Vector2(168 + i * 24, hot_y)
 		hotbar_icons[i].position = hotbar_slots[i].position + Vector2(2, 2)
+	if hint_label:
+		hint_label.position = Vector2(40, 232 if not RunState.portrait else hot_y - 22.0)
+	if boss_bar:
+		var boss_y := 54.0 if _html_play() and not RunState.portrait else 30.0
+		boss_bar.position.y = boss_y
+		if boss_fill:
+			boss_fill.position.y = boss_y
 	if layout_button:
 		layout_button.text = "LANDSCAPE" if RunState.portrait else "PORTRAIT"
-		layout_button.position = Vector2(388, 32)
+		layout_button.position = Vector2(8, 30) if RunState.portrait else Vector2(388, 30)
+		layout_button.size = Vector2(78, 16) if RunState.portrait else Vector2(84, 20)
 		layout_button.visible = _html_play()
+	if sharpen_rect:
+		sharpen_rect.size = Vector2(480, tall)
 
 
 func _duck_music(down: bool) -> void:
@@ -979,7 +1006,6 @@ func _open_save_modal() -> void:
 	save_layer.add_child(dim)
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/hero_magma_keyart.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.position = Vector2(70, 40)
@@ -988,7 +1014,6 @@ func _open_save_modal() -> void:
 	save_layer.add_child(art)
 	var face := TextureRect.new()
 	face.texture = load("res://assets/sprites/characters/pauj_hero_portrait.png")
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.position = Vector2(86, 58)
 	face.size = Vector2(48, 48)
@@ -997,7 +1022,7 @@ func _open_save_modal() -> void:
 	prompt.name = "Prompt"
 	prompt.text = "Save Game & Exit?\n[Save and Exit]     [Keep Playing]"
 	prompt.position = Vector2(150, 70)
-	prompt.add_theme_font_size_override("font_size", 14)
+	GameFont.paint_ui(prompt, 14, true)
 	prompt.add_theme_color_override("font_color", Color("fff6e4"))
 	prompt.add_theme_color_override("font_outline_color", Color("1a100c"))
 	prompt.add_theme_constant_override("outline_size", 3)
@@ -1059,7 +1084,6 @@ func _show_intermission() -> void:
 	banner.visible = true
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/lava_chasm_cutscene.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.position = Vector2(80, 48)
@@ -1072,7 +1096,6 @@ func _show_intermission() -> void:
 func _show_victory() -> void:
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/sanctum_prophecy_mural.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.position = Vector2(40, 36)
@@ -1081,7 +1104,6 @@ func _show_victory() -> void:
 	victory_nodes.append(art)
 	var face := TextureRect.new()
 	face.texture = load("res://assets/sprites/characters/reptoid_overlord_portrait.png")
-	face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.position = Vector2(48, 44)
 	face.size = Vector2(40, 40)
@@ -1102,7 +1124,6 @@ func _begin_highscore() -> void:
 	add_child(score_layer)
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/lava_chasm_cutscene.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	art.size = Vector2(480, 270)
@@ -1110,7 +1131,7 @@ func _begin_highscore() -> void:
 	var label := Label.new()
 	label.name = "Entry"
 	label.position = Vector2(120, 90)
-	label.add_theme_font_size_override("font_size", 16)
+	GameFont.paint_ui(label, 16, true)
 	label.add_theme_color_override("font_color", Color("fff6e4"))
 	label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	label.add_theme_constant_override("outline_size", 3)
@@ -1233,7 +1254,7 @@ func _add_scoreboard(host: Node, at: Vector2, track_victory: bool = false) -> vo
 		return
 	var board := Label.new()
 	board.position = at
-	board.add_theme_font_size_override("font_size", 8)
+	GameFont.paint_ui(board, 8)
 	board.add_theme_color_override("font_color", Color("ffe7b0"))
 	board.add_theme_color_override("font_outline_color", Color("1a100c"))
 	board.add_theme_constant_override("outline_size", 2)
@@ -1282,33 +1303,82 @@ func _tick_hints(_delta: float) -> void:
 	hint_label.modulate.a = 1.0
 
 
-func _tick_touchpad(_delta: float) -> void:
-	if OS.has_feature("web") or not playing or RunState.attract:
+func _add_sharpen() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 5
+	add_child(layer)
+	sharpen_rect = ColorRect.new()
+	sharpen_rect.position = Vector2.ZERO
+	sharpen_rect.size = Vector2(480, 270)
+	sharpen_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://assets/ui/sharpen.gdshader")
+	mat.set_shader_parameter("amount", 0.16)
+	mat.set_shader_parameter("radius", 1.0)
+	sharpen_rect.material = mat
+	layer.add_child(sharpen_rect)
+
+
+func _on_start_prompt(event: InputEvent) -> void:
+	if playing or title_layer == null:
 		return
-	if pack_ui and pack_ui.open:
-		return
-	if pan_accum == Vector2.ZERO and not pan_driving:
-		return
-	if pan_accum.x > 10.0:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+		AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
+		_begin_run(0, false)
+	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
+		_begin_run(0, false)
+
+
+func _pad_blocked() -> bool:
+	return OS.has_feature("web") or not playing or RunState.attract or (pack_ui != null and pack_ui.open)
+
+
+func _set_pad_run(dir: int) -> void:
+	pad_run_dir = dir
+	pan_driving = dir != 0
+	if dir > 0:
 		Input.action_press("move_right")
 		Input.action_release("move_left")
-		pan_driving = true
-	elif pan_accum.x < -10.0:
+	elif dir < 0:
 		Input.action_press("move_left")
 		Input.action_release("move_right")
-		pan_driving = true
-	elif pan_driving:
+	else:
 		Input.action_release("move_left")
 		Input.action_release("move_right")
-		pan_driving = false
-	pan_accum = pan_accum.move_toward(Vector2.ZERO, 18.0)
-	if pan_accum.y < -12.0:
+
+
+func _tick_touchpad(delta: float) -> void:
+	if pinch_lock > 0.0:
+		pinch_lock = maxf(pinch_lock - delta, 0.0)
+	if _pad_blocked():
+		if pan_driving or pad_run_dir != 0:
+			_set_pad_run(0)
+		return
+	if pan_accum.x > 8.0:
+		_set_pad_run(1)
+		pan_release = 0.2
+	elif pan_accum.x < -8.0:
+		_set_pad_run(-1)
+		pan_release = 0.2
+	elif pan_release > 0.0:
+		pan_release = maxf(pan_release - delta, 0.0)
+		if pan_release <= 0.0 and not mouse_held:
+			_set_pad_run(0)
+	if pan_accum.y < -10.0:
 		Input.action_press("jump")
+		pad_jump = true
 		pan_accum.y = 0.0
-	elif pan_accum.y > 12.0:
+	elif pad_jump:
+		Input.action_release("jump")
+		pad_jump = false
+	if pan_accum.y > 10.0:
 		Input.action_press("duck")
-	elif pan_driving:
+		pad_duck = true
+	elif pad_duck:
 		Input.action_release("duck")
+		pad_duck = false
+	pan_accum = pan_accum.move_toward(Vector2.ZERO, 22.0 * delta * 60.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1325,20 +1395,54 @@ func _unhandled_input(event: InputEvent) -> void:
 			_nudge_initial(1)
 			_refresh_initials()
 		return
-	if event is InputEventPanGesture and playing and not RunState.attract and not (pack_ui and pack_ui.open):
-		pan_accum += (event as InputEventPanGesture).delta
-		return
-	if event is InputEventMagnifyGesture and playing and not RunState.attract and not (pack_ui and pack_ui.open):
-		RunState.auto_run = not RunState.auto_run
-		return
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
-		var button := (event as InputEventMouseButton).button_index
-		if button == MOUSE_BUTTON_WHEEL_UP:
-			hot_index = (hot_index + 5) % 6
-			PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
-		elif button == MOUSE_BUTTON_WHEEL_DOWN:
-			hot_index = (hot_index + 1) % 6
-			PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and entering_score:
+	if entering_score and event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		_nudge_initial(1)
 		_refresh_initials()
+		return
+	if _pad_blocked():
+		return
+	if event is InputEventPanGesture:
+		var pan := event as InputEventPanGesture
+		pan_accum += pan.delta
+		pan_release = 0.2
+		return
+	if event is InputEventMagnifyGesture:
+		if pinch_lock <= 0.0:
+			RunState.auto_run = not RunState.auto_run
+			pinch_lock = 0.35
+		return
+	if event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if mouse.button_index == MOUSE_BUTTON_WHEEL_UP:
+			pan_accum.y -= 14.0
+			return
+		if mouse.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			pan_accum.y += 14.0
+			return
+		if mouse.button_index == MOUSE_BUTTON_RIGHT and mouse.pressed:
+			Input.action_press("throw_club")
+			return
+		if mouse.button_index == MOUSE_BUTTON_LEFT:
+			if mouse.pressed:
+				mouse_held = true
+				mouse_dragged = false
+				mouse_origin = mouse.position
+				var now := Time.get_ticks_msec()
+				if now - last_tap_msec <= 280:
+					last_tap_msec = 0
+				else:
+					last_tap_msec = now
+			else:
+				if mouse_held and not mouse_dragged:
+					var view := get_viewport().get_visible_rect().size
+					_context_tap(mouse.position.y < view.y * 0.5)
+				mouse_held = false
+				mouse_dragged = false
+				pan_release = 0.2
+			return
+	if event is InputEventMouseMotion and mouse_held:
+		var motion := event as InputEventMouseMotion
+		if motion.position.distance_to(mouse_origin) > 12.0:
+			mouse_dragged = true
+			_set_pad_run(1 if motion.position.x >= mouse_origin.x else -1)
+			pan_release = 0.2

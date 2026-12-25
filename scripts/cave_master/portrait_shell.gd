@@ -32,7 +32,6 @@ func refresh() -> void:
 func _art(path: String) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = load(path)
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_SCALE
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE

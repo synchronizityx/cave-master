@@ -23,7 +23,6 @@ func setup(fang_amount: int) -> void:
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite2D"
 	sprite.texture = load("res://assets/ui/inventory/currency_icon.png")
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	sprite.scale = Vector2(0.22, 0.22)
 	add_child(sprite)
 	body_entered.connect(_on_body)

@@ -46,7 +46,6 @@ func _build_art() -> void:
 	var path := ITEMS + _file_for(kind)
 	sprite = Sprite2D.new()
 	sprite.texture = load(path)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var scale := 0.24
 	match kind:
 		"wall":

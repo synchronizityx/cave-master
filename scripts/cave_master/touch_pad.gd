@@ -77,7 +77,7 @@ func _simple_portrait(view: Vector2) -> void:
 	hint.position = Vector2(0, zone.size.y * 0.42)
 	hint.size = Vector2(zone.size.x, 20)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 12)
+	GameFont.paint_ui(hint, 12, true)
 	hint.add_theme_color_override("font_color", Color("fff6e4"))
 	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(hint)
@@ -234,7 +234,6 @@ func _over_button(at: Vector2) -> bool:
 func _icon(file_name: String, at: Vector2, size: Vector2, alpha: float) -> TextureRect:
 	var rect := TextureRect.new()
 	rect.texture = load(ART + file_name)
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	rect.position = at
@@ -276,6 +275,6 @@ func _text_button(text: String, at: Vector2, size: Vector2, cb: Callable) -> voi
 	button.position = at
 	button.size = size
 	button.focus_mode = Control.FOCUS_NONE
-	button.add_theme_font_size_override("font_size", 11)
+	GameFont.paint_ui(button, 11, true)
 	button.pressed.connect(cb)
 	root.add_child(button)

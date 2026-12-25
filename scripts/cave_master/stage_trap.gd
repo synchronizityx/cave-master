@@ -41,7 +41,6 @@ func _art() -> void:
 		return
 	sprite = Sprite2D.new()
 	sprite.texture = load(path)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var draw := _draw_size()
 	var tex := sprite.texture.get_size()
 	if tex.x > 0.0 and tex.y > 0.0:

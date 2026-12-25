@@ -180,6 +180,8 @@ func _ground(delta: float, player: Node2D, speed: float) -> void:
 		face_player()
 		if absf(player.global_position.x - global_position.x) > 20.0:
 			velocity.x = speed * float(facing)
+		if is_on_floor() and not _ground_ahead(facing):
+			velocity.x = 0.0
 	move_and_slide()
 
 
@@ -200,7 +202,16 @@ func _melee(delta: float, player: Node2D) -> void:
 			tell = 0.85
 		else:
 			flash(Color(1.0, 0.85, 0.55))
+		if is_on_floor() and not _ground_ahead(facing):
+			velocity.x = 0.0
 	move_and_slide()
+
+
+func _ground_ahead(face: int) -> bool:
+	var space := get_world_2d().direct_space_state
+	var from := global_position + Vector2((body_size.x * 0.5 + 6.0) * float(face), 2.0)
+	var to := from + Vector2(0, 28.0)
+	return not space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty()
 
 
 func _fly(delta: float, player: Node2D) -> void:

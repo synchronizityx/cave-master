@@ -14,6 +14,7 @@ var exit_open: bool = true
 var ground_tex: Texture2D
 var platform_tex: Texture2D
 var sky_bits: Array[Sprite2D] = []
+var portrait_bits: Array[Sprite2D] = []
 var ground_art_visible: bool = true
 var portrait_ext: Sprite2D
 var rift_room: TimeRiftRoom
@@ -22,6 +23,8 @@ var rift_saved_width: float = 480.0
 var rift_saved_height: float = 270.0
 var stage_nodes_hidden: Array[CanvasItem] = []
 var attract_safe: Vector2 = Vector2.ZERO
+var rift_cool: float = 0.0
+var rift_portal_at: Vector2 = Vector2.ZERO
 
 
 func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: String = "") -> void:
@@ -80,7 +83,6 @@ func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: Stri
 		var tiled := prop_path.ends_with("stone_platform.png") or wood
 		var prop := Sprite2D.new()
 		prop.texture = load(prop_path)
-		prop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var tex_size := prop.texture.get_size()
 		if tiled and tex_size.x > 0.0 and tex_size.y > 0.0:
 			var sy := h / tex_size.y
@@ -101,7 +103,6 @@ func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: Stri
 		poly.visible = false
 		var tile := Sprite2D.new()
 		tile.texture = tex
-		tile.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tile.centered = false
 		tile.region_enabled = true
 		tile.region_rect = Rect2(0, 0, w, collider_h)
@@ -141,7 +142,6 @@ func backdrop(color: Color, texture_path: String = "") -> void:
 		while x < level_width + 480.0:
 			var art := Sprite2D.new()
 			art.texture = tex
-			art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			art.centered = false
 			art.position = Vector2(x, y)
 			art.z_index = -30
@@ -172,7 +172,6 @@ func _add_portrait_extension(stage: int) -> void:
 		return
 	var art := Sprite2D.new()
 	art.texture = load(path)
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.centered = false
 	var tex := art.texture.get_size()
 	if tex.x > 0.0:
@@ -187,6 +186,9 @@ func _add_portrait_extension(stage: int) -> void:
 func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> void:
 	if not ResourceLoader.exists(path):
 		return
+	if RunState.portrait and OS.has_feature("web"):
+		_add_portrait_backdrop(path, z, scroll.x)
+		return
 	var layer := Parallax2D.new()
 	layer.z_index = z
 	layer.scroll_scale = scroll
@@ -194,11 +196,23 @@ func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> vo
 	layer.repeat_times = 3
 	var art := Sprite2D.new()
 	art.texture = load(path)
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.centered = false
 	art.scale = Vector2(0.25, 0.25)
 	layer.add_child(art)
 	add_child(layer)
+
+
+func _add_portrait_backdrop(path: String, z: int, scroll_x: float) -> void:
+	for i in 3:
+		var art := Sprite2D.new()
+		art.texture = load(path)
+		art.centered = false
+		art.scale = Vector2(0.25, 0.25)
+		art.z_index = z
+		art.set_meta("scroll_x", scroll_x)
+		art.set_meta("tile", i)
+		add_child(art)
+		portrait_bits.append(art)
 
 
 func add_torch(at: Vector2) -> void:
@@ -207,7 +221,6 @@ func add_torch(at: Vector2) -> void:
 		return
 	var torch := Sprite2D.new()
 	torch.texture = load(path)
-	torch.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var tex_size := torch.texture.get_size()
 	if tex_size.x > 0.0 and tex_size.y > 0.0:
 		torch.scale = Vector2(18.0 / tex_size.x, 46.0 / tex_size.y)
@@ -260,7 +273,6 @@ func scatter_tufts(ground_y: float, texture_path: String) -> void:
 	while x < level_width - 24.0:
 		var tuft := Sprite2D.new()
 		tuft.texture = tex
-		tuft.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		tuft.position = Vector2(x, ground_y - 4.0)
 		tuft.z_index = -1
 		add_child(tuft)
@@ -443,7 +455,6 @@ func add_exit(at: Vector2, size: Vector2, color: Color) -> void:
 	if ResourceLoader.exists(mouth_path):
 		var mouth := Sprite2D.new()
 		mouth.texture = load(mouth_path)
-		mouth.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var tex_size := mouth.texture.get_size()
 		var draw := Vector2(96, 64)
 		if tex_size.x > 0.0 and tex_size.y > 0.0:
@@ -463,9 +474,16 @@ func _on_exit(body: Node) -> void:
 
 func _process(_delta: float) -> void:
 	if portrait_ext:
-		portrait_ext.visible = RunState.portrait and OS.has_feature("web")
-		if pauj and pauj.camera:
-			portrait_ext.position.x = pauj.camera.get_screen_center_position().x - 240.0
+		portrait_ext.visible = false
+	if pauj and pauj.camera and not portrait_bits.is_empty():
+		var cam := pauj.camera.get_screen_center_position()
+		for bit in portrait_bits:
+			var scroll_x := float(bit.get_meta("scroll_x"))
+			var wide := bit.texture.get_size().x * bit.scale.x
+			var tall := bit.texture.get_size().y * bit.scale.y
+			var y := 0.0 if level_height <= 280.0 else cam.y - tall * 0.55
+			var tile := int(bit.get_meta("tile"))
+			bit.position = Vector2(cam.x - wide + float(tile) * wide, y)
 	if has_meta("weather") and pauj and pauj.camera:
 		var weather := get_meta("weather") as CPUParticles2D
 		if weather:
@@ -477,7 +495,12 @@ func _process(_delta: float) -> void:
 		bit.offset = Vector2(-drift, 0)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if rift_cool > 0.0:
+		rift_cool = maxf(rift_cool - delta, 0.0)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is Node2D and (node as Node2D).global_position.y > kill_y + 12.0:
+			node.queue_free()
 	if pauj and pauj.is_on_floor() and pauj.health.current > 0:
 		attract_safe = pauj.global_position
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
@@ -494,7 +517,6 @@ func add_decor(path: String, at: Vector2, draw: Vector2, z: int = -1) -> Sprite2
 		return null
 	var art := Sprite2D.new()
 	art.texture = load(path)
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var tex := art.texture.get_size()
 	if tex.x > 0.0 and tex.y > 0.0:
 		art.scale = Vector2(draw.x / tex.x, draw.y / tex.y)
@@ -574,7 +596,22 @@ func add_foe(kind: String, at: Vector2) -> StageFoe:
 	foe.setup(kind)
 	foe.position = at
 	add_child(foe)
+	if foe.mode != "fly" and foe.mode != "hover" and foe.mode != "drop":
+		_snap_to_ground(foe)
 	return foe
+
+
+func _snap_to_ground(body: Node2D) -> void:
+	var space := get_world_2d().direct_space_state
+	var from := body.global_position + Vector2(0, -8)
+	var to := body.global_position + Vector2(0, 48)
+	var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+	if hit.is_empty():
+		from = body.global_position + Vector2(0, -28)
+		to = body.global_position + Vector2(0, 80)
+		hit = space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+	if not hit.is_empty():
+		body.global_position.y = float(hit.position.y) - 1.0
 
 
 func add_miniboss(kind: String, at: Vector2) -> MiniBoss:
@@ -582,6 +619,7 @@ func add_miniboss(kind: String, at: Vector2) -> MiniBoss:
 	boss.setup(kind)
 	boss.position = at
 	add_child(boss)
+	_snap_to_ground(boss)
 	boss.health_changed.connect(func(current: int, maximum: int) -> void:
 		var game := get_parent()
 		if game and game.has_method("_on_boss_changed"):
@@ -614,9 +652,11 @@ func enter_rift(rift_id: String, from: Vector2) -> void:
 	if rift_room or pauj == null:
 		return
 	rift_return = from
+	rift_portal_at = from
 	rift_saved_width = level_width
 	rift_saved_height = level_height
 	RunState.in_rift = true
+	rift_cool = 0.0
 	if not RunState.rift_find_played:
 		RunState.rift_find_played = true
 		AudioHub.play_voice("rift_find.ogg")
@@ -639,20 +679,22 @@ func enter_rift(rift_id: String, from: Vector2) -> void:
 
 
 func _leave_rift() -> void:
+	RunState.in_rift = false
+	RunState.rift_peace = false
+	rift_cool = 1.5
 	if rift_room == null or pauj == null:
 		return
 	var rift_id := rift_room.rift_id
 	RunState.rifts_found[rift_id] = true
-	RunState.in_rift = false
-	RunState.rift_peace = false
 	AudioHub.play_voice("rift_return.ogg")
 	if RunState.rifts_found.size() >= RunState.RIFT_ALL_THRESHOLD and not RunState.rift_all_played:
 		RunState.rift_all_played = true
 		AudioHub.play_voice("rift_all3.ogg")
-	drop_fangs(rift_return + Vector2(0, -16), 24)
+	var back := _rift_exit_point()
+	drop_fangs(back + Vector2(0, -16), 24)
 	RunState.add_score(400)
-	popup(rift_return, "RIFT BONUS")
-	pauj.global_position = rift_return
+	popup(back, "RIFT BONUS")
+	pauj.global_position = back
 	pauj.velocity = Vector2.ZERO
 	level_width = rift_saved_width
 	level_height = rift_saved_height
@@ -660,6 +702,20 @@ func _leave_rift() -> void:
 	rift_room.queue_free()
 	rift_room = null
 	_show_stage_after_rift()
+
+
+func _rift_exit_point() -> Vector2:
+	var origin := rift_portal_at if rift_portal_at != Vector2.ZERO else rift_return
+	var left := origin + Vector2(-56, 0)
+	var right := origin + Vector2(56, 0)
+	var space := get_world_2d().direct_space_state
+	var left_hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(left + Vector2(0, -10), left + Vector2(0, 36), 1))
+	if not left_hit.is_empty():
+		return Vector2(left.x, float(left_hit.position.y) - 1.0)
+	var right_hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(right + Vector2(0, -10), right + Vector2(0, 36), 1))
+	if not right_hit.is_empty():
+		return Vector2(right.x, float(right_hit.position.y) - 1.0)
+	return origin + Vector2(-56, 0)
 
 
 func _hide_stage_for_rift() -> void:
@@ -744,7 +800,7 @@ func dress_stage(stage: int) -> void:
 			add_fauna("cave_caterpillar", Vector2(3000, 338))
 			add_foe("acid_ant_soldier", Vector2(740, 299))
 			add_foe("swarming_wasp", Vector2(1100, 200))
-			add_foe("toxic_spitter_beetle", Vector2(1670, 259))
+			add_foe("toxic_spitter_beetle", Vector2(1654, 259))
 			add_foe("insectoid_drone", Vector2(2300, 190))
 			add_miniboss("brood_mother_scavenger", Vector2(2640, 259))
 			add_trap("toxic_brambles", Vector2(1280, 300))

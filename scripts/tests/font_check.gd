@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Confirms the bundled Cinzel face loads and can shape UI text.
+## Confirms Cinzel titles and Alegreya UI faces load and can shape text.
 
 
 func _initialize() -> void:
@@ -14,14 +14,17 @@ func _go() -> void:
 		push_error("Cinzel.ttf missing")
 		quit(1)
 		return
-	var font := GameFont.regular()
-	if font == null:
-		push_error("Cinzel failed to load")
+	if not ResourceLoader.exists("res://assets/ui/fonts/Alegreya.ttf"):
+		push_error("Alegreya.ttf missing")
+		quit(1)
+		return
+	if GameFont.regular() == null or GameFont.display_bold() == null:
+		push_error("adventure fonts failed to load")
 		quit(1)
 		return
 	var label := Label.new()
-	label.text = "CAVE MASTER  v0.5.1"
-	GameFont.paint(label, 14, true)
+	label.text = "CAVE MASTER  v0.5.2"
+	GameFont.paint_title(label, 14)
 	get_root().add_child(label)
 	await process_frame
 	if label.get_theme_font("font") == null:

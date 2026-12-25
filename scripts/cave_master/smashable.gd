@@ -26,7 +26,6 @@ func setup(size: Vector2, texture_path: String, kinds: Array, tint: Color) -> vo
 	if texture_path != "" and ResourceLoader.exists(texture_path):
 		var sprite := Sprite2D.new()
 		sprite.texture = load(texture_path)
-		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		if sprite.texture:
 			var tex_size := sprite.texture.get_size()
 			if tex_size.x > 0.0 and tex_size.y > 0.0:

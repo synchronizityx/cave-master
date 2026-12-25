@@ -115,7 +115,6 @@ func _make_swing(at: Vector2) -> void:
 	if ResourceLoader.exists("res://assets/sprites/objects/spiked_swinging_log.png"):
 		var art := Sprite2D.new()
 		art.texture = load("res://assets/sprites/objects/spiked_swinging_log.png")
-		art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		var tex := art.texture.get_size()
 		if tex.x > 0.0 and tex.y > 0.0:
 			art.scale = Vector2(58.0 / tex.x, 36.0 / tex.y)

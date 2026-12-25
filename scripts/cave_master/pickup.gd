@@ -26,7 +26,6 @@ func setup(pickup_kind: String, pickup_amount: float, texture_path: String) -> v
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite2D"
 	sprite.texture = load(texture_path)
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if sprite.texture:
 		var tex_size := sprite.texture.get_size()
 		var target := _draw_size()

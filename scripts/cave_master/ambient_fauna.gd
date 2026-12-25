@@ -15,7 +15,6 @@ func setup(fauna_kind: String, floor_at: Vector2) -> void:
 	position = floor_at
 	home = floor_at
 	sprite = Sprite2D.new()
-	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	var path := "res://assets/sprites/fauna/%s.png" % kind
 	if ResourceLoader.exists(path):
 		sprite.texture = load(path)

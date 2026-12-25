@@ -39,7 +39,6 @@ func _parallax(path: String, z: int, scroll: Vector2) -> void:
 	layer.repeat_times = 3
 	var art := Sprite2D.new()
 	art.texture = load(path)
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	art.centered = false
 	art.scale = Vector2(0.25, 0.25)
 	layer.add_child(art)
@@ -88,7 +87,6 @@ func _beacon() -> void:
 	beacon.add_child(shape)
 	var art := Sprite2D.new()
 	art.texture = load("res://assets/sprites/rifts/rift_return_beacon.png")
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	if art.texture:
 		var tex := art.texture.get_size()
 		if tex.x > 0.0 and tex.y > 0.0:
@@ -103,7 +101,7 @@ func _datacenter_gag() -> void:
 	status = Label.new()
 	status.text = "STATUS: THINKING (PROBABLY)"
 	status.position = Vector2(150, 48)
-	status.add_theme_font_size_override("font_size", 8)
+	GameFont.paint_ui(status, 8)
 	status.add_theme_color_override("font_color", Color(0.7, 0.95, 0.8, 0.7))
 	add_child(status)
 	var rack := StaticBody2D.new()

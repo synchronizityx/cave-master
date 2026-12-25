@@ -30,7 +30,6 @@ func build_actor(texture_path: String, body: Vector2, hp: int, touch_damage: int
 	add_child(sprite_node)
 	if frames > 1 and ResourceLoader.exists(texture_path):
 		anim = AnimatedSprite2D.new()
-		anim.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		anim.sprite_frames = _sheet_frames(texture_path, cell, frames, fps)
 		anim.scale = Vector2(art_scale, art_scale)
 		anim.position = Vector2(0, -cell.y * art_scale * 0.5)
@@ -39,7 +38,6 @@ func build_actor(texture_path: String, body: Vector2, hp: int, touch_damage: int
 	else:
 		sprite_node.visible = true
 		sprite_node.texture = load(texture_path)
-		sprite_node.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite_node.scale = Vector2(art_scale, art_scale)
 		if sprite_node.texture and art_scale == 1.0:
 			var tex_size := sprite_node.texture.get_size()
