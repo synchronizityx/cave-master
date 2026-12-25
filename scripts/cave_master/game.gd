@@ -22,6 +22,15 @@ const INTRO := [
 	"I remember, because I was doing nothing in it.",
 	"I have not done nothing so well since.",
 ]
+const INTRO_VOICE: Array[String] = ["pro_1.ogg", "pro_2.ogg", "pro_3.ogg"]
+const CARD_VOICE := {
+	1: "lv1.ogg",
+	2: "lv2.ogg",
+	3: "lv3.ogg",
+	4: "lv4.ogg",
+	5: "lv5.ogg",
+}
+const DEATH_VOICE: Array[String] = ["dth_1.ogg", "dth_2.ogg", "dth_3.ogg"]
 
 var level: LevelStage
 var hud: Label
@@ -30,8 +39,8 @@ var story: Label
 var title_layer: CanvasLayer
 var boss_bar: ColorRect
 var boss_fill: ColorRect
-var music: AudioStreamPlayer
 var busy: bool = false
+var death_token: int = 0
 var playing: bool = false
 var won: bool = false
 var story_lock: bool = false
@@ -40,25 +49,11 @@ var mute_label: Label
 
 
 func _ready() -> void:
-	_build_audio()
 	_build_hud()
 	if DisplayServer.get_name() == "headless":
 		_begin_run(0)
 	else:
 		_show_title()
-
-
-func _build_audio() -> void:
-	music = AudioStreamPlayer.new()
-	music.name = "Theme"
-	var stream := load("res://assets/audio/theme_song.ogg")
-	if stream:
-		stream.set("loop", true)
-	music.stream = stream
-	music.volume_db = -8.0
-	add_child(music)
-	if stream:
-		music.play()
 
 
 func _build_hud() -> void:
@@ -250,8 +245,10 @@ func _play_stage_story(index: int) -> void:
 			level.pauj.active = false
 			if level.pauj.anim:
 				level.pauj.anim.play("crouch")
-		for line in INTRO:
-			await _say(line)
+		for i in INTRO.size():
+			await _say(INTRO[i], INTRO_VOICE[i])
+			if i < INTRO.size() - 1:
+				await _pause_story(0.35)
 		if level is Level0:
 			(level as Level0).begin_chase_intro()
 		if level and level.pauj:
@@ -259,22 +256,37 @@ func _play_stage_story(index: int) -> void:
 		return
 	if CARDS.has(index) and not RunState.cards_seen.has(index):
 		RunState.cards_seen[index] = true
-		await _say(str(CARDS[index]))
+		await _say(str(CARDS[index]), str(CARD_VOICE[index]))
 
 
-func _say(text: String) -> void:
+func _say(text: String, voice_file: String = "") -> void:
 	story_lock = true
 	_duck_music(true)
 	story.text = text
 	story.visible = true
+	if voice_file != "":
+		AudioHub.play_voice(voice_file)
 	await get_tree().process_frame
 	while story_lock:
 		if _any_skip():
 			story_lock = false
 			break
+		if voice_file != "" and not AudioHub.voice_playing():
+			story_lock = false
+			break
 		await get_tree().process_frame
+	AudioHub.stop_voice()
 	story.visible = false
 	_duck_music(false)
+
+
+func _pause_story(seconds: float) -> void:
+	var held := 0.0
+	while held < seconds:
+		if _any_skip():
+			return
+		await get_tree().process_frame
+		held += get_process_delta_time()
 
 
 func _any_skip() -> bool:
@@ -284,7 +296,7 @@ func _any_skip() -> bool:
 func _process(_delta: float) -> void:
 	if Input.is_action_just_pressed("mute"):
 		RunState.muted = not RunState.muted
-		music.stream_paused = RunState.muted
+		AudioHub.set_muted(RunState.muted)
 	mute_label.text = "MUTE" if RunState.muted else ""
 	mute_label.visible = playing or title_layer != null
 	if won:
@@ -336,13 +348,16 @@ func _on_failed() -> void:
 	if busy:
 		return
 	busy = true
-	var line := RunState.note_death()
 	if level and level.pauj:
 		level.pauj.active = false
-	if line != "":
-		story.text = line
-		story.visible = true
+	call_deferred("_restart_after_death")
+
+
+func _restart_after_death() -> void:
+	var line := RunState.note_death()
 	start_level(RunState.level_index)
+	if line != "":
+		_play_death_line(line)
 
 
 func _on_handprints() -> void:
@@ -380,7 +395,7 @@ func _on_cleared() -> void:
 		boss_bar.visible = false
 		boss_fill.visible = false
 		if RunState.total_deaths == 0:
-			await _say("Master? I was lost most of the time.")
+			await _say("Master? I was lost most of the time.", "sec_1.ogg")
 		banner.text = "The sanctum is quiet.\nSpace to play again"
 		banner.visible = true
 		_duck_music(true)
@@ -391,7 +406,26 @@ func _on_cleared() -> void:
 	start_level(RunState.level_index + 1)
 
 
-func _duck_music(down: bool) -> void:
-	if music == null:
+func _play_death_line(line: String) -> void:
+	death_token += 1
+	var token := death_token
+	await get_tree().create_timer(0.25).timeout
+	if token != death_token:
 		return
-	music.volume_db = -16.0 if down else -8.0
+	var voice_file: String = DEATH_VOICE[clampi(RunState.last_death_line, 0, DEATH_VOICE.size() - 1)]
+	story.text = line
+	story.visible = true
+	AudioHub.play_voice(voice_file)
+	await get_tree().process_frame
+	while token == death_token and AudioHub.voice_playing():
+		if _any_skip():
+			break
+		await get_tree().process_frame
+	if token != death_token:
+		return
+	AudioHub.stop_voice()
+	story.visible = false
+
+
+func _duck_music(down: bool) -> void:
+	AudioHub.duck_story(down)

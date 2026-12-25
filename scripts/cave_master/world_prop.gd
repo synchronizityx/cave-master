@@ -167,15 +167,19 @@ func _on_smashed(kind_hit: String) -> void:
 	if stage and stage.has_method("burst"):
 		stage.burst(global_position + Vector2(0, -16), Color("d8b070"))
 	if kind == "pod":
+		AudioHub.play_spore()
 		_detonate()
 	elif kind == "crate":
+		AudioHub.play_smash()
 		_drop_loot()
 	elif kind == "chest":
+		AudioHub.play_pickup("chest")
 		_drop_loot()
 		_drop_loot()
 		if stage and stage.has_method("popup"):
 			stage.popup(global_position, "CHEST")
 	elif kind == "wall":
+		AudioHub.play_smash()
 		if stage and stage.has_method("popup"):
 			stage.popup(global_position, "SECRET")
 	opened.emit()
@@ -213,6 +217,7 @@ func _detonate() -> void:
 func _on_bounce(body: Node) -> void:
 	if body is Pauj and (body as Pauj).velocity.y >= 0.0:
 		(body as Pauj).velocity.y = -500.0
+		AudioHub.play_bounce()
 		if sprite:
 			sprite.scale.y = 0.18
 			var tween := create_tween()
@@ -239,6 +244,7 @@ func _on_campfire(body: Node) -> void:
 	var pauj := body as Pauj
 	pauj.health.heal(pauj.health.maximum)
 	RunState.save_checkpoint(Vector2(global_position.x + 18.0, global_position.y - 1.0))
+	AudioHub.play_campfire()
 	var stage := get_parent()
 	if stage and stage.has_method("leave_handprint"):
 		stage.leave_handprint(global_position + Vector2(-22, -28), false)

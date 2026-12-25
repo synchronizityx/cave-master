@@ -73,6 +73,7 @@ func _blocked() -> bool:
 
 
 func _on_struck() -> void:
+	AudioHub.play_hit()
 	if kind == "spear" and pierce > 0:
 		pierce -= 1
 		if pierce <= 0:
@@ -101,4 +102,5 @@ func _try_reclaim() -> void:
 		return
 	if global_position.distance_to(player.global_position) < 22.0:
 		player.reclaim_club()
+		AudioHub.play_pickup("club")
 		queue_free()

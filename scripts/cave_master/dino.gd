@@ -36,6 +36,7 @@ func _ready() -> void:
 func roar() -> void:
 	if anim and anim.sprite_frames.has_animation("roar"):
 		anim.play("roar")
+	AudioHub.play_roar()
 
 
 func _frames() -> SpriteFrames:

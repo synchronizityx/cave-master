@@ -49,6 +49,7 @@ var was_on_floor: bool = false
 var hitstopping: bool = false
 var air_jump: bool = false
 var slam_left: float = 0.0
+var breath_held: bool = false
 
 var melee: Hitbox
 var lava_box: Hitbox
@@ -315,11 +316,13 @@ func _physics_process(delta: float) -> void:
 		jump_buffer = 0.0
 		air_jump = RunState.feather > 0.0
 		jumped.emit()
+		AudioHub.play_jump()
 	elif jump_buffer > 0.0 and air_jump and not is_on_floor() and not ducking:
 		velocity.y = jump_velocity * 0.92
 		air_jump = false
 		jump_buffer = 0.0
 		jumped.emit()
+		AudioHub.play_jump()
 	if Input.is_action_just_released("jump") and velocity.y < jump_velocity * 0.35:
 		velocity.y *= jump_cut
 
@@ -374,6 +377,7 @@ func _swing() -> void:
 	melee.reset_hits()
 	melee.monitoring = true
 	attacked.emit()
+	AudioHub.play_attack()
 
 
 func _slam() -> void:
@@ -384,6 +388,7 @@ func _slam() -> void:
 	melee.monitoring = true
 	melee.damage = 3
 	attacked.emit()
+	AudioHub.play_attack()
 
 
 func _throw_club() -> void:
@@ -392,6 +397,7 @@ func _throw_club() -> void:
 	throw_left = 0.36
 	loadout_changed.emit()
 	thrown.emit("club")
+	AudioHub.play_throw()
 	var shot := Flyer.new()
 	shot.kind = "club"
 	shot.texture_path = "res://assets/sprites/player/player_club_projectile_single.png"
@@ -413,11 +419,13 @@ func _throw_arrow() -> void:
 		shot.texture_path = "res://assets/sprites/items/bone_spear_pickup.png"
 		shot.pierce = 2
 		thrown.emit("spear")
+		AudioHub.play_throw()
 	else:
 		RunState.arrows -= 1
 		shot.kind = "arrow"
 		shot.texture_path = "res://assets/world/arrow.png"
 		thrown.emit("arrow")
+		AudioHub.play_sfx("club_whoosh.ogg", -3.0, 0.90, 1.10)
 	loadout_changed.emit()
 	shot.recoverable = false
 	get_parent().add_child(shot)
@@ -429,6 +437,9 @@ func _throw_arrow() -> void:
 func _tick_lava(delta: float) -> void:
 	var charge := RunState.breath_charge if RunState.breath != "" else RunState.lava
 	var spraying := active and Input.is_action_pressed("lava") and charge > 0.0
+	if spraying and not breath_held:
+		AudioHub.play_breath(RunState.breath if RunState.breath != "" else "fire")
+	breath_held = spraying
 	lava_box.monitoring = spraying
 	lava_box.knock_sign = facing
 	lava_box.position = Vector2(22 * facing, -14)
@@ -543,11 +554,13 @@ func _on_hit(amount: int, knockback: Vector2) -> void:
 	stun = 0.16
 	shake = 0.12
 	damaged.emit(amount)
+	AudioHub.play_hurt()
 	_hitstop()
 
 
 func _on_melee_hit() -> void:
 	shake = 0.08
+	AudioHub.play_hit()
 	_hitstop()
 
 
@@ -563,6 +576,7 @@ func _hitstop() -> void:
 
 func _on_depleted() -> void:
 	active = false
+	AudioHub.play_death()
 	died.emit()
 
 

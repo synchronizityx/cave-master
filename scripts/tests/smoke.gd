@@ -17,6 +17,9 @@ func _go() -> void:
 	get_root().add_child(game)
 	for _boot in 12:
 		await process_frame
+	if not _audio_ready():
+		quit(1)
+		return
 	if game.has_method("_begin_run") and not bool(game.get("playing")):
 		game.call("_begin_run", 0)
 	for _i in 180:
@@ -43,6 +46,50 @@ func _go() -> void:
 			return
 	print("LEVELS_OK")
 	quit(0)
+
+
+func _audio_ready() -> bool:
+	var files := [
+		"res://assets/audio/theme_song.ogg",
+		"res://assets/audio/voice/pro_1.ogg",
+		"res://assets/audio/voice/pro_2.ogg",
+		"res://assets/audio/voice/pro_3.ogg",
+		"res://assets/audio/voice/lv1.ogg",
+		"res://assets/audio/voice/lv2.ogg",
+		"res://assets/audio/voice/lv3.ogg",
+		"res://assets/audio/voice/lv4.ogg",
+		"res://assets/audio/voice/lv5.ogg",
+		"res://assets/audio/voice/dth_1.ogg",
+		"res://assets/audio/voice/dth_2.ogg",
+		"res://assets/audio/voice/dth_3.ogg",
+		"res://assets/audio/voice/sec_1.ogg",
+		"res://assets/audio/sfx/pauj_jump_1.ogg",
+		"res://assets/audio/sfx/pauj_jump_2.ogg",
+		"res://assets/audio/sfx/pauj_attack_1.ogg",
+		"res://assets/audio/sfx/pauj_attack_2.ogg",
+		"res://assets/audio/sfx/pauj_throw.ogg",
+		"res://assets/audio/sfx/pauj_hurt_1.ogg",
+		"res://assets/audio/sfx/pauj_hurt_2.ogg",
+		"res://assets/audio/sfx/pauj_death.ogg",
+		"res://assets/audio/sfx/pauj_breath_fire.ogg",
+		"res://assets/audio/sfx/club_whoosh.ogg",
+		"res://assets/audio/sfx/club_hit.ogg",
+		"res://assets/audio/sfx/trex_roar.ogg",
+		"res://assets/audio/sfx/pickup_charm.ogg",
+		"res://assets/audio/sfx/pickup_powerup.ogg",
+		"res://assets/audio/sfx/crate_smash.ogg",
+		"res://assets/audio/sfx/explosion_spore.ogg",
+		"res://assets/audio/sfx/bounce_mushroom.ogg",
+		"res://assets/audio/sfx/campfire_checkpoint.ogg",
+	]
+	for path in files:
+		if not ResourceLoader.exists(path) or load(path) == null:
+			push_error("audio missing %s" % path)
+			return false
+	if AudioServer.get_bus_index("Music") < 0 or AudioServer.get_bus_index("Voice") < 0 or AudioServer.get_bus_index("SFX") < 0:
+		push_error("audio buses missing")
+		return false
+	return true
 
 
 func _landed(game: Node, label: String) -> bool:

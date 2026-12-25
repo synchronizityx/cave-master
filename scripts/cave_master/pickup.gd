@@ -106,6 +106,7 @@ func _on_body(body: Node) -> void:
 			pauj.reclaim_club()
 			label = "CLUB"
 	pauj.loadout_changed.emit()
+	AudioHub.play_pickup(kind)
 	var stage := get_parent()
 	if stage and stage.has_method("popup"):
 		stage.popup(global_position, label)

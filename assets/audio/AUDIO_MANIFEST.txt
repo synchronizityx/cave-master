@@ -1,0 +1,77 @@
+CAVE MASTER — VOICE ACTING & SFX AUDIO MANIFEST (GODOT 4)
+=========================================================
+Generated via ElevenLabs Creative Studio (2026-12-24)
+Format: Ogg Vorbis (.ogg), 44.1 kHz, -q:a 5, leading/trailing dead silence trimmed, loudness-normalized (-14 LUFS voice / -13 LUFS SFX, -1.0 dBTP)
+Music Track (already installed): res://assets/audio/theme_song.ogg (3:01 stereo loop)
+
+OLD PAUJ NARRATOR VOICE
+-----------------------
+ElevenLabs Voice: Rusty Malone - Deep & Raspy (ID: 507tTFX0IPtqFzGd1CAL)
+Model: eleven_multilingual_v2
+Delivery: Warm, weathered, deep older male fireside storyteller (past tense).
+Rules:
+- ALL narration beats are skippable (any button/key stops playback immediately and advances).
+- NEVER replay unskippably.
+- ZERO spoken dialogue during active gameplay, except occasional death lines over the instant restart (max 1 in every 5 deaths, never repeat back-to-back, zero restart delay).
+- Duck theme_song.ogg by -6 dB to -8 dB while Old Pauj is speaking, then smoothly restore over 0.35s.
+
+VOICE FILES (res://assets/audio/voice/) — 12 files
+Recommended Godot Volume: +1.5 dB to +2.5 dB | Pitch Scale: 1.0 (no pitch randomization) | Loop: false
+------------------------------------------------------------------------------------------------------
+1.  voice/pro_1.ogg  (1.02s) | ID: PRO-1 | "The sun was warm."
+    Trigger: Level 0 opens, Pauj sitting in warm sunlight (skippable).
+2.  voice/pro_2.ogg  (3.05s) | ID: PRO-2 | "I remember, because I was doing nothing in it."
+    Trigger: Follows PRO-1 after ~0.35s pause (skippable).
+3.  voice/pro_3.ogg  (2.25s) | ID: PRO-3 | "I have not done nothing so well since."
+    Trigger: Follows PRO-2 -> ground shakes, play sfx/trex_roar.ogg, grant immediate player control (skippable).
+4.  voice/lv1.ogg    (2.19s) | ID: LV1   | "Down there, even the flowers were hungry."
+    Trigger: Stage 2 (Sunken Jungle / level_1) title card, once per run, skippable.
+5.  voice/lv2.ogg    (2.74s) | ID: LV2   | "The mountain bled. It did not die of it."
+    Trigger: Stage 3 (Magma Caverns / level_2) title card, once per run, skippable.
+6.  voice/lv3.ogg    (3.09s) | ID: LV3   | "Water that stood still. I did not trust it."
+    Trigger: Stage 4 (Pure Ice Cavern / level_3) title card, once per run, skippable.
+7.  voice/lv4.ogg    (3.29s) | ID: LV4   | "Ten thousand children. One mother. All of them home."
+    Trigger: Stage 5 (Toxic Insectoid Hive / level_4) title card, once per run, skippable.
+8.  voice/lv5.ogg    (4.60s) | ID: LV5   | "He stood like a man. He waited like one. That was the worst of it."
+    Trigger: Stage 6 (Abyssal Sanctum / level_5) title card, once per run, skippable.
+9.  voice/dth_1.ogg  (2.21s) | ID: DTH-1 | "No. That is not how it went."
+    Trigger: Occasional death line (pool of 3, max 1 in 5 deaths, no back-to-back repeats, plays over instant restart).
+10. voice/dth_2.ogg  (1.86s) | ID: DTH-2 | "No. I was quicker than that."
+    Trigger: Occasional death line (same pool & pacing rule).
+11. voice/dth_3.ogg  (1.42s) | ID: DTH-3 | "I would remember dying."
+    Trigger: Occasional death line (same pool & pacing rule).
+12. voice/sec_1.ogg  (2.54s) | ID: SEC-1 | "Master? I was lost most of the time."
+    Trigger: Secret ending line when completing the run with total_deaths == 0 (skippable).
+
+YOUNG PAUJ VOCALIZATIONS (res://assets/audio/sfx/) — 9 files
+In-play young Pauj ONLY grunts, yells, and breathes — zero spoken words.
+Recommended Pitch Randomization: randf_range(0.92, 1.08) on every play to keep combat fresh!
+---------------------------------------------------------------------------------------------
+1.  sfx/pauj_jump_1.ogg      (0.22s) | Vol: -2.0 dB | Pitch: 0.92..1.08 | Trigger: Jump / double-jump (alternate randomly with pauj_jump_2).
+2.  sfx/pauj_jump_2.ogg      (0.48s) | Vol: -2.0 dB | Pitch: 0.92..1.08 | Trigger: Jump / double-jump (alternate randomly with pauj_jump_1).
+3.  sfx/pauj_attack_1.ogg    (0.51s) | Vol: -1.0 dB | Pitch: 0.92..1.08 | Trigger: Melee club/axe swing (alternate randomly with pauj_attack_2; pair with sfx/club_whoosh.ogg).
+4.  sfx/pauj_attack_2.ogg    (0.60s) | Vol: -1.0 dB | Pitch: 0.92..1.08 | Trigger: Melee heavy/combo swing (alternate randomly with pauj_attack_1).
+5.  sfx/pauj_throw.ogg       (0.48s) | Vol: -1.5 dB | Pitch: 0.93..1.07 | Trigger: Club / Bone Spear throw.
+6.  sfx/pauj_hurt_1.ogg      (0.29s) | Vol:  0.0 dB | Pitch: 0.92..1.08 | Trigger: Pauj takes damage (alternate randomly with pauj_hurt_2).
+7.  sfx/pauj_hurt_2.ogg      (0.60s) | Vol:  0.0 dB | Pitch: 0.92..1.08 | Trigger: Pauj takes damage (alternate randomly with pauj_hurt_1).
+8.  sfx/pauj_death.ogg       (0.83s) | Vol:  0.5 dB | Pitch: 0.96..1.04 | Trigger: Pauj HP hits 0 / lethal hazard hit (plays immediately; if a DTH voice line rolls, delay DTH by 0.25s).
+9.  sfx/pauj_breath_fire.ogg (1.09s) | Vol:  0.0 dB | Pitch: 0.95..1.05 | Trigger: Elemental breath attack (fire_breath at 1.0 pitch; can also pitch-shift slightly: ice ~1.18, poison ~0.86, water ~1.08).
+
+CORE GAMEPLAY SFX (res://assets/audio/sfx/) — 9 files
+-----------------------------------------------------
+10. sfx/club_whoosh.ogg         (0.37s) | Vol: -3.0 dB | Pitch: 0.90..1.10 | Trigger: Melee swing arc & thrown projectile launch.
+11. sfx/club_hit.ogg            (0.23s) | Vol:  0.5 dB | Pitch: 0.90..1.12 | Trigger: Melee / projectile connects with enemy or boss.
+12. sfx/trex_roar.ogg           (2.05s) | Vol:  1.5 dB | Pitch: 0.97..1.03 | Trigger: Stage 1 T-Rex intro after PRO-3, plus occasional chase roars.
+13. sfx/pickup_charm.ogg        (0.48s) | Vol: -2.0 dB | Pitch: 0.96..1.12 | Trigger: Collecting bone_charm_pickup (scale pitch slightly up on rapid streaks!).
+14. sfx/pickup_powerup.ogg      (0.62s) | Vol:  0.0 dB | Pitch: 1.00       | Trigger: Weapon upgrades, elemental breath relics, Dino Steak, Amber Shield, Raptor Feather, Treasure Chest.
+15. sfx/crate_smash.ogg         (0.80s) | Vol: -0.5 dB | Pitch: 0.92..1.08 | Trigger: Smashing breakable_crate or cracked_wall.
+16. sfx/explosion_spore.ogg     (0.68s) | Vol:  1.0 dB | Pitch: 0.92..1.08 | Trigger: explosive_spore_pod detonation.
+17. sfx/bounce_mushroom.ogg     (0.37s) | Vol: -1.0 dB | Pitch: 0.94..1.08 | Trigger: Launching off bounce_mushroom.
+18. sfx/campfire_checkpoint.ogg (1.04s) | Vol:  0.0 dB | Pitch: 1.00       | Trigger: Activating healing_campfire checkpoint & pressing Pauj's handprint to the cave wall.
+
+RECOMMENDED GODOT 4 AUDIO BUS LAYOUT
+------------------------------------
+- Master
+  - Music (-8.0 dB default; duck to -15.0 dB when Voice bus is active; M key toggles mute)
+  - Voice (+1.5 dB; single dedicated AudioStreamPlayer so skipping/restarting cleanly stops any prior line)
+  - SFX   (0.0 dB; small pool of 6-8 AudioStreamPlayers so overlapping hits/pickups never cut each other off)

@@ -14,6 +14,11 @@ config/icon="res://assets/world/icon.png"
 [autoload]
 
 InputSetup="*res://scripts/framework/input_setup.gd"
+Audio="*res://scripts/cave_master/audio_hub.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 
