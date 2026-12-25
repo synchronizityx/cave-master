@@ -15,8 +15,8 @@ func _ready() -> void:
 	level_width = 7600.0
 	level_height = 420.0
 	kill_y = 440.0
-	ground_tex = load(STONE)
-	platform_tex = load(STONE)
+	ground_tex = load("res://assets/sprites/tiles_pdf/l4_chitin_tiles.png")
+	platform_tex = load("res://assets/sprites/tiles_pdf/l4_chitin_tiles.png")
 	panorama(4)
 	solid(0, 340, 280, 50, Color("2a3020"), STONE)
 	add_prop("crate", Vector2(112, 340))
@@ -55,7 +55,7 @@ func _ready() -> void:
 	add_prop("chest", Vector2(1680, 260))
 	add_prop("pod", Vector2(1860, 300))
 	add_prop("wall", Vector2(1928, 300))
-	add_item(Vector2(1950, 268), "steak")
+	add_item(Vector2(1860, 284), "steak")
 	var plate := add_prop("plate", Vector2(2260, 300))
 	plate.linked = gate
 	add_prop("campfire", Vector2(3100, 340))

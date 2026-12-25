@@ -18,8 +18,8 @@ func _ready() -> void:
 	level_height = 740.0
 	kill_y = 760.0
 	exit_open = false
-	ground_tex = load(STONE)
-	platform_tex = load(STONE)
+	ground_tex = load("res://assets/sprites/tiles_pdf/l1_moss_stone_tiles.png")
+	platform_tex = load("res://assets/sprites/tiles_pdf/l1_vine_ledges.png")
 	panorama(1)
 	solid(0, 100, 140, 16, Color("5d6b45"), STONE)
 	add_prop("crate", Vector2(96, 100))
@@ -112,7 +112,24 @@ func _make_swing(at: Vector2) -> void:
 	var hazard := add_hazard(at + Vector2(0, 18), Vector2(58, 36), 1, false, Color("6b4424"), SWING)
 	hazard.reparent(swing)
 	hazard.position = Vector2(0, 18)
-	if ResourceLoader.exists("res://assets/sprites/objects/spiked_swinging_log.png"):
+	if ResourceLoader.exists("res://assets/sprites/enemies_anim/swinging_log_anim.png"):
+		var spin := AnimatedSprite2D.new()
+		var frames := SpriteFrames.new()
+		frames.add_animation("swing")
+		frames.set_animation_speed("swing", 8.0)
+		frames.set_animation_loop("swing", true)
+		var sheet := load("res://assets/sprites/enemies_anim/swinging_log_anim.png") as Texture2D
+		for i in 4:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(i * 142, 0, 142, 100)
+			frames.add_frame("swing", atlas)
+		spin.sprite_frames = frames
+		spin.scale = Vector2(58.0 / 142.0, 36.0 / 100.0)
+		spin.play("swing")
+		swing.add_child(spin)
+		spin.position = Vector2(0, 18)
+	elif ResourceLoader.exists("res://assets/sprites/objects/spiked_swinging_log.png"):
 		var art := Sprite2D.new()
 		art.texture = load("res://assets/sprites/objects/spiked_swinging_log.png")
 		var tex := art.texture.get_size()

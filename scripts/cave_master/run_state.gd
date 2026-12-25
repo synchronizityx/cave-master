@@ -37,6 +37,12 @@ static var rift_all_played: bool = false
 static var in_rift: bool = false
 static var rift_peace: bool = false
 static var using_gamepad: bool = false
+static var fang_mult: float = 1.0
+static var score_mult: float = 1.0
+static var ronin: float = 0.0
+static var overclock: float = 0.0
+static var silicon: int = 0
+static var reveal_secrets: bool = false
 const RIFT_ALL_THRESHOLD := 3
 
 
@@ -67,6 +73,12 @@ static func begin_run() -> void:
 	rift_all_played = false
 	in_rift = false
 	rift_peace = false
+	fang_mult = 1.0
+	score_mult = 1.0
+	ronin = 0.0
+	overclock = 0.0
+	silicon = 0
+	reveal_secrets = false
 	run_active = true
 	var pack := pack_node()
 	if pack:
@@ -107,7 +119,7 @@ static func spawn_point(fallback: Vector2) -> Vector2:
 static func add_score(amount: int) -> void:
 	if amount == 0:
 		return
-	score = maxi(score + amount, 0)
+	score = maxi(score + int(round(float(amount) * score_mult)), 0)
 
 
 static func note_death() -> String:

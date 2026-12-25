@@ -50,6 +50,9 @@ var lava_spray: float = 0.0
 var was_on_floor: bool = false
 var hitstopping: bool = false
 var air_jump: bool = false
+var jumps_left: int = 0
+var plunging: bool = false
+var climbing: bool = false
 var slam_left: float = 0.0
 var breath_held: bool = false
 var carry_dir: int = 1
@@ -144,6 +147,13 @@ func _make_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
 	_fill_frames(frames, "")
 	_fill_frames(frames, "axe_")
+	_add_strip(frames, "somersault", ART_DIR + "player_somersault.png", 12.0, true)
+	_add_strip(frames, "plunge", ART_DIR + "player_plunge_attack.png", 12.0, false)
+	_add_strip(frames, "climb", ART_DIR + "player_climb.png", 8.0, true)
+	_add_strip(frames, "slide", ART_DIR + "player_slide.png", 10.0, true)
+	_add_strip(frames, "overhead_slam", ART_DIR + "player_overhead_slam.png", 12.0, false)
+	_add_strip(frames, "axe_spin", ART_DIR + "player_axe_spin.png", 12.0, false)
+	_add_strip(frames, "axe_crouch_chop", ART_DIR + "player_axe_crouch_chop.png", 10.0, false)
 	return frames
 
 
@@ -252,7 +262,7 @@ func _make_hitbox(kind: String, damage: int, latch: bool) -> Hitbox:
 
 func set_camera_limits(width: float, height: float) -> void:
 	camera.limit_left = 0
-	camera.limit_top = 0
+	camera.limit_top = -180
 	camera.limit_right = int(width)
 	if RunState.portrait:
 		camera.zoom = Vector2(2.15, 2.15)
@@ -303,7 +313,7 @@ func _physics_process(delta: float) -> void:
 		run_hold = 0.0
 	var pace := lerpf(walk_speed, sprint_speed, clampf(run_hold / 0.28, 0.0, 1.0))
 	var speed := pace * slow
-	if RunState.feather > 0.0:
+	if RunState.feather > 0.0 or RunState.overclock > 0.0:
 		speed *= 1.28
 	skidding = false
 	if sliding:
@@ -336,7 +346,7 @@ func _physics_process(delta: float) -> void:
 		_puff_dust(delta)
 		if dust_cd <= 0.0:
 			AudioHub.play_sfx("skid_slide.ogg", -6.0, 0.94, 1.06)
-	var climbing := _try_ladder(delta)
+	climbing = _try_ladder(delta)
 	_try_lever()
 
 	apply_gravity(delta)
@@ -354,17 +364,19 @@ func _physics_process(delta: float) -> void:
 		jump_buffer = 0.0
 		coyote = 0.0
 	elif jump_buffer > 0.0 and coyote > 0.0 and not ducking:
-		velocity.y = jump_velocity
+		velocity.y = jump_velocity * (1.08 if RunState.overclock > 0.0 else 1.0)
 		if absf(velocity.x) < walk_speed * 0.55 and carry_time > 0.0:
 			velocity.x = float(carry_dir) * maxf(absf(velocity.x), walk_speed)
 		coyote = 0.0
 		jump_buffer = 0.0
-		air_jump = RunState.feather > 0.0
+		jumps_left = 2 if (RunState.feather > 0.0 or RunState.overclock > 0.0) else 1
+		air_jump = jumps_left > 0
 		jumped.emit()
 		AudioHub.play_jump()
-	elif jump_buffer > 0.0 and air_jump and not is_on_floor() and not ducking:
+	elif jump_buffer > 0.0 and jumps_left > 0 and not is_on_floor() and not ducking:
 		velocity.y = jump_velocity * 0.92
-		air_jump = false
+		jumps_left -= 1
+		air_jump = jumps_left > 0
 		jump_buffer = 0.0
 		jumped.emit()
 		AudioHub.play_jump()
@@ -375,8 +387,12 @@ func _physics_process(delta: float) -> void:
 		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("interact"):
 			_pat_kid()
 	elif Input.is_action_just_pressed("attack") and cooldown <= 0.0 and RunState.club_in_hand:
-		if ducking and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
+		if not is_on_floor() and Input.is_action_pressed("duck"):
+			_plunge()
+		elif ducking and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
 			_slam()
+		elif not is_on_floor() and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
+			_spin()
 		else:
 			_swing()
 	elif not RunState.rift_peace and Input.is_action_just_pressed("throw_club") and cooldown <= 0.0 and RunState.club_in_hand:
@@ -389,7 +405,13 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and not was_on_floor:
 		land_left = 0.12
 		landed.emit()
+		if plunging:
+			_plunge_impact()
 	was_on_floor = is_on_floor()
+	if is_on_floor():
+		jumps_left = 0
+		air_jump = false
+		plunging = false
 	_update_anim()
 
 
@@ -424,8 +446,11 @@ func _swing() -> void:
 	cooldown = attack_cooldown
 	melee.reset_hits()
 	melee.monitoring = true
+	if RunState.ronin > 0.0:
+		melee.damage = maxi(melee.damage, 3)
 	attacked.emit()
 	AudioHub.play_attack()
+	FxKit.slash(get_parent(), global_position, facing)
 
 
 func _slam() -> void:
@@ -437,6 +462,39 @@ func _slam() -> void:
 	melee.damage = 3
 	attacked.emit()
 	AudioHub.play_attack()
+	FxKit.burst(get_parent(), global_position + Vector2(8 * facing, -4), "fx_stone_shard.png", 7)
+
+
+func _spin() -> void:
+	attack_left = 0.24
+	cooldown = attack_cooldown
+	melee.reset_hits()
+	melee.monitoring = true
+	melee.damage = 2
+	attacked.emit()
+	AudioHub.play_attack()
+	FxKit.slash(get_parent(), global_position, facing)
+
+
+func _plunge() -> void:
+	plunging = true
+	attack_left = 0.28
+	cooldown = attack_cooldown
+	velocity.y = maxf(velocity.y, 280.0)
+	melee.reset_hits()
+	melee.monitoring = true
+	melee.damage = 3
+	melee.position = Vector2(0, -4)
+	attacked.emit()
+	AudioHub.play_attack()
+
+
+func _plunge_impact() -> void:
+	plunging = false
+	shake = 0.16
+	FxKit.burst(get_parent(), global_position + Vector2(0, -2), "fx_dust_puff.png", 8)
+	FxKit.burst(get_parent(), global_position, "fx_stone_shard.png", 6)
+	_hitstop()
 
 
 func _throw_club() -> void:
@@ -448,9 +506,9 @@ func _throw_club() -> void:
 	AudioHub.play_throw()
 	var shot := Flyer.new()
 	shot.kind = "club"
-	shot.texture_path = "res://assets/sprites/player/player_club_projectile_single.png"
-	if RunState.weapon == "axe":
-		shot.texture_path = "res://assets/sprites/player/player_axe_projectile.png"
+	shot.texture_path = "res://assets/sprites/projectiles/thrown_club_spin.png"
+	if RunState.weapon == "axe" or RunState.weapon == "obsidian":
+		shot.texture_path = "res://assets/sprites/projectiles/thrown_axe_spin.png"
 	shot.recoverable = true
 	get_parent().add_child(shot)
 	shot.global_position = global_position + Vector2(10 * facing, -16)
@@ -464,14 +522,14 @@ func _throw_arrow() -> void:
 	if RunState.spears > 0:
 		RunState.spears -= 1
 		shot.kind = "spear"
-		shot.texture_path = "res://assets/sprites/items/bone_spear_pickup.png"
+		shot.texture_path = "res://assets/sprites/projectiles/bone_spear_flight.png"
 		shot.pierce = 2
 		thrown.emit("spear")
 		AudioHub.play_throw()
 	else:
 		RunState.arrows -= 1
 		shot.kind = "arrow"
-		shot.texture_path = "res://assets/world/arrow.png"
+		shot.texture_path = "res://assets/sprites/projectiles/flint_arrow.png"
 		thrown.emit("arrow")
 		AudioHub.play_sfx("club_whoosh.ogg", -3.0, 0.90, 1.10)
 	loadout_changed.emit()
@@ -480,6 +538,28 @@ func _throw_arrow() -> void:
 	shot.global_position = global_position + Vector2(12 * facing, -16)
 	if shot.velocity == Vector2.ZERO:
 		shot.launch(facing, 340.0 if shot.kind == "spear" else 280.0, 0.0)
+
+
+func throw_special(kind: String) -> void:
+	cooldown = arrow_cooldown
+	throw_left = 0.28
+	var shot := Flyer.new()
+	shot.kind = kind
+	shot.recoverable = false
+	match kind:
+		"knife":
+			shot.texture_path = "res://assets/sprites/projectiles/flint_knife_flight.png"
+		"sling":
+			shot.texture_path = "res://assets/sprites/projectiles/stone_sling_shot.png"
+		_:
+			shot.kind = "club"
+			shot.texture_path = "res://assets/sprites/projectiles/thrown_axe_spin.png"
+			shot.recoverable = true
+	thrown.emit(kind)
+	AudioHub.play_throw()
+	get_parent().add_child(shot)
+	shot.global_position = global_position + Vector2(12 * facing, -16)
+	shot.launch(facing, 300.0 if kind != "sling" else 260.0, -20.0 if kind == "sling" else 0.0)
 
 
 func _tick_lava(delta: float) -> void:
@@ -510,6 +590,10 @@ func _tick_boosts(delta: float) -> void:
 		RunState.shield = maxf(RunState.shield - delta, 0.0)
 	if RunState.feather > 0.0:
 		RunState.feather = maxf(RunState.feather - delta, 0.0)
+	if RunState.ronin > 0.0:
+		RunState.ronin = maxf(RunState.ronin - delta, 0.0)
+	if RunState.overclock > 0.0:
+		RunState.overclock = maxf(RunState.overclock - delta, 0.0)
 	if slam_left > 0.0:
 		slam_left -= delta
 		if slam_left <= 0.0:
@@ -547,16 +631,28 @@ func _update_anim() -> void:
 		next = "death"
 	elif stun > 0.0:
 		next = "knockback" if absf(velocity.x) > 20.0 else "hurt"
+	elif plunging:
+		next = "plunge"
 	elif slam_left > 0.0:
-		next = "slam"
+		next = "axe_crouch_chop" if anim.sprite_frames.has_animation("axe_crouch_chop") else "slam"
+	elif attack_left > 0.0 and not is_on_floor() and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
+		next = "axe_spin"
+	elif attack_left > 0.0 and RunState.weapon == "club":
+		next = "overhead_slam" if anim.sprite_frames.has_animation("overhead_slam") else "attack"
 	elif attack_left > 0.0:
 		next = "attack"
 	elif throw_left > 0.0:
 		next = "throw"
 	elif lava_spray > 0.0:
 		next = _breath_anim()
+	elif climbing:
+		next = "climb"
+	elif sliding:
+		next = "slide"
 	elif ducking:
 		next = "crouch"
+	elif not is_on_floor() and jumps_left < (2 if (RunState.feather > 0.0 or RunState.overclock > 0.0) else 1) and anim.sprite_frames.has_animation("somersault"):
+		next = "somersault"
 	elif not is_on_floor() and velocity.y < 0.0:
 		next = "jump"
 	elif not is_on_floor():
@@ -564,7 +660,7 @@ func _update_anim() -> void:
 	elif land_left > 0.0:
 		next = "land"
 	elif skidding:
-		next = "land"
+		next = "slide"
 	elif absf(velocity.x) > 12.0:
 		next = "run"
 	next = _anim_name(next)
@@ -605,7 +701,15 @@ func context_action(upper_half: bool = false) -> void:
 			velocity.x = float(carry_dir) * maxf(absf(velocity.x), walk_speed)
 		coyote = 0.0
 		jump_buffer = 0.0
-		air_jump = RunState.feather > 0.0
+		jumps_left = 2 if (RunState.feather > 0.0 or RunState.overclock > 0.0) else 1
+		air_jump = jumps_left > 0
+		jumped.emit()
+		AudioHub.play_jump()
+	elif jumps_left > 0 and not is_on_floor():
+		velocity.y = jump_velocity * 0.92
+		jumps_left -= 1
+		air_jump = jumps_left > 0
+		jump_buffer = 0.0
 		jumped.emit()
 		AudioHub.play_jump()
 
@@ -654,15 +758,7 @@ func _puff_dust(delta: float) -> void:
 	if dust_cd > 0.0:
 		return
 	dust_cd = 0.08
-	var puff := Polygon2D.new()
-	puff.polygon = PackedVector2Array([Vector2(-3, 0), Vector2(0, -3), Vector2(3, 0), Vector2(0, 2)])
-	puff.color = Color(0.82, 0.72, 0.48, 0.7)
-	puff.global_position = global_position + Vector2(-6.0 * float(facing), -2)
-	puff.z_index = 4
-	get_parent().add_child(puff)
-	var tween := puff.create_tween()
-	tween.tween_property(puff, "modulate:a", 0.0, 0.22)
-	tween.tween_callback(puff.queue_free)
+	FxKit.puff(get_parent(), global_position + Vector2(-6.0 * float(facing), -2), "fx_dust_puff.png", 14.0)
 
 
 func _try_ladder(delta: float) -> bool:

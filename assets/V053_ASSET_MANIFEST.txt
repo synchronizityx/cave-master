@@ -1,0 +1,116 @@
+======================================================================
+  CAVE MASTER v0.5.3 — BRONZE AGE SOVEREIGN EDITION ASSET MANIFEST
+======================================================================
+Total installed/extracted assets: 90
+
+[assets/sprites/bosses/] (6 files)
+  - assets/sprites/bosses/reptoid_agility_anim.png | 2142x130 | 7 frames (306x130/frame) | Reptoid Overlord agility & evasion: wall cling, dash, crouch, flip, kick, leap, perch, land (p.37)
+  - assets/sprites/bosses/reptoid_lance_anim.png | 1068x102 | 6 frames (178x102/frame) | Reptoid Overlord plasma-lance melee combo 6-frame strip (p.37)
+  - assets/sprites/bosses/reptoid_blades_anim.png | 1008x96 | 6 frames (168x96/frame) | Reptoid Overlord dual-blades rapid cross-slash 6-frame strip (p.37)
+  - assets/sprites/bosses/reptoid_biome_anim.png | 1670x86 | 5 frames (334x86/frame) | Reptoid Overlord biome attacks: acid/frost spit, lunge, slash, burrow, bomb (p.37)
+  - assets/sprites/bosses/reptoid_arcane_anim.png | 1460x102 | 5 frames (292x102/frame) | Reptoid Overlord arcane abilities: levitate, void bolt, shadow, serpent, mirror shield, smoke (p.37)
+  - assets/sprites/bosses/reptoid_damage_anim.png | 880x114 | 5 frames (176x114/frame) | Reptoid Overlord damage & defeat: stagger, kneel, collapse, shadow dissolve (p.37)
+
+[assets/sprites/enemies_anim/] (15 files)
+  - assets/sprites/enemies_anim/coiled_viper_anim.png | 1344x148 | 4 frames (336x148/frame) | Coiled viper 4-frame anim: coil, slither, strike, recoil (p.41)
+  - assets/sprites/enemies_anim/magma_crawler_anim.png | 896x152 | 4 frames (224x152/frame) | Magma crawler 4-frame anim: idle, charge, fireball spit, rubble death (p.41)
+  - assets/sprites/enemies_anim/cave_bat_anim.png | 800x148 | 4 frames (200x148/frame) | Cave bat 4-frame anim: flap, glide, swoop, crash (p.41)
+  - assets/sprites/enemies_anim/toxic_spitter_anim.png | 1440x136 | 5 frames (288x136/frame) | Toxic spitter beetle 5-frame anim: crawl, rear, charge, acid spit, death (p.41)
+  - assets/sprites/enemies_anim/frost_spider_anim.png | 2112x148 | 4 frames (528x148/frame) | Frost spider 5-frame anim: curl, walk, leap, frost blast, shatter (p.41)
+  - assets/sprites/enemies_anim/piranha_plant_anim.png | 576x118 | 4 frames (144x118/frame) | Jungle piranha plant 4-frame anim: closed, snap, lunge, submerged (p.40)
+  - assets/sprites/enemies_anim/mudskipper_anim.png | 832x100 | 4 frames (208x100/frame) | Spitting mudskipper 4-frame anim: idle, puff, mud spit, land (p.40)
+  - assets/sprites/enemies_anim/fire_salamander_anim.png | 720x122 | 4 frames (180x122/frame) | Fire salamander 4-frame anim: surf, leap, flame dash, ash burst (p.40)
+  - assets/sprites/enemies_anim/obsidian_imp_anim.png | 608x122 | 4 frames (152x122/frame) | Obsidian imp 4-frame anim: walk, hammer swing, guard, rubble death (p.40)
+  - assets/sprites/enemies_anim/yeti_ape_anim.png | 512x116 | 4 frames (128x116/frame) | Yeti-ape small 4-frame anim: stance, chest beat, ice smash, roar (p.40)
+  - assets/sprites/enemies_anim/frost_leech_anim.png | 616x116 | 4 frames (154x116/frame) | Frost leech slug 4-frame anim: slither, surge, toxic curl, glide (p.40)
+  - assets/sprites/enemies_anim/spore_mushroom_anim.png | 520x114 | 4 frames (130x114/frame) | Carnivorous spore-mushroom 4-frame anim: closed, bloom, spore burst, wilt (p.40)
+  - assets/sprites/enemies_anim/acid_ant_anim.png | 752x110 | 4 frames (188x110/frame) | Acid ant soldier 4-frame anim: march, bite, acid slash, curl (p.40)
+  - assets/sprites/enemies_anim/rolling_boulder_anim.png | 512x96 | 4 frames (128x96/frame) | Rolling spiked boulder trap 4-frame cyclical anim & spike burst (p.40)
+  - assets/sprites/enemies_anim/swinging_log_anim.png | 568x100 | 4 frames (142x100/frame) | Swinging spiked log trap 4-frame pendulum swing anim (p.40)
+
+[assets/sprites/fx/] (15 files)
+  - assets/sprites/fx/fx_flint_spark.png | 96x96 | 1 frame | Melee/flint hit impact spark burst (replaces untextured CPUParticles2D squares)
+  - assets/sprites/fx/fx_blade_slash.png | 128x128 | 1 frame | Curved club/axe/katana melee slash arc overlay
+  - assets/sprites/fx/fx_dust_puff.png | 72x72 | 1 frame | Hand-inked run/land/skid stone dust cloud (replaces Polygon2D diamond)
+  - assets/sprites/fx/fx_stone_shard.png | 64x64 | 1 frame | Jagged granite rock shard for boot crack & rock-smash debris (replaces ColorRect)
+  - assets/sprites/fx/fx_torch_ember.png | 64x64 | 1 frame | Glowing torch ember / fire spark particle
+  - assets/sprites/fx/fx_lava_droplet.png | 64x64 | 1 frame | Molten lava magma splash droplet particle
+  - assets/sprites/fx/fx_frost_shard.png | 64x64 | 1 frame | Crystalline glacial frost shard weather/impact particle
+  - assets/sprites/fx/fx_slime_splash.png | 72x72 | 1 frame | Toxic bubbling green slime/acid splash particle
+  - assets/sprites/fx/fx_enemy_shot_fire.png | 80x80 | 1 frame | Enemy blazing fireball projectile (replaces Polygon2D blob)
+  - assets/sprites/fx/fx_enemy_shot_ice.png | 80x80 | 1 frame | Enemy frozen ice-lance projectile (replaces Polygon2D blob)
+  - assets/sprites/fx/fx_enemy_shot_acid.png | 80x80 | 1 frame | Enemy toxic acid-glob projectile (replaces Polygon2D blob)
+  - assets/sprites/fx/fx_enemy_shot_energy.png | 80x80 | 1 frame | Enemy Reptoid arcane purple energy bolt (replaces Polygon2D blob)
+  - assets/sprites/fx/fx_rift_mote.png | 64x64 | 1 frame | Glowing purple-violet Time-Rift ambient particle spark/mote
+  - assets/sprites/fx/hud_heart_full.png | 64x64 | 1 frame | Carved prehistoric amber-crimson HUD heart (full HP pip, replaces ColorRect)
+  - assets/sprites/fx/hud_heart_empty.png | 64x64 | 1 frame | Hollowed cracked stone HUD heart socket (empty HP pip, replaces ColorRect)
+
+[assets/sprites/minibosses_anim/] (4 files)
+  - assets/sprites/minibosses_anim/lily_pad_trap_anim.png | 1110x158 | 5 frames (222x158/frame) | Giant Carnivorous Lily-Pad Trap miniboss 5-frame anim + vine/splash FX (p.40)
+  - assets/sprites/minibosses_anim/magma_goliath_anim.png | 1040x178 | 5 frames (208x178/frame) | Magma-Goliath Rock-Core Brute miniboss 5-frame anim + slam/rubble FX (p.40)
+  - assets/sprites/minibosses_anim/frost_wight_shaman_anim.png | 1060x194 | 5 frames (212x194/frame) | Frost-Wight Shaman Ice-Priest miniboss 5-frame anim + frost bolt/ice burst FX (p.40)
+  - assets/sprites/minibosses_anim/brood_mother_anim.png | 1110x190 | 5 frames (222x190/frame) | Brood-Mother Scavenger Acid Queen miniboss 5-frame anim + egg/acid FX (p.40)
+
+[assets/sprites/objects_pdf/] (16 files)
+  - assets/sprites/objects_pdf/l0_ancient_chest.png | 119x105 | 1 frame | Stage 1 ancient treasure chest prop (p.38)
+  - assets/sprites/objects_pdf/l0_sapling.png | 76x104 | 1 frame | Stage 1 forest sapling foliage prop (p.38)
+  - assets/sprites/objects_pdf/l1_water_pit.png | 170x70 | 1 frame | Stage 2 Jungle water pit hazard surface (p.38)
+  - assets/sprites/objects_pdf/l1_waterfall_segment.png | 185x238 | 1 frame | Stage 2 Jungle cascading waterfall tile segment (p.38)
+  - assets/sprites/objects_pdf/l1_palm_leaves.png | 147x130 | 1 frame | Stage 2 Jungle palm tree foliage prop (p.38)
+  - assets/sprites/objects_pdf/l2_magma_stream.png | 330x184 | 1 frame | Stage 3 Magma Caverns molten magma stream hazard (p.38)
+  - assets/sprites/objects_pdf/l2_magma_geyser.png | 160x170 | 1 frame | Stage 3 Magma Caverns rising magma geyser eruption (p.38)
+  - assets/sprites/objects_pdf/l2_obsidian_spikes.png | 208x184 | 1 frame | Stage 3 Magma Caverns obsidian lava-fall spike trap (p.38)
+  - assets/sprites/objects_pdf/l4_acid_pool.png | 202x213 | 1 frame | Stage 5 Toxic Hive bubbling green acid pool hazard (p.38)
+  - assets/sprites/objects_pdf/l4_acid_rocks.png | 185x207 | 1 frame | Stage 5 Toxic Hive acid-splattered rock cluster (p.38)
+  - assets/sprites/objects_pdf/l5_chains_pulleys.png | 160x215 | 1 frame | Stage 6 Abyssal Sanctum hanging arcane chains & pulleys (p.38)
+  - assets/sprites/objects_pdf/hazard_falling_boulder.png | 146x129 | 1 frame | Falling boulder trap with rubble fragments (p.38)
+  - assets/sprites/objects_pdf/hazard_pressure_plate.png | 125x124 | 1 frame | Trigger pressure plate / spring trap (p.38)
+  - assets/sprites/objects_pdf/hazard_flint_torch.png | 75x136 | 1 frame | Wall-mounted glowing flint torch prop (p.38)
+  - assets/sprites/objects_pdf/hazard_arrowhead_cache.png | 132x86 | 1 frame | Interactable wooden arrowhead ammo cache crate (p.38)
+  - assets/sprites/objects_pdf/hazard_secret_wall.png | 285x110 | 1 frame | Breakable / illusory secret wall section (p.38)
+
+[assets/sprites/player/] (7 files)
+  - assets/sprites/player/player_overhead_slam.png | 1980x156 | 3 frames (660x156/frame) | Pauj club overhead slam combo with impact sparks (p.35, 660x156/frame)
+  - assets/sprites/player/player_axe_crouch_chop.png | 1320x156 | 2 frames (660x156/frame) | Pauj low crouch-axe chop & ground smash (p.35, 660x156/frame)
+  - assets/sprites/player/player_slide.png | 1320x156 | 2 frames (660x156/frame) | Pauj low slide / skid-duck pose (p.35, 660x156/frame)
+  - assets/sprites/player/player_axe_spin.png | 1980x156 | 3 frames (660x156/frame) | Pauj whirlwind axe-spin attack with motion rings (p.35, 660x156/frame)
+  - assets/sprites/player/player_plunge_attack.png | 2640x156 | 4 frames (660x156/frame) | Pauj downward aerial plunge attack (4-frame generated strip, 660x156/frame)
+  - assets/sprites/player/player_somersault.png | 2640x156 | 4 frames (660x156/frame) | Pauj tucked mid-air somersault double/triple jump (4-frame generated strip, 660x156/frame)
+  - assets/sprites/player/player_climb.png | 2640x156 | 4 frames (660x156/frame) | Pauj ladder/vine/ledge vertical climb (4-frame generated strip, 660x156/frame)
+
+[assets/sprites/projectiles/] (6 files)
+  - assets/sprites/projectiles/flint_arrow.png | 64x24 | 1 frame | Pauj primary thrown flint arrowhead projectile (p.35/p.36 flint arrowhead)
+  - assets/sprites/projectiles/thrown_club_spin.png | 256x64 | 4 frames (64x64/frame) | 4-frame spinning thrown wooden club projectile (p.35)
+  - assets/sprites/projectiles/thrown_axe_spin.png | 256x64 | 4 frames (64x64/frame) | 4-frame spinning throwing stone axe projectile (p.36)
+  - assets/sprites/projectiles/bone_spear_flight.png | 128x18 | 1 frame | Dedicated horizontal in-flight bone-tipped spear projectile (p.36)
+  - assets/sprites/projectiles/flint_knife_flight.png | 72x22 | 1 frame | Horizontal in-flight flint throwing knife projectile (p.36)
+  - assets/sprites/projectiles/stone_sling_shot.png | 36x36 | 1 frame | Round river-stone sling projectile (p.36)
+
+[assets/sprites/rifts/cameos/] (5 files)
+  - assets/sprites/rifts/cameos/cameo_pyramids.png | 174x260 | 1 frame | Pyramids Time-Rift NPC duo: exasperated Pharaoh & architect pointing at crooked capstone
+  - assets/sprites/rifts/cameos/cameo_samurai.png | 324x240 | 1 frame | Samurai Time-Rift NPC duo: two caricatured samurai frozen mid-staredown with teacup & blossoms
+  - assets/sprites/rifts/cameos/cameo_future.png | 237x240 | 1 frame | Future Time-Rift NPC duo: bewildered chrome hover-droid & neon-visor citizen
+  - assets/sprites/rifts/cameos/cameo_datacenter.png | 178x260 | 1 frame | AI Datacenter Time-Rift NPC: frazzled IT tech with coffee beside blue-eyed monolith server rack
+  - assets/sprites/rifts/cameos/cameo_1999.png | 253x240 | 1 frame | 1999 Family Room Time-Rift NPC: Pauj's descendant hunched over beige CRT playing Cave Master (non-combat pat-on-back)
+
+[assets/sprites/rifts/relics/] (5 files)
+  - assets/sprites/rifts/relics/relic_flint_katana_scroll.png | 64x64 | 1 frame | Samurai Relic — Ronin Scroll: empowers melee with wide iaido shockwave slashes & +50% crit
+  - assets/sprites/rifts/relics/relic_blue_blink_chip.png | 64x64 | 1 frame | AI Datacenter Relic — Humming Silicon: reveals hidden secrets/cracked walls & auto-deflects next 3 enemy shots
+  - assets/sprites/rifts/relics/relic_crt_floppy.png | 64x64 | 1 frame | 1999 Family Room Relic — 1999 Save Disk: instant extra Heart/full heal + permanent +25% score multiplier
+  - assets/sprites/rifts/relics/relic_scarab_amulet.png | 64x64 | 1 frame | Pyramids Relic — Golden Scarab: grants temporary desert-sun invulnerability aura & doubles Fang drops
+  - assets/sprites/rifts/relics/relic_neon_battery.png | 64x64 | 1 frame | Future Relic — Overclock Cell: supercharges jump/sprint speed & zero-cooldown elemental breath
+
+[assets/sprites/tiles_pdf/] (10 files)
+  - assets/sprites/tiles_pdf/l0_grassy_dirt_tiles.png | 677x93 | 1 frame | Stage 1 Forest grassy dirt ground & slope tiles (p.38)
+  - assets/sprites/tiles_pdf/l0_muddy_path.png | 398x97 | 1 frame | Stage 1 Forest muddy path terrain strip (p.38)
+  - assets/sprites/tiles_pdf/l1_moss_stone_tiles.png | 222x219 | 1 frame | Stage 2 Jungle moss-covered stone tile block set (p.38)
+  - assets/sprites/tiles_pdf/l1_vine_ledges.png | 175x220 | 1 frame | Stage 2 Jungle vine-draped ledge tiles (p.38)
+  - assets/sprites/tiles_pdf/l2_obsidian_blocks.png | 128x165 | 1 frame | Stage 3 Magma Caverns obsidian wall/floor blocks (p.38)
+  - assets/sprites/tiles_pdf/l2_cracked_basalt.png | 235x169 | 1 frame | Stage 3 Magma Caverns cracked basalt ledges (p.38)
+  - assets/sprites/tiles_pdf/l3_glacial_ice_tiles.png | 389x234 | 1 frame | Stage 4 Pure Ice Cavern glacial ice tileset (p.38)
+  - assets/sprites/tiles_pdf/l3_slick_ice_chute.png | 107x228 | 1 frame | Stage 4 Pure Ice Cavern slick ice chute slide tile (p.38)
+  - assets/sprites/tiles_pdf/l4_chitin_tiles.png | 307x213 | 1 frame | Stage 5 Toxic Insectoid Hive chitin tile set (p.38)
+  - assets/sprites/tiles_pdf/l5_ancient_dark_stone_tiles.png | 307x224 | 1 frame | Stage 6 Abyssal Sanctum ancient carved dark stone tiles (p.38)
+
+[assets/world/] (1 files)
+  - assets/world/arrow.png | 64x24 | 1 frame | Replaces 16x8 placeholder res://assets/world/arrow.png with crisp flint arrowhead

@@ -17,8 +17,8 @@ func _ready() -> void:
 	level_height = 420.0
 	kill_y = 440.0
 	exit_open = false
-	ground_tex = load(STONE)
-	platform_tex = load(STONE)
+	ground_tex = load("res://assets/sprites/tiles_pdf/l3_glacial_ice_tiles.png")
+	platform_tex = load("res://assets/sprites/tiles_pdf/l3_glacial_ice_tiles.png")
 	panorama(3)
 	solid(0, 340, 300, 50, Color("8eb4c8"), STONE)
 	add_prop("crate", Vector2(118, 340))

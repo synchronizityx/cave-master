@@ -14,9 +14,9 @@ func _ready() -> void:
 	level_width = 6400.0
 	level_height = 270.0
 	kill_y = 300.0
-	ground_tex = load("res://assets/sprites/objects/stone_platform.png")
-	platform_tex = ground_tex
-	ground_art_visible = false
+	ground_tex = load("res://assets/sprites/tiles_pdf/l0_grassy_dirt_tiles.png")
+	platform_tex = load("res://assets/sprites/objects/stone_platform.png")
+	ground_art_visible = true
 	panorama(0)
 	solid(0, 220, 6400, 50, Color("c6a15a"))
 	solid(-20, 0, 20, 270, Color("8a7040"))

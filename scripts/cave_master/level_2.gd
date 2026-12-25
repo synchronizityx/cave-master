@@ -13,8 +13,8 @@ func _ready() -> void:
 	level_width = 7200.0
 	level_height = 270.0
 	kill_y = 290.0
-	ground_tex = load(STONE)
-	platform_tex = load(STONE)
+	ground_tex = load("res://assets/sprites/tiles_pdf/l2_obsidian_blocks.png")
+	platform_tex = load("res://assets/sprites/tiles_pdf/l2_cracked_basalt.png")
 	panorama(2)
 	solid(0, 220, 320, 50, Color("3a2420"), STONE)
 	solid(-20, 0, 20, 270, Color("2a1814"))
@@ -50,7 +50,7 @@ func _ready() -> void:
 	add_item(Vector2(980, 160), "charm")
 	add_prop("pod", Vector2(1320, 172))
 	add_prop("wall", Vector2(1388, 172))
-	add_item(Vector2(1410, 140), "obsidian")
+	add_item(Vector2(1340, 156), "obsidian")
 	var plate := add_prop("plate", Vector2(2280, 200))
 	plate.linked = bridge
 	add_prop("campfire", Vector2(3240, 220))

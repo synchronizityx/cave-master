@@ -5,7 +5,10 @@ var strike: float = 0.0
 
 
 func _ready() -> void:
-	build_sheet("res://assets/sprites/enemies/jungle_snake.png", Vector2(184, 104), 2, 6.0, 0.25, Vector2(26, 16), 2, 1)
+	if ResourceLoader.exists("res://assets/sprites/enemies_anim/coiled_viper_anim.png"):
+		build_sheet("res://assets/sprites/enemies_anim/coiled_viper_anim.png", Vector2(336, 148), 4, 7.0, 0.16, Vector2(26, 16), 2, 1)
+	else:
+		build_sheet("res://assets/sprites/enemies/jungle_snake.png", Vector2(184, 104), 2, 6.0, 0.25, Vector2(26, 16), 2, 1)
 	super()
 
 

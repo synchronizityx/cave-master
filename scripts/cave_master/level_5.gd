@@ -19,8 +19,8 @@ func _ready() -> void:
 	level_height = 420.0
 	kill_y = 440.0
 	exit_open = false
-	ground_tex = load(STONE)
-	platform_tex = load(STONE)
+	ground_tex = load("res://assets/sprites/tiles_pdf/l5_ancient_dark_stone_tiles.png")
+	platform_tex = load("res://assets/sprites/tiles_pdf/l5_ancient_dark_stone_tiles.png")
 	panorama(5)
 	solid(0, 340, 5600, 50, Color("2a2428"), STONE)
 	solid(-20, 0, 20, 420, Color("1a1418"))

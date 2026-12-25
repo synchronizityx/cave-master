@@ -18,6 +18,8 @@ func setup(id: String) -> void:
 	_backdrop()
 	_floor()
 	_beacon()
+	_cameo()
+	_relic()
 	if rift_id == "rift_datacenter":
 		_datacenter_gag()
 	elif rift_id == "rift_1999":
@@ -29,20 +31,30 @@ func _backdrop() -> void:
 	_parallax("res://assets/environments/rifts/%s_fg.png" % rift_id, 20, Vector2(1.15, 0.08))
 
 
-func _parallax(path: String, z: int, scroll: Vector2) -> void:
+func _parallax(path: String, z: int, _scroll: Vector2) -> void:
 	if not ResourceLoader.exists(path):
 		return
-	var layer := Parallax2D.new()
-	layer.z_index = z
-	layer.scroll_scale = scroll
-	layer.repeat_size = Vector2(480, 0)
-	layer.repeat_times = 3
-	var art := Sprite2D.new()
-	art.texture = load(path)
-	art.centered = false
-	art.scale = Vector2(0.25, 0.25)
-	layer.add_child(art)
-	add_child(layer)
+	# Room sits thousands of pixels right of the stage. Camera-based Parallax2D
+	# scroll shoved the 480-wide strips off-screen and left a silver void.
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return
+	for i in 2:
+		var art := Sprite2D.new()
+		art.texture = tex
+		art.centered = false
+		art.scale = Vector2(0.25, 0.25)
+		art.position = Vector2(float(i) * 480.0 - 20.0, -90.0)
+		art.z_index = z
+		add_child(art)
+	if z < 0:
+		var cap := Sprite2D.new()
+		cap.texture = tex
+		cap.centered = false
+		cap.scale = Vector2(0.25, 0.25)
+		cap.position = Vector2(-20.0, -360.0)
+		cap.z_index = z - 1
+		add_child(cap)
 
 
 func _floor() -> void:
@@ -72,7 +84,26 @@ func _floor() -> void:
 	right.shape = left_rect
 	wall_r.add_child(right)
 	add_child(wall_r)
-
+	var floor_path := "res://assets/sprites/tiles_pdf/l0_muddy_path.png"
+	match rift_id:
+		"rift_samurai":
+			floor_path = "res://assets/sprites/tiles_pdf/l1_moss_stone_tiles.png"
+		"rift_future", "rift_datacenter":
+			floor_path = "res://assets/sprites/tiles_pdf/l5_ancient_dark_stone_tiles.png"
+		"rift_1999":
+			floor_path = "res://assets/sprites/objects/wood_platform.png"
+	if ResourceLoader.exists(floor_path):
+		var floor_tex := load(floor_path) as Texture2D
+		if floor_tex:
+			var tile := Sprite2D.new()
+			tile.texture = floor_tex
+			tile.centered = false
+			tile.region_enabled = true
+			tile.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+			tile.region_rect = Rect2(0, 0, 520, 50)
+			tile.position = Vector2(-20, FLOOR_Y)
+			tile.z_index = 1
+			add_child(tile)
 
 func _beacon() -> void:
 	beacon = Area2D.new()
@@ -129,6 +160,70 @@ func _datacenter_gag() -> void:
 		AudioHub.play_voice("rift_bump.ogg")
 	)
 	add_child(zone)
+
+
+func _cameo() -> void:
+	var file := "cameo_pyramids.png"
+	var draw := Vector2(52, 78)
+	match rift_id:
+		"rift_samurai":
+			file = "cameo_samurai.png"
+			draw = Vector2(78, 58)
+		"rift_future":
+			file = "cameo_future.png"
+			draw = Vector2(62, 62)
+		"rift_datacenter":
+			file = "cameo_datacenter.png"
+			draw = Vector2(50, 74)
+		"rift_1999":
+			file = "cameo_1999.png"
+			draw = Vector2(64, 60)
+	var path := "res://assets/sprites/rifts/cameos/" + file
+	if not ResourceLoader.exists(path):
+		return
+	var art := Sprite2D.new()
+	art.name = "Cameo"
+	art.texture = load(path)
+	var tex := art.texture.get_size()
+	if tex.x > 0.0 and tex.y > 0.0:
+		art.scale = Vector2(draw.x / tex.x, draw.y / tex.y)
+	art.position = Vector2(168, FLOOR_Y - draw.y * 0.5)
+	art.z_index = 2
+	add_child(art)
+
+
+func _relic() -> void:
+	var relic_id := "scarab"
+	var file := "relic_scarab_amulet.png"
+	match rift_id:
+		"rift_samurai":
+			relic_id = "ronin"
+			file = "relic_flint_katana_scroll.png"
+		"rift_future":
+			relic_id = "overclock"
+			file = "relic_neon_battery.png"
+		"rift_datacenter":
+			relic_id = "silicon"
+			file = "relic_blue_blink_chip.png"
+		"rift_1999":
+			relic_id = "floppy"
+			file = "relic_crt_floppy.png"
+	var path := "res://assets/sprites/rifts/relics/" + file
+	if not ResourceLoader.exists(path):
+		return
+	var relic := RiftRelic.new()
+	relic.position = Vector2(300, FLOOR_Y)
+	add_child(relic)
+	relic.setup(relic_id, path)
+
+
+func _process(_delta: float) -> void:
+	var cameo := get_node_or_null("Cameo") as Sprite2D
+	if cameo:
+		if not cameo.has_meta("base_y"):
+			cameo.set_meta("base_y", cameo.position.y)
+		cameo.position.y = float(cameo.get_meta("base_y")) + sin(Time.get_ticks_msec() * 0.004) * 2.0
+		cameo.rotation = sin(Time.get_ticks_msec() * 0.002) * 0.03
 
 
 func _on_return(body: Node) -> void:

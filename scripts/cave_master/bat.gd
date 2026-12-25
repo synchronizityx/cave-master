@@ -6,7 +6,10 @@ var clock: float = 0.0
 
 
 func _ready() -> void:
-	build_sheet("res://assets/sprites/enemies/cave_bat.png", Vector2(144, 96), 2, 8.0, 0.25, Vector2(20, 14), 1, 1)
+	if ResourceLoader.exists("res://assets/sprites/enemies_anim/cave_bat_anim.png"):
+		build_sheet("res://assets/sprites/enemies_anim/cave_bat_anim.png", Vector2(200, 148), 4, 8.0, 0.18, Vector2(20, 14), 1, 1)
+	else:
+		build_sheet("res://assets/sprites/enemies/cave_bat.png", Vector2(144, 96), 2, 8.0, 0.25, Vector2(20, 14), 1, 1)
 	collision_mask = 0
 	super()
 	home = global_position

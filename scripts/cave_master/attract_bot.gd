@@ -21,7 +21,13 @@ func tick(pauj: Pauj, delta: float) -> void:
 	if pauj == null or not pauj.active or pauj.health.current <= 0:
 		return
 	if RunState.in_rift:
-		Input.action_press("move_right")
+		var relic := _pickup_near(pauj)
+		if relic:
+			_steer(1 if relic.global_position.x >= pauj.global_position.x else -1)
+		else:
+			_steer(1)
+		if pauj.is_on_floor() and _gap_ahead(pauj, 1):
+			_jump()
 		return
 	if jump_hold > 0.0:
 		jump_hold -= delta
@@ -50,7 +56,7 @@ func tick(pauj: Pauj, delta: float) -> void:
 	var plate := _nearby_plate(pauj)
 	if plate:
 		face = 1 if plate.global_position.x >= pos.x else -1
-	Input.action_press("move_right" if face > 0 else "move_left")
+	_steer(face)
 	if _should_duck(pauj, face):
 		Input.action_press("duck")
 	var dropping := _drop_ahead(pauj, face)
@@ -76,6 +82,23 @@ func tick(pauj: Pauj, delta: float) -> void:
 			attack_pulse = 0.24
 	if RunState.breath != "" and RunState.breath_charge > 0.4 and foe != null and absf(foe.global_position.x - pos.x) < 80.0:
 		Input.action_press("lava")
+	if foe != null and not pauj.is_on_floor() and foe.global_position.y > pos.y + 8.0 and absf(foe.global_position.x - pos.x) < 28.0:
+		Input.action_press("duck")
+		Input.action_press("attack")
+	var prize := _pickup_near(pauj)
+	if prize and (foe == null or absf(foe.global_position.x - pos.x) > 80.0):
+		_steer(1 if prize.global_position.x >= pos.x else -1)
+	if not RunState.club_in_hand:
+		var club := _lost_club(pauj)
+		if club and club.global_position.y <= pos.y + 48.0:
+			_steer(1 if club.global_position.x >= pos.x else -1)
+			if pauj.is_on_floor() and _gap_ahead(pauj, 1 if club.global_position.x >= pos.x else -1):
+				_jump()
+	if foe != null and absf(foe.global_position.x - pos.x) < 120.0:
+		Input.action_press("sprint")
+	if foe != null and absf(foe.global_position.x - pos.x) < 64.0 and attack_pulse <= 0.0:
+		Input.action_press("attack")
+		attack_pulse = 0.18
 
 
 func begin_score() -> void:
@@ -127,6 +150,15 @@ func stop() -> void:
 	score_done = false
 
 
+func _steer(face: int) -> void:
+	if face >= 0:
+		Input.action_release("move_left")
+		Input.action_press("move_right")
+	else:
+		Input.action_release("move_right")
+		Input.action_press("move_left")
+
+
 func _jump() -> void:
 	Input.action_press("jump")
 	jump_hold = 0.46
@@ -144,8 +176,8 @@ func _release_score() -> void:
 
 
 func _should_jump(pauj: Pauj, face: int) -> bool:
-	if not pauj.is_on_floor() and pauj.velocity.y > 40.0 and RunState.feather > 0.0:
-		return _gap_ahead(pauj, face)
+	if not pauj.is_on_floor() and pauj.velocity.y > 20.0 and pauj.jumps_left > 0:
+		return _gap_ahead(pauj, face) or _wall_ahead(pauj, face)
 	if not pauj.is_on_floor():
 		return false
 	if _breakable_ahead(pauj, face):
@@ -281,14 +313,14 @@ func _final_boss_show(pauj: Pauj, foe: Node2D, _delta: float) -> bool:
 	var away := "move_left" if dist > 0.0 else "move_right"
 	var rushing := foe is Critter and (foe as Critter).contact != null and (foe as Critter).contact.monitoring
 	if _shot_near(pauj) or (rushing and gap < 70.0):
-		Input.action_press(away)
+		_steer(-1 if dist > 0.0 else 1)
 		if pauj.is_on_floor():
 			_jump()
 		if gap < 52.0 and attack_pulse <= 0.0:
 			Input.action_press("attack")
 			attack_pulse = 0.18
 		return true
-	Input.action_press(toward)
+	_steer(1 if dist > 0.0 else -1)
 	if gap < 58.0 and attack_pulse <= 0.0:
 		Input.action_press("attack")
 		attack_pulse = 0.18
@@ -320,6 +352,30 @@ func _nearest_threat(pauj: Pauj) -> Node2D:
 		if dist < best_d:
 			best_d = dist
 			best = foe
+	return best
+
+
+func _lost_club(pauj: Pauj) -> Node2D:
+	var best: Node2D = null
+	var best_d := 9999.0
+	for node in pauj.get_parent().get_children():
+		if node is Flyer and ((node as Flyer).kind == "club" or (node as Flyer).kind == "axe"):
+			var dist := pauj.global_position.distance_to((node as Node2D).global_position)
+			if dist < best_d:
+				best_d = dist
+				best = node as Node2D
+	return best
+
+
+func _pickup_near(pauj: Pauj) -> Node2D:
+	var best: Node2D = null
+	var best_d := 90.0
+	for node in pauj.get_parent().get_children():
+		if node is Pickup or node is FangPickup or node is RiftRelic:
+			var dist := pauj.global_position.distance_to((node as Node2D).global_position)
+			if dist < best_d:
+				best_d = dist
+				best = node as Node2D
 	return best
 
 

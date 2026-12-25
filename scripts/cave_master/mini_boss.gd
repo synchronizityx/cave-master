@@ -22,7 +22,12 @@ func setup(boss_kind: String) -> void:
 
 func _ready() -> void:
 	_configure()
-	build_actor(art_path, body_size, 10, 1, 1, Vector2.ZERO, _fit_scale())
+	var strip := _anim_strip()
+	if strip.path != "" and ResourceLoader.exists(strip.path):
+		art_path = strip.path
+		build_sheet(strip.path, strip.cell, strip.frames, 7.0, _fit_scale(), body_size, 10, 1)
+	else:
+		build_actor(art_path, body_size, 10, 1, 1, Vector2.ZERO, _fit_scale())
 	super()
 	home = global_position
 	add_to_group("miniboss")
@@ -66,13 +71,32 @@ func _configure() -> void:
 			art_path = "res://assets/sprites/minibosses/giant_lilypad_trap.png"
 
 
+func _anim_strip() -> Dictionary:
+	match kind:
+		"giant_lilypad_trap":
+			return {"path": "res://assets/sprites/minibosses_anim/lily_pad_trap_anim.png", "cell": Vector2(222, 158), "frames": 5}
+		"magma_goliath":
+			return {"path": "res://assets/sprites/minibosses_anim/magma_goliath_anim.png", "cell": Vector2(208, 178), "frames": 5}
+		"frost_wight_shaman":
+			return {"path": "res://assets/sprites/minibosses_anim/frost_wight_shaman_anim.png", "cell": Vector2(212, 194), "frames": 5}
+		"brood_mother_scavenger":
+			return {"path": "res://assets/sprites/minibosses_anim/brood_mother_anim.png", "cell": Vector2(222, 190), "frames": 5}
+		"yeti_brute":
+			return {"path": "res://assets/sprites/enemies_anim/yeti_ape_anim.png", "cell": Vector2(128, 116), "frames": 4}
+		"reptoid_master_lance":
+			return {"path": "res://assets/sprites/bosses/reptoid_lance_anim.png", "cell": Vector2(178, 102), "frames": 6}
+		_:
+			return {"path": "", "cell": Vector2.ZERO, "frames": 1}
+
+
 func _fit_scale() -> float:
 	if not ResourceLoader.exists(art_path):
 		return 0.28
 	var tex := load(art_path) as Texture2D
 	if tex == null:
 		return 0.28
-	var size := tex.get_size()
+	var strip := _anim_strip()
+	var size: Vector2 = strip.cell if strip.path == art_path else tex.get_size()
 	if size.x <= 0.0 or size.y <= 0.0:
 		return 0.28
 	return minf(body_size.x / size.x, body_size.y / size.y) * 1.2

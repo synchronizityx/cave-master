@@ -80,7 +80,7 @@ func solid(x: float, y: float, w: float, h: float, color: Color, prop_path: Stri
 		poly.visible = false
 	if prop_path != "" and ResourceLoader.exists(prop_path):
 		poly.visible = false
-		var tiled := prop_path.ends_with("stone_platform.png") or wood
+		var tiled := prop_path.ends_with("stone_platform.png") or wood or prop_path.contains("/tiles_pdf/")
 		var prop := Sprite2D.new()
 		prop.texture = load(prop_path)
 		var tex_size := prop.texture.get_size()
@@ -157,6 +157,7 @@ func painted_backdrop(bg_path: String, fg_path: String, bg_scroll: Vector2 = Vec
 
 
 func panorama(stage: int) -> void:
+	_add_sky_cap(stage)
 	if RunState.portrait and (OS.has_feature("web") or OS.has_feature("mobile_tester")):
 		_add_portrait_extension(stage)
 	painted_backdrop(
@@ -164,6 +165,41 @@ func panorama(stage: int) -> void:
 		"res://assets/environments/level%d_fg.png" % stage
 	)
 	add_weather(stage)
+
+
+func _add_sky_cap(stage: int) -> void:
+	var path := "res://assets/environments/level%d_bg.png" % stage
+	if not ResourceLoader.exists(path):
+		return
+	var tex := load(path) as Texture2D
+	if tex == null:
+		return
+	var wash := Polygon2D.new()
+	wash.polygon = PackedVector2Array([
+		Vector2(-80, -280), Vector2(level_width + 80, -280),
+		Vector2(level_width + 80, level_height + 80), Vector2(-80, level_height + 80)
+	])
+	wash.color = Color(0.14, 0.12, 0.11, 1)
+	wash.z_index = -60
+	add_child(wash)
+	var tiles := int(ceil((level_width + 160.0) / 480.0)) + 1
+	for i in tiles:
+		var art := Sprite2D.new()
+		art.texture = tex
+		art.centered = false
+		art.scale = Vector2(0.25, 0.25)
+		art.position = Vector2(float(i) * 480.0 - 80.0, -270.0)
+		art.z_index = -55
+		add_child(art)
+		sky_bits.append(art)
+		var high := Sprite2D.new()
+		high.texture = tex
+		high.centered = false
+		high.scale = Vector2(0.25, 0.25)
+		high.position = Vector2(float(i) * 480.0 - 80.0, -540.0)
+		high.z_index = -56
+		add_child(high)
+		sky_bits.append(high)
 
 
 func _add_portrait_extension(stage: int) -> void:
@@ -179,6 +215,7 @@ func _add_portrait_extension(stage: int) -> void:
 		art.scale = Vector2(sx, sx)
 	art.position = Vector2(0, -220)
 	art.z_index = -50
+	art.visible = true
 	add_child(art)
 	portrait_ext = art
 
@@ -283,6 +320,7 @@ func spawn_pauj(at: Vector2) -> void:
 	pauj = Pauj.new()
 	pauj.position = RunState.spawn_point(at)
 	add_child(pauj)
+	_snap_to_ground(pauj)
 	pauj.set_camera_limits(level_width, level_height)
 	pauj.died.connect(func() -> void: failed.emit())
 
@@ -317,13 +355,18 @@ func add_item(at: Vector2, kind: String, amount: float = 1.0) -> void:
 	var item := Pickup.new()
 	item.position = at
 	add_child(item)
-	item.call_deferred("setup", kind, amount, "res://assets/sprites/items/" + file)
+	var tex_path := "res://assets/sprites/items/" + file
+	if not ResourceLoader.exists(tex_path):
+		tex_path = PackHub.hub().icon_path(kind) if PackHub.hub() else tex_path
+	item.call_deferred("setup", kind, amount, tex_path)
+	call_deferred("_snap_pickup", item)
 
 
 func add_prop(kind: String, floor_at: Vector2) -> WorldProp:
 	var prop := WorldProp.new()
 	add_child(prop)
 	prop.setup(kind, floor_at)
+	call_deferred("_snap_to_ground", prop)
 	return prop
 
 
@@ -340,7 +383,8 @@ func drop_fangs(at: Vector2, amount: int) -> void:
 	var coin := FangPickup.new()
 	coin.position = at
 	add_child(coin)
-	coin.call_deferred("setup", amount)
+	coin.call_deferred("setup", int(round(float(amount) * RunState.fang_mult)))
+	call_deferred("_snap_pickup", coin)
 
 
 func note_combo(at: Vector2, text: String) -> void:
@@ -368,22 +412,14 @@ func popup(at: Vector2, text: String) -> void:
 
 
 func burst(at: Vector2, color: Color) -> void:
-	var bits := CPUParticles2D.new()
-	bits.emitting = true
-	bits.one_shot = true
-	bits.amount = 10
-	bits.lifetime = 0.35
-	bits.explosiveness = 0.9
-	bits.direction = Vector2(0, -1)
-	bits.spread = 180.0
-	bits.initial_velocity_min = 20.0
-	bits.initial_velocity_max = 54.0
-	bits.gravity = Vector2(0, 80)
-	bits.color = color
-	bits.position = at
-	bits.z_index = 11
-	add_child(bits)
-	get_tree().create_timer(0.5).timeout.connect(bits.queue_free)
+	var sprite := "fx_flint_spark.png"
+	if color.g > 0.7 and color.r < 0.7:
+		sprite = "fx_slime_splash.png"
+	elif color.b > 0.7:
+		sprite = "fx_frost_shard.png"
+	elif color.r > 0.8 and color.g < 0.55:
+		sprite = "fx_lava_droplet.png"
+	FxKit.burst(self, at, sprite, 10, color)
 
 
 func leave_handprint(at: Vector2, three_finger: bool) -> void:
@@ -421,6 +457,7 @@ func add_pickup(at: Vector2, kind: String, amount: float, texture_path: String) 
 	item.position = at
 	add_child(item)
 	item.setup(kind, amount, texture_path)
+	call_deferred("_snap_pickup", item)
 
 
 func add_hazard(at: Vector2, size: Vector2, damage: int, kill: bool, color: Color, texture_path: String = "") -> Hazard:
@@ -474,7 +511,9 @@ func _on_exit(body: Node) -> void:
 
 func _process(_delta: float) -> void:
 	if portrait_ext:
-		portrait_ext.visible = false
+		portrait_ext.visible = RunState.portrait and (OS.has_feature("web") or OS.has_feature("mobile_tester"))
+		if pauj and pauj.camera:
+			portrait_ext.position.x = pauj.camera.get_screen_center_position().x - 240.0
 	if pauj and pauj.camera and not portrait_bits.is_empty():
 		var cam := pauj.camera.get_screen_center_position()
 		for bit in portrait_bits:
@@ -503,9 +542,12 @@ func _physics_process(delta: float) -> void:
 			node.queue_free()
 	if pauj and pauj.is_on_floor() and pauj.health.current > 0:
 		attract_safe = pauj.global_position
+	if pauj:
+		_water_drag()
+		_reveal_secrets()
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
 		if RunState.attract and attract_safe != Vector2.ZERO:
-			pauj.global_position = attract_safe + Vector2(-42, 0)
+			pauj.global_position = attract_safe
 			pauj.velocity = Vector2.ZERO
 			Input.action_release("jump")
 		else:
@@ -586,6 +628,11 @@ func add_weather(stage: int) -> void:
 			bits.gravity = Vector2(0, -8)
 			bits.color = Color(0.55, 0.4, 0.85, 0.4)
 			bits.position = Vector2(240, 200)
+	var weather_tex := FxKit.weather_tex(stage)
+	if weather_tex:
+		bits.texture = weather_tex
+		bits.scale_amount_min = 0.16
+		bits.scale_amount_max = 0.28
 	add_child(bits)
 	var follow := bits
 	set_meta("weather", follow)
@@ -601,17 +648,42 @@ func add_foe(kind: String, at: Vector2) -> StageFoe:
 	return foe
 
 
-func _snap_to_ground(body: Node2D) -> void:
+func _floor_hit(from: Vector2, to: Vector2) -> Dictionary:
 	var space := get_world_2d().direct_space_state
-	var from := body.global_position + Vector2(0, -8)
-	var to := body.global_position + Vector2(0, 48)
-	var hit := space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+	var exclude: Array[RID] = []
+	for _i in 8:
+		var query := PhysicsRayQueryParameters2D.create(from, to, 1)
+		query.exclude = exclude
+		var hit := space.intersect_ray(query)
+		if hit.is_empty():
+			return {}
+		var col := hit.collider as Node
+		if col != null and (col == self or is_ancestor_of(col)):
+			return hit
+		exclude.append(hit.rid)
+	return {}
+
+
+func _snap_to_ground(body: Node2D) -> void:
+	if body == null or not is_instance_valid(body):
+		return
+	var hit := _floor_hit(body.global_position + Vector2(0, -8), body.global_position + Vector2(0, 48))
 	if hit.is_empty():
-		from = body.global_position + Vector2(0, -28)
-		to = body.global_position + Vector2(0, 80)
-		hit = space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+		hit = _floor_hit(body.global_position + Vector2(0, -28), body.global_position + Vector2(0, 80))
 	if not hit.is_empty():
 		body.global_position.y = float(hit.position.y) - 1.0
+
+
+func _snap_pickup(body: Node2D) -> void:
+	if body == null or not is_instance_valid(body):
+		return
+	for dx in [0.0, -14.0, 14.0, -28.0, 28.0]:
+		for reach in [96.0, 160.0, 260.0]:
+			var hit := _floor_hit(body.global_position + Vector2(dx, -120), body.global_position + Vector2(dx, reach))
+			if not hit.is_empty():
+				body.global_position.x += dx
+				body.global_position.y = float(hit.position.y) - 10.0
+				return
 
 
 func add_miniboss(kind: String, at: Vector2) -> MiniBoss:
@@ -632,6 +704,8 @@ func add_fauna(kind: String, at: Vector2) -> void:
 	var critter := AmbientFauna.new()
 	add_child(critter)
 	critter.setup(kind, at)
+	if kind != "spectral_serpent":
+		call_deferred("_snap_to_ground", critter)
 
 
 func add_trap(kind: String, at: Vector2) -> StageTrap:
@@ -671,7 +745,7 @@ func enter_rift(rift_id: String, from: Vector2) -> void:
 	if pauj.camera:
 		pauj.camera.limit_left = int(rift_room.position.x)
 		pauj.camera.limit_right = int(rift_room.position.x + 480.0)
-		pauj.camera.limit_top = 0
+		pauj.camera.limit_top = -180
 		pauj.camera.limit_bottom = 270
 	var voice := rift_room.voice_file()
 	if voice != "":
@@ -736,6 +810,7 @@ func _show_stage_after_rift() -> void:
 
 
 func dress_stage(stage: int) -> void:
+	_dress_pdf(stage)
 	match stage:
 		0:
 			add_decor("res://assets/sprites/objects/ancient_tree_gnarled.png", Vector2(120, 220), Vector2(46, 58), -3)
@@ -818,3 +893,133 @@ func dress_stage(stage: int) -> void:
 			add_miniboss("reptoid_master_lance", Vector2(1500, 339))
 			solid(980, 280, 80, 16, Color("3a3438"), "res://assets/sprites/objects/floating_stone_platform.png")
 			add_trap("spike_pit", Vector2(400, 340))
+
+
+func _dress_pdf(stage: int) -> void:
+	match stage:
+		0:
+			add_decor("res://assets/sprites/objects_pdf/l0_sapling.png", Vector2(420, 220), Vector2(18, 26), -2)
+			add_decor("res://assets/sprites/objects_pdf/hazard_flint_torch.png", Vector2(1540, 220), Vector2(14, 26), -1)
+			add_item(Vector2(720, 206), "hatchet")
+			add_item(Vector2(1410, 206), "simple_torch")
+			_zip_line(Vector2(1760, 150), Vector2(1960, 188))
+			solid(980, 168, 80, 16, Color("6b4424"), "res://assets/sprites/objects/wood_platform.png")
+			solid(1180, 220, 70, 16, Color("c6a15a"))
+		1:
+			add_decor("res://assets/sprites/objects_pdf/l1_waterfall_segment.png", Vector2(620, 300), Vector2(36, 48), -2)
+			add_hazard(Vector2(900, 512), Vector2(48, 16), 1, false, Color("3a6a88"), "res://assets/sprites/objects_pdf/l1_water_pit.png")
+			add_decor("res://assets/sprites/objects_pdf/l1_palm_leaves.png", Vector2(1180, 520), Vector2(28, 24), -2)
+			add_item(Vector2(540, 506), "flint_spear")
+			add_item(Vector2(1320, 506), "water_gourd")
+			_burn_barrier(Vector2(1540, 500), Vector2(36, 28))
+		2:
+			add_hazard(Vector2(1180, 214), Vector2(64, 14), 1, false, Color("c44a18"), "res://assets/sprites/objects_pdf/l2_magma_stream.png")
+			add_hazard(Vector2(1880, 200), Vector2(28, 36), 1, false, Color("e06020"), "res://assets/sprites/objects_pdf/l2_magma_geyser.png")
+			add_hazard(Vector2(2460, 206), Vector2(40, 22), 1, true, Color("2a2228"), "res://assets/sprites/objects_pdf/l2_obsidian_spikes.png")
+			add_item(Vector2(740, 206), "throwing_axe")
+			add_item(Vector2(3010, 206), "obsidian_spear")
+			_updraft(Vector2(1680, 180))
+			solid(1540, 132, 90, 16, Color("4a3028"), "res://assets/sprites/tiles_pdf/l2_cracked_basalt.png")
+		3:
+			add_decor("res://assets/sprites/tiles_pdf/l3_slick_ice_chute.png", Vector2(1320, 340), Vector2(22, 40), -1)
+			add_item(Vector2(590, 244), "purified_water")
+			add_item(Vector2(2100, 326), "frosted_bone_mask")
+			_slide_chute(Vector2(1280, 300), Vector2(1480, 340))
+		4:
+			add_hazard(Vector2(980, 328), Vector2(44, 18), 1, false, Color("6aaa30"), "res://assets/sprites/objects_pdf/l4_acid_pool.png")
+			add_decor("res://assets/sprites/objects_pdf/l4_acid_rocks.png", Vector2(1760, 340), Vector2(28, 30), -2)
+			add_item(Vector2(860, 326), "poisoned_dart_tip")
+			add_item(Vector2(2220, 326), "herb_pouch")
+			_burn_barrier(Vector2(1420, 320), Vector2(34, 26))
+			add_foe("spore_mushroom", Vector2(1880, 339))
+		_:
+			add_decor("res://assets/sprites/objects_pdf/l5_chains_pulleys.png", Vector2(880, 340), Vector2(24, 34), -1)
+			add_smash(Vector2(1240, 318), Vector2(40, 22), "res://assets/sprites/objects_pdf/hazard_secret_wall.png", ["obsidian", "axe"], Color("3a3438"))
+			add_decor("res://assets/sprites/objects_pdf/hazard_pressure_plate.png", Vector2(1560, 340), Vector2(22, 10), 1)
+			add_hazard(Vector2(1880, 80), Vector2(22, 22), 1, false, Color("6a6058"), "res://assets/sprites/objects_pdf/hazard_falling_boulder.png")
+			add_item(Vector2(700, 326), "flint_throwing_knife")
+			add_item(Vector2(1720, 326), "ancestral_skull_relic")
+			add_pickup(Vector2(1980, 326), "arrow_cache", 6, "res://assets/sprites/objects_pdf/hazard_arrowhead_cache.png")
+			solid(2100, 250, 90, 16, Color("3a3438"), "res://assets/sprites/objects/floating_stone_platform.png")
+			add_foe("spore_mushroom", Vector2(1680, 339))
+
+
+func _zip_line(from: Vector2, to: Vector2) -> void:
+	var zone := Area2D.new()
+	zone.position = (from + to) * 0.5
+	zone.collision_mask = 2
+	zone.monitorable = false
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(absf(to.x - from.x), 18)
+	shape.shape = rect
+	zone.add_child(shape)
+	add_child(zone)
+	zone.body_entered.connect(func(body: Node) -> void:
+		if body is Pauj:
+			(body as Pauj).velocity = (to - from).normalized() * 180.0
+	)
+
+
+func _updraft(at: Vector2) -> void:
+	var zone := Area2D.new()
+	zone.position = at
+	zone.collision_mask = 2
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(28, 70)
+	shape.shape = rect
+	zone.add_child(shape)
+	add_child(zone)
+	zone.body_entered.connect(func(body: Node) -> void:
+		if body is Pauj:
+			(body as Pauj).velocity.y = -260.0
+	)
+	FxKit.burst(self, at, "fx_lava_droplet.png", 4)
+
+
+func _burn_barrier(at: Vector2, size: Vector2) -> void:
+	add_smash(at, size, "res://assets/sprites/objects/toxic_brambles.png", ["fire", "lava", "club", "axe", "obsidian"], Color("3a5a28"))
+
+
+func _slide_chute(from: Vector2, to: Vector2) -> void:
+	solid(from.x, from.y, to.x - from.x, 16, Color("9ad0e8"), "res://assets/sprites/tiles_pdf/l3_slick_ice_chute.png")
+	var zone := Area2D.new()
+	zone.position = (from + to) * 0.5
+	zone.collision_mask = 2
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(absf(to.x - from.x), 20)
+	shape.shape = rect
+	zone.add_child(shape)
+	add_child(zone)
+	zone.body_entered.connect(func(body: Node) -> void:
+		if body is Pauj:
+			(body as Pauj).on_ice = true
+			(body as Pauj).velocity.x = 160.0
+	)
+
+
+func _water_drag() -> void:
+	if pauj == null:
+		return
+	for node in get_children():
+		if not (node is Hazard):
+			continue
+		var hazard := node as Hazard
+		if hazard.sprite == null or hazard.sprite.texture == null:
+			continue
+		var path := str(hazard.sprite.texture.resource_path)
+		if not path.ends_with("l1_water_pit.png"):
+			continue
+		if absf(pauj.global_position.x - hazard.global_position.x) < 28.0 and absf(pauj.global_position.y - hazard.global_position.y) < 22.0:
+			pauj.velocity.x *= 0.72
+			pauj.slow = minf(pauj.slow, 0.62)
+
+
+func _reveal_secrets() -> void:
+	if not RunState.reveal_secrets:
+		return
+	for node in get_tree().get_nodes_in_group("smashable"):
+		if node is CanvasItem:
+			(node as CanvasItem).modulate = Color(1.25, 1.15, 0.7)

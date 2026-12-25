@@ -5,7 +5,10 @@ var snap: float = 0.0
 
 
 func _ready() -> void:
-	build_actor("res://assets/sprites/enemies/maneater_plant.png", Vector2(22, 32), 3, 1, 1, Vector2.ZERO, 0.18)
+	if ResourceLoader.exists("res://assets/sprites/enemies_anim/piranha_plant_anim.png"):
+		build_sheet("res://assets/sprites/enemies_anim/piranha_plant_anim.png", Vector2(144, 118), 4, 7.0, 0.22, Vector2(22, 32), 3, 1)
+	else:
+		build_actor("res://assets/sprites/enemies/maneater_plant.png", Vector2(22, 32), 3, 1, 1, Vector2.ZERO, 0.18)
 	super()
 
 

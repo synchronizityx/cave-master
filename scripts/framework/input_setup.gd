@@ -22,6 +22,7 @@ func _ready() -> void:
 	_bind("inventory", [KEY_TAB, KEY_I])
 	_bind("interact", [KEY_E, KEY_F])
 	_bind("continue_game", [KEY_C])
+	_bind("screenshot", [KEY_F12])
 	_bind("confirm", [KEY_ENTER, KEY_SPACE])
 	_bind("hotbar_1", [KEY_1])
 	_bind("hotbar_2", [KEY_2])

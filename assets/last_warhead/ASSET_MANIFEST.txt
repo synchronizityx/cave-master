@@ -1,0 +1,11 @@
+LAST WARHEAD // RGN STUDIOZ
+Recovered from the Dec 25 QA preview sheet. Pure grayscale.
+
+bg_foggy_space.png          foggy starfield + map composite used as the drifting backdrop
+world_map_overlay.png       landmass overlay, transparent oceans
+paddle_pong.png             clean Pong deflector
+paddle_16bit.png            armored 16-bit deflector
+silo_states.png             4 frames: Pong block, closed silo, warhead rising, disarmed crater
+warhead_sprites.png         4 frames: square blip, pixel warhead, disarm spark, debris
+mushroom_finale.png         4 frames: flash, stem, full cloud, ash haze
+rgn_studioz_logo.png        deadpan monochrome studio card

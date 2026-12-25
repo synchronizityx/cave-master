@@ -25,18 +25,15 @@ func launch(dir: Vector2, speed: float, shot_tint: Color, shot_damage: int = 1) 
 	circle.radius = 5.0
 	shape.shape = circle
 	add_child(shape)
-	var glow := Polygon2D.new()
-	glow.polygon = PackedVector2Array([
-		Vector2(-5, 0), Vector2(0, -5), Vector2(5, 0), Vector2(0, 5)
-	])
-	glow.color = tint
-	add_child(glow)
-	var core := Polygon2D.new()
-	core.polygon = PackedVector2Array([
-		Vector2(-2, 0), Vector2(0, -2), Vector2(2, 0), Vector2(0, 2)
-	])
-	core.color = Color(1, 1, 1, 0.9)
-	add_child(core)
+	var texture := FxKit.shot_tex(tint)
+	if texture:
+		var art := Sprite2D.new()
+		art.texture = texture
+		var size := texture.get_size()
+		if size.x > 0.0:
+			art.scale = Vector2(14.0 / size.x, 14.0 / size.y)
+		art.flip_h = velocity.x < 0.0
+		add_child(art)
 	body_entered.connect(_on_body)
 	area_entered.connect(_on_area)
 
@@ -44,7 +41,7 @@ func launch(dir: Vector2, speed: float, shot_tint: Color, shot_damage: int = 1) 
 func _physics_process(delta: float) -> void:
 	position += velocity * delta
 	life -= delta
-	rotation += 8.0 * delta
+	rotation = velocity.angle()
 	if life <= 0.0:
 		queue_free()
 
@@ -52,6 +49,8 @@ func _physics_process(delta: float) -> void:
 func deflect(dir: int) -> void:
 	if not deflectable or from_player:
 		return
+	if RunState.silicon > 0:
+		RunState.silicon -= 1
 	from_player = true
 	collision_mask = 4 + 64
 	velocity = Vector2(160.0 * float(dir), -20.0)
@@ -70,6 +69,9 @@ func _on_body(body: Node) -> void:
 			queue_free()
 		return
 	if body is Pauj:
+		if RunState.silicon > 0:
+			deflect(1 if velocity.x < 0.0 else -1)
+			return
 		(body as Pauj).hurtbox.receive_hit(damage, Vector2(signf(velocity.x) * 80.0, -50.0))
 		queue_free()
 

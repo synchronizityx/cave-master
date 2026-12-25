@@ -52,6 +52,74 @@ const CATALOG := {
 	"fossilized_ammonite": {"name": "Ammonite", "cat": "treasure", "icon": "icon_fossilized_ammonite.png", "stack": 99, "sell": 20, "use": "", "tip": "Fossil. Sell at campfire."},
 	"gemstone": {"name": "Gemstone", "cat": "treasure", "icon": "icon_gemstone.png", "stack": 99, "sell": 30, "use": "", "tip": "Bright cave gem."},
 	"ancient_bone": {"name": "Ancient Bone", "cat": "treasure", "icon": "icon_ancient_bone.png", "stack": 99, "sell": 12, "use": "", "tip": "Old bone relic."},
+	"knotted_wooden_club": {"name": "Knotted Club", "cat": "weapon", "icon": "icon_knotted_wooden_club.png", "stack": 1, "sell": 8, "use": "equip_club", "tip": "Heavier wooden club."},
+	"root_stock_club": {"name": "Root Club", "cat": "weapon", "icon": "icon_root_stock_club.png", "stack": 1, "sell": 7, "use": "equip_club", "tip": "Gnarled root stock."},
+	"stone_headed_maul": {"name": "Stone Maul", "cat": "weapon", "icon": "icon_stone_headed_maul.png", "stack": 1, "sell": 16, "use": "equip_club", "tip": "Slow maul. Breaks crates."},
+	"hand_axe_head": {"name": "Axe Head", "cat": "material", "icon": "icon_hand_axe_head.png", "stack": 99, "sell": 5, "use": "", "tip": "Haft this into an axe."},
+	"flint_hand_axe": {"name": "Flint Hand Axe", "cat": "weapon", "icon": "icon_flint_hand_axe.png", "stack": 1, "sell": 14, "use": "equip_axe", "tip": "Light chopping axe."},
+	"hatchet": {"name": "Hatchet", "cat": "weapon", "icon": "icon_hatchet.png", "stack": 1, "sell": 15, "use": "equip_axe", "tip": "Trail hatchet."},
+	"double_bitted_stone_axe": {"name": "Double Axe", "cat": "weapon", "icon": "icon_double_bitted_stone_axe.png", "stack": 1, "sell": 32, "use": "equip_axe", "tip": "Two cutting faces."},
+	"jade_celt_axe": {"name": "Jade Celt", "cat": "weapon", "icon": "icon_jade_celt_axe.png", "stack": 1, "sell": 34, "use": "equip_axe", "tip": "Polished jade axe."},
+	"throwing_axe": {"name": "Throwing Axe", "cat": "ammo", "icon": "icon_throwing_axe.png", "stack": 99, "sell": 4, "use": "throw_axe", "tip": "Spinning thrown axe."},
+	"flint_spear": {"name": "Flint Spear", "cat": "ammo", "icon": "icon_flint_spear.png", "stack": 99, "sell": 4, "use": "spear", "tip": "Flint-tipped spear."},
+	"obsidian_spear": {"name": "Obsidian Spear", "cat": "ammo", "icon": "icon_obsidian_spear.png", "stack": 99, "sell": 6, "use": "spear", "tip": "Glass-edged spear."},
+	"fire_hardened_spear": {"name": "Fire Spear", "cat": "ammo", "icon": "icon_fire_hardened_spear.png", "stack": 99, "sell": 5, "use": "spear", "tip": "Hardened in coals."},
+	"spear_tip": {"name": "Spear Tip", "cat": "material", "icon": "icon_spear_tip.png", "stack": 99, "sell": 2, "use": "", "tip": "Haft with a shaft."},
+	"obsidian_knife": {"name": "Obsidian Knife", "cat": "ammo", "icon": "icon_obsidian_knife.png", "stack": 99, "sell": 4, "use": "knife", "tip": "Thrown glass knife."},
+	"volcanic_glass_dagger": {"name": "Glass Dagger", "cat": "weapon", "icon": "icon_volcanic_glass_dagger.png", "stack": 1, "sell": 18, "use": "equip_club", "tip": "Close glass blade."},
+	"flint_throwing_knife": {"name": "Flint Knife", "cat": "ammo", "icon": "icon_flint_throwing_knife.png", "stack": 99, "sell": 3, "use": "knife", "tip": "Thrown flint knife."},
+	"bone_throwing_knife": {"name": "Bone Knife", "cat": "ammo", "icon": "icon_bone_throwing_knife.png", "stack": 99, "sell": 3, "use": "knife", "tip": "Thrown bone knife."},
+	"sling_stones": {"name": "Sling Stones", "cat": "ammo", "icon": "icon_sling_stones.png", "stack": 99, "sell": 1, "use": "sling", "tip": "River stones for the sling."},
+	"quiver": {"name": "Quiver", "cat": "ammo", "icon": "icon_quiver.png", "stack": 1, "sell": 10, "use": "arrows", "tip": "Holds extra arrows."},
+	"simple_torch": {"name": "Simple Torch", "cat": "material", "icon": "icon_simple_torch.png", "stack": 99, "sell": 3, "use": "torch", "tip": "Light and burn vines."},
+	"ancient_fire_pitch": {"name": "Fire Pitch", "cat": "relic", "icon": "icon_ancient_fire_pitch.png", "stack": 99, "sell": 11, "use": "breath_fire", "tip": "Sticky fire resin."},
+	"ancient_sanctum_sigil": {"name": "Sanctum Sigil", "cat": "relic", "icon": "icon_ancient_sanctum_sigil.png", "stack": 99, "sell": 18, "use": "shield", "tip": "Abyssal ward."},
+	"fire_opal_pendant": {"name": "Fire Opal", "cat": "relic", "icon": "icon_fire_opal_pendant.png", "stack": 99, "sell": 16, "use": "breath_fire", "tip": "Warm opal charm."},
+	"lava_carved_amulet": {"name": "Lava Amulet", "cat": "relic", "icon": "icon_lava_carved_amulet.png", "stack": 99, "sell": 15, "use": "shield", "tip": "Magma-cut charm."},
+	"frozen_shaman_skull": {"name": "Shaman Skull", "cat": "relic", "icon": "icon_frozen_shaman_skull.png", "stack": 99, "sell": 17, "use": "breath_ice", "tip": "Cold shaman relic."},
+	"frosted_bone_mask": {"name": "Bone Mask", "cat": "relic", "icon": "icon_frosted_bone_mask.png", "stack": 99, "sell": 14, "use": "breath_ice", "tip": "Frosted hunting mask."},
+	"riverstone_amulet": {"name": "Riverstone", "cat": "relic", "icon": "icon_riverstone_amulet.png", "stack": 99, "sell": 13, "use": "breath_water", "tip": "Smooth river charm."},
+	"river_spirit_talisman": {"name": "River Spirit", "cat": "relic", "icon": "icon_river_spirit_talisman.png", "stack": 99, "sell": 16, "use": "breath_water", "tip": "Water spirit token."},
+	"serpentine_amulet": {"name": "Serpentine", "cat": "relic", "icon": "icon_serpentine_amulet.png", "stack": 99, "sell": 15, "use": "breath_poison", "tip": "Snake-carved charm."},
+	"storm_carved_amulet": {"name": "Storm Amulet", "cat": "relic", "icon": "icon_storm_carved_amulet.png", "stack": 99, "sell": 16, "use": "feather", "tip": "Wind-cut charm."},
+	"poisoned_dart_tip": {"name": "Dart Tip", "cat": "ammo", "icon": "icon_poisoned_dart_tip.png", "stack": 99, "sell": 3, "use": "knife", "tip": "Poisoned dart."},
+	"berry_jam": {"name": "Berry Jam", "cat": "food", "icon": "icon_berry_jam.png", "stack": 99, "sell": 6, "use": "heal_one", "tip": "Sweet cave jam."},
+	"purified_water": {"name": "Purified Water", "cat": "food", "icon": "icon_purified_water.png", "stack": 99, "sell": 5, "use": "heal_one", "tip": "Clean drinking water."},
+	"water_gourd": {"name": "Water Gourd", "cat": "food", "icon": "icon_water_gourd.png", "stack": 99, "sell": 6, "use": "heal_two", "tip": "Gourd of clean water."},
+	"cave_painting_shard": {"name": "Painting Shard", "cat": "treasure", "icon": "icon_cave_painting_shard.png", "stack": 99, "sell": 18, "use": "", "tip": "Broken cave painting."},
+	"clay_pot_shard": {"name": "Pot Shard", "cat": "treasure", "icon": "icon_clay_pot_shard.png", "stack": 99, "sell": 8, "use": "", "tip": "Old clay fragment."},
+	"obsidian_totem": {"name": "Obsidian Totem", "cat": "treasure", "icon": "icon_obsidian_totem.png", "stack": 99, "sell": 28, "use": "", "tip": "Dark carved totem."},
+	"mammoth_ivory_talisman": {"name": "Ivory Talisman", "cat": "treasure", "icon": "icon_mammoth_ivory_talisman.png", "stack": 99, "sell": 26, "use": "", "tip": "Mammoth ivory charm."},
+	"fossilized_spine_charm": {"name": "Spine Charm", "cat": "treasure", "icon": "icon_fossilized_spine_charm.png", "stack": 99, "sell": 19, "use": "", "tip": "Fossil spine bead."},
+	"tribal_shrunken_head": {"name": "Tribal Head", "cat": "treasure", "icon": "icon_tribal_shrunken_head.png", "stack": 99, "sell": 24, "use": "", "tip": "Ceremonial trophy."},
+	"prehistoric_bone_whistle": {"name": "Bone Whistle", "cat": "treasure", "icon": "icon_prehistoric_bone_whistle.png", "stack": 99, "sell": 14, "use": "feather", "tip": "Calls a burst of speed."},
+	"elemental_amber_key": {"name": "Amber Key", "cat": "treasure", "icon": "icon_elemental_amber_key.png", "stack": 1, "sell": 20, "use": "reveal", "tip": "Opens hidden seams."},
+	"ancestral_skull_relic": {"name": "Skull Relic", "cat": "treasure", "icon": "icon_ancestral_skull_relic.png", "stack": 99, "sell": 30, "use": "", "tip": "Ancestral skull."},
+	"primitive_amber_bead": {"name": "Amber Bead", "cat": "treasure", "icon": "icon_primitive_amber_bead.png", "stack": 99, "sell": 9, "use": "", "tip": "Warm amber bead."},
+	"stone_arrowheads": {"name": "Stone Heads", "cat": "ammo", "icon": "icon_stone_arrowheads.png", "stack": 99, "sell": 2, "use": "arrows", "tip": "Adds flint arrows."},
+	"obsidian_arrowheads": {"name": "Obsidian Heads", "cat": "ammo", "icon": "icon_obsidian_arrowheads.png", "stack": 99, "sell": 3, "use": "arrows", "tip": "Sharp glass heads."},
+	"flint_arrowhead_set": {"name": "Flint Set", "cat": "ammo", "icon": "icon_flint_arrowhead_set.png", "stack": 99, "sell": 4, "use": "arrows", "tip": "Bundle of flint heads."},
+	"obsidian_arrowhead_set": {"name": "Obsidian Set", "cat": "ammo", "icon": "icon_obsidian_arrowhead_set.png", "stack": 99, "sell": 5, "use": "arrows", "tip": "Bundle of glass heads."},
+	"bone_arrowhead": {"name": "Bone Head", "cat": "ammo", "icon": "icon_bone_arrowhead.png", "stack": 99, "sell": 2, "use": "arrows", "tip": "Carved bone point."},
+	"flint_scraper": {"name": "Flint Scraper", "cat": "material", "icon": "icon_flint_scraper.png", "stack": 99, "sell": 3, "use": "", "tip": "Hide scraper."},
+	"flint_scraper_blade": {"name": "Scraper Blade", "cat": "material", "icon": "icon_flint_scraper_blade.png", "stack": 99, "sell": 3, "use": "", "tip": "Spare scraper edge."},
+	"feather_fletchings": {"name": "Fletchings", "cat": "material", "icon": "icon_feather_fletchings.png", "stack": 99, "sell": 2, "use": "", "tip": "Arrow feathers."},
+	"bone_needle": {"name": "Bone Needle", "cat": "material", "icon": "icon_bone_needle.png", "stack": 99, "sell": 2, "use": "", "tip": "Sewing needle."},
+	"hide_bundle": {"name": "Hide Bundle", "cat": "material", "icon": "icon_hide_bundle.png", "stack": 99, "sell": 4, "use": "", "tip": "Cured hides."},
+	"leather_strips": {"name": "Leather Strips", "cat": "material", "icon": "icon_leather_strips.png", "stack": 99, "sell": 3, "use": "", "tip": "Binding strips."},
+	"obsidian_shard": {"name": "Obsidian Shard", "cat": "material", "icon": "icon_obsidian_shard.png", "stack": 99, "sell": 4, "use": "", "tip": "Glass flake."},
+	"resin": {"name": "Resin", "cat": "material", "icon": "icon_resin.png", "stack": 99, "sell": 3, "use": "", "tip": "Sticky pine resin."},
+	"stone_age_clay_bead": {"name": "Clay Bead", "cat": "material", "icon": "icon_stone_age_clay_bead.png", "stack": 99, "sell": 2, "use": "", "tip": "Fired clay bead."},
+	"small_chest": {"name": "Small Chest", "cat": "treasure", "icon": "icon_small_chest.png", "stack": 1, "sell": 12, "use": "", "tip": "Empty travel chest."},
+	"medium_storage_chest": {"name": "Storage Chest", "cat": "treasure", "icon": "icon_medium_storage_chest.png", "stack": 1, "sell": 18, "use": "", "tip": "Sturdy storage chest."},
+	"large_expedition_pack": {"name": "Expedition Pack", "cat": "treasure", "icon": "icon_large_expedition_pack.png", "stack": 1, "sell": 22, "use": "", "tip": "Trail pack."},
+	"herb_pouch": {"name": "Herb Pouch", "cat": "food", "icon": "icon_herb_pouch.png", "stack": 99, "sell": 7, "use": "heal_one", "tip": "Dried herbs."},
+	"golden_scarab": {"name": "Golden Scarab", "cat": "relic", "icon": "icon_golden_cave_idol.png", "stack": 1, "sell": 40, "use": "scarab", "tip": "Desert-sun aura. Doubles Fangs."},
+	"ronin_scroll": {"name": "Ronin Scroll", "cat": "relic", "icon": "icon_ancient_sanctum_sigil.png", "stack": 1, "sell": 40, "use": "ronin", "tip": "Wide iaido slashes and crits."},
+	"overclock_cell": {"name": "Overclock Cell", "cat": "relic", "icon": "icon_storm_carved_amulet.png", "stack": 1, "sell": 40, "use": "overclock", "tip": "Jump, sprint, and breath surge."},
+	"humming_silicon": {"name": "Humming Silicon", "cat": "relic", "icon": "icon_gemstone.png", "stack": 1, "sell": 40, "use": "silicon", "tip": "Reveals secrets. Deflects shots."},
+	"save_disk_1999": {"name": "1999 Save Disk", "cat": "relic", "icon": "icon_small_chest.png", "stack": 1, "sell": 40, "use": "floppy", "tip": "Full heal and richer score."},
+	"arrow_cache": {"name": "Arrow Cache", "cat": "ammo", "icon": "icon_quiver.png", "stack": 99, "sell": 4, "use": "arrows", "tip": "Crate of arrowheads."},
 }
 
 const WORLD := {
@@ -117,6 +185,8 @@ func icon_path(item_id: String) -> String:
 func add_fangs(amount: int) -> void:
 	if amount == 0:
 		return
+	if amount > 0:
+		amount = int(round(float(amount) * RunState.fang_mult))
 	fangs = maxi(fangs + amount, 0)
 	if amount > 0:
 		fangs_gained.emit(amount)
@@ -181,7 +251,7 @@ func use_slot(index: int) -> void:
 		AudioHub.play_sfx("food_eat_heal.ogg", -1.0, 0.98, 1.02)
 	elif use.begins_with("equip"):
 		AudioHub.play_equip()
-	if int(info(item_id).get("stack", 1)) > 1 or use.begins_with("heal") or use.begins_with("breath") or use in ["shield", "feather", "spear"]:
+	if int(info(item_id).get("stack", 1)) > 1 or use.begins_with("heal") or use.begins_with("breath") or use in ["shield", "feather", "spear", "arrows", "knife", "sling", "throw_axe", "torch"]:
 		_consume(index, 1)
 	toast.emit("USE  " + str(info(item_id).get("name", item_id)))
 	changed.emit()
@@ -323,6 +393,43 @@ func _apply_use(use: String) -> void:
 			RunState.shield = 7.0
 		"feather":
 			RunState.feather = 9.0
+		"arrows":
+			RunState.arrows += 4
+		"knife":
+			if player:
+				player.throw_special("knife")
+			else:
+				RunState.arrows += 2
+		"sling":
+			if player:
+				player.throw_special("sling")
+			else:
+				RunState.arrows += 2
+		"throw_axe":
+			if player:
+				player.throw_special("axe")
+			else:
+				RunState.arrows += 2
+		"torch":
+			RunState.breath = "fire"
+			RunState.breath_charge = maxf(RunState.breath_charge, 3.0)
+		"reveal":
+			RunState.reveal_secrets = true
+		"scarab":
+			RunState.shield = 12.0
+			RunState.fang_mult = 2.0
+		"ronin":
+			RunState.ronin = 18.0
+		"overclock":
+			RunState.overclock = 16.0
+			RunState.feather = maxf(RunState.feather, 16.0)
+		"silicon":
+			RunState.silicon = 3
+			RunState.reveal_secrets = true
+		"floppy":
+			RunState.score_mult = 1.25
+			if player:
+				player.health.heal(player.health.maximum)
 	if player:
 		player.refresh_weapon()
 

@@ -8,7 +8,10 @@ var phase: int = 0
 
 
 func _ready() -> void:
-	build_actor("res://assets/sprites/enemies/abyssal_boss.png", Vector2(46, 78), 22, 1, 1, Vector2.ZERO, 0.40)
+	if ResourceLoader.exists("res://assets/sprites/bosses/reptoid_agility_anim.png"):
+		build_sheet("res://assets/sprites/bosses/reptoid_agility_anim.png", Vector2(306, 130), 7, 8.0, 0.42, Vector2(46, 78), 22, 1)
+	else:
+		build_actor("res://assets/sprites/enemies/abyssal_boss.png", Vector2(46, 78), 22, 1, 1, Vector2.ZERO, 0.40)
 	super()
 	health.depleted.connect(func() -> void: defeated.emit())
 	health.changed.connect(_on_health)
@@ -49,4 +52,38 @@ func _physics_process(delta: float) -> void:
 				player.hurtbox.receive_hit(1, Vector2(-90 * facing, -70))
 			tell = recover
 	try_spit(delta, 240.0, 90.0 if phase == 0 else 108.0, Color("c48cff"))
+	_pose()
 	move_and_slide()
+
+
+func _pose() -> void:
+	if anim == null:
+		return
+	var path := "res://assets/sprites/bosses/reptoid_agility_anim.png"
+	var cell := Vector2(306, 130)
+	var frames := 7
+	if health.current <= 4:
+		path = "res://assets/sprites/bosses/reptoid_damage_anim.png"
+		cell = Vector2(176, 114)
+		frames = 5
+	elif contact.monitoring:
+		path = "res://assets/sprites/bosses/reptoid_blades_anim.png"
+		cell = Vector2(168, 96)
+		frames = 6
+	elif spit_tell > 0.0:
+		path = "res://assets/sprites/bosses/reptoid_biome_anim.png"
+		cell = Vector2(334, 86)
+		frames = 5
+	elif phase == 1:
+		path = "res://assets/sprites/bosses/reptoid_arcane_anim.png"
+		cell = Vector2(292, 102)
+		frames = 5
+	if not ResourceLoader.exists(path):
+		return
+	if anim.sprite_frames and anim.sprite_frames.has_meta("strip") and str(anim.sprite_frames.get_meta("strip")) == path:
+		return
+	anim.sprite_frames = _sheet_frames(path, cell, frames, 8.0)
+	anim.sprite_frames.set_meta("strip", path)
+	anim.scale = Vector2(0.42, 0.42)
+	anim.position = Vector2(0, -cell.y * 0.42 * 0.5)
+	anim.play("idle")

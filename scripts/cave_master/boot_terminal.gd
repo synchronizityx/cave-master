@@ -19,7 +19,7 @@ var shown: int = 0
 var clock: float = 0.0
 var cracking: bool = false
 var done: bool = false
-var shards: Array[ColorRect] = []
+var shards: Array[TextureRect] = []
 
 
 func _ready() -> void:
@@ -97,10 +97,12 @@ func _crack() -> void:
 	clock = 0.0
 	body.add_theme_color_override("font_color", Color("d8c49a"))
 	for i in 8:
-		var shard := ColorRect.new()
-		shard.color = Color("6a5340")
+		var shard := TextureRect.new()
+		shard.texture = load("res://assets/sprites/fx/fx_stone_shard.png")
+		shard.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shard.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		shard.position = Vector2(float(i % 4) * 120.0, float(i / 4) * 140.0)
-		shard.size = Vector2(118, 132)
+		shard.size = Vector2(72, 72)
 		shard.rotation = 0.04 * float(i - 3)
 		add_child(shard)
 		shards.append(shard)

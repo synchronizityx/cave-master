@@ -21,7 +21,12 @@ func setup(foe_kind: String) -> void:
 
 func _ready() -> void:
 	_configure()
-	build_actor(art_path, body_size, hp, 1, 1, Vector2.ZERO, _fit_scale())
+	var strip := _anim_strip()
+	if strip.path != "" and ResourceLoader.exists(strip.path):
+		art_path = strip.path
+		build_sheet(strip.path, strip.cell, strip.frames, 8.0, _fit_scale(), body_size, hp, 1)
+	else:
+		build_actor(art_path, body_size, hp, 1, 1, Vector2.ZERO, _fit_scale())
 	if mode == "fly" or mode == "hover" or mode == "drop":
 		collision_mask = 0
 	super()
@@ -128,8 +133,38 @@ func _configure() -> void:
 			hp = 3
 			mode = "chase"
 			voice = "enemy_reptoid_snarl.ogg"
+		"spore_mushroom":
+			art_path = "res://assets/sprites/enemies/maneater_plant.png"
+			body_size = Vector2(22, 24)
+			hp = 2
+			mode = "spit"
+			voice = "enemy_plant_chomp.ogg"
 		_:
 			art_path = "res://assets/sprites/enemies/raptor.png"
+
+
+func _anim_strip() -> Dictionary:
+	match kind:
+		"spitting_mudskipper":
+			return {"path": "res://assets/sprites/enemies_anim/mudskipper_anim.png", "cell": Vector2(208, 100), "frames": 4}
+		"fire_salamander":
+			return {"path": "res://assets/sprites/enemies_anim/fire_salamander_anim.png", "cell": Vector2(180, 122), "frames": 4}
+		"obsidian_imp":
+			return {"path": "res://assets/sprites/enemies_anim/obsidian_imp_anim.png", "cell": Vector2(152, 122), "frames": 4}
+		"magma_crawler":
+			return {"path": "res://assets/sprites/enemies_anim/magma_crawler_anim.png", "cell": Vector2(224, 152), "frames": 4}
+		"frost_spider":
+			return {"path": "res://assets/sprites/enemies_anim/frost_spider_anim.png", "cell": Vector2(528, 148), "frames": 4}
+		"frost_leech_slug":
+			return {"path": "res://assets/sprites/enemies_anim/frost_leech_anim.png", "cell": Vector2(154, 116), "frames": 4}
+		"acid_ant_soldier":
+			return {"path": "res://assets/sprites/enemies_anim/acid_ant_anim.png", "cell": Vector2(188, 110), "frames": 4}
+		"toxic_spitter_beetle":
+			return {"path": "res://assets/sprites/enemies_anim/toxic_spitter_anim.png", "cell": Vector2(288, 136), "frames": 5}
+		"spore_mushroom":
+			return {"path": "res://assets/sprites/enemies_anim/spore_mushroom_anim.png", "cell": Vector2(130, 114), "frames": 4}
+		_:
+			return {"path": "", "cell": Vector2.ZERO, "frames": 1}
 
 
 func _fit_scale() -> float:
@@ -138,7 +173,8 @@ func _fit_scale() -> float:
 	var tex := load(art_path) as Texture2D
 	if tex == null:
 		return 0.2
-	var size := tex.get_size()
+	var strip := _anim_strip()
+	var size: Vector2 = strip.cell if strip.path == art_path else tex.get_size()
 	if size.x <= 0.0 or size.y <= 0.0:
 		return 0.2
 	return minf(body_size.x / size.x, body_size.y / size.y) * 1.15

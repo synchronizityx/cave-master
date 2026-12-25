@@ -39,9 +39,30 @@ func _art() -> void:
 	var path := "res://assets/sprites/objects/%s.png" % kind
 	if not ResourceLoader.exists(path):
 		return
+	var draw := _draw_size()
+	if kind == "rolling_spiked_boulder" and ResourceLoader.exists("res://assets/sprites/enemies_anim/rolling_boulder_anim.png"):
+		var spin := AnimatedSprite2D.new()
+		var frames := SpriteFrames.new()
+		frames.add_animation("roll")
+		frames.set_animation_speed("roll", 10.0)
+		frames.set_animation_loop("roll", true)
+		var sheet := load("res://assets/sprites/enemies_anim/rolling_boulder_anim.png") as Texture2D
+		for i in 4:
+			var atlas := AtlasTexture.new()
+			atlas.atlas = sheet
+			atlas.region = Rect2(i * 128, 0, 128, 96)
+			frames.add_frame("roll", atlas)
+		spin.sprite_frames = frames
+		spin.scale = Vector2(draw.x / 128.0, draw.y / 96.0)
+		spin.position = Vector2(0, -draw.y * 0.5)
+		spin.play("roll")
+		add_child(spin)
+		sprite = Sprite2D.new()
+		sprite.visible = false
+		add_child(sprite)
+		return
 	sprite = Sprite2D.new()
 	sprite.texture = load(path)
-	var draw := _draw_size()
 	var tex := sprite.texture.get_size()
 	if tex.x > 0.0 and tex.y > 0.0:
 		sprite.scale = Vector2(draw.x / tex.x, draw.y / tex.y)
@@ -239,8 +260,9 @@ func _physics_process(delta: float) -> void:
 		var roller := body as CharacterBody2D
 		roller.velocity = Vector2(-46.0, 80.0)
 		roller.move_and_slide()
-		if sprite:
-			sprite.rotation -= delta * 3.2
+		var roller_art := get_child(0) as Node2D
+		if roller_art:
+			roller_art.rotation -= delta * 3.2
 		position.x = roller.global_position.x
 		roller.position = Vector2.ZERO
 		if position.x < 20.0:

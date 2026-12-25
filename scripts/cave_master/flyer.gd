@@ -19,19 +19,45 @@ func launch(dir: int, speed: float, lift: float) -> void:
 
 
 func _build(dir: int) -> void:
-	if kind == "club" and ResourceLoader.exists(texture_path):
-		var club := Sprite2D.new()
-		club.texture = load(texture_path)
-		club.scale = Vector2(0.55, 0.55)
-		club.flip_h = dir < 0
-		add_child(club)
+	if (kind == "club" or kind == "axe") and ResourceLoader.exists(texture_path):
+		var sheet := load(texture_path) as Texture2D
+		if sheet and sheet.get_width() >= 256:
+			var spin := AnimatedSprite2D.new()
+			spin.name = "Spin"
+			var frames := SpriteFrames.new()
+			frames.add_animation("spin")
+			frames.set_animation_speed("spin", 14.0)
+			frames.set_animation_loop("spin", true)
+			for i in 4:
+				var atlas := AtlasTexture.new()
+				atlas.atlas = sheet
+				atlas.region = Rect2(i * 64, 0, 64, 64)
+				frames.add_frame("spin", atlas)
+			spin.sprite_frames = frames
+			spin.scale = Vector2(0.42, 0.42)
+			spin.flip_h = dir < 0
+			spin.play("spin")
+			add_child(spin)
+		else:
+			var club := Sprite2D.new()
+			club.texture = sheet
+			club.scale = Vector2(0.55, 0.55)
+			club.flip_h = dir < 0
+			add_child(club)
 	else:
 		var sprite := Sprite2D.new()
 		sprite.texture = load(texture_path)
 		sprite.flip_h = dir < 0
-		if kind == "spear" and sprite.texture:
-			sprite.scale = Vector2(0.18, 0.18)
-			sprite.rotation = 0.0
+		if sprite.texture:
+			var tex := sprite.texture.get_size()
+			if kind == "spear" and tex.x > 0.0:
+				sprite.scale = Vector2(28.0 / tex.x, 10.0 / tex.y)
+			elif kind == "arrow" and tex.x > 0.0:
+				sprite.scale = Vector2(22.0 / tex.x, 8.0 / tex.y)
+			elif kind == "knife" and tex.x > 0.0:
+				sprite.scale = Vector2(20.0 / tex.x, 8.0 / tex.y)
+			elif kind == "sling" and tex.x > 0.0:
+				sprite.scale = Vector2(10.0 / tex.x, 10.0 / tex.y)
 		add_child(sprite)
 	hitbox = Hitbox.new()
 	hitbox.kind = kind
@@ -54,20 +80,51 @@ func _physics_process(delta: float) -> void:
 	if landed:
 		_try_reclaim()
 		return
-	if kind == "club":
+	if kind == "club" or kind == "axe" or kind == "sling":
 		velocity.y += 640.0 * delta
 	position += velocity * delta
-	if kind != "spear":
+	if kind != "spear" and kind != "arrow" and kind != "knife" and get_node_or_null("Spin") == null:
 		rotation += 8.0 * delta * signf(velocity.x)
 	life -= delta
-	if _blocked() or life <= 0.0 or global_position.y > 900.0:
+	if _land_on_floor() or life <= 0.0:
+		if life <= 0.0:
+			_snap_to_floor()
+		_land()
+	elif global_position.y > 900.0:
+		_snap_to_floor()
 		_land()
 
 
-func _blocked() -> bool:
+func _land_on_floor() -> bool:
+	if velocity.y < 0.0:
+		return false
+	var hit := _floor_below(maxf(10.0, velocity.y * get_physics_process_delta_time() + 10.0))
+	if hit.is_empty():
+		return false
+	global_position.y = float(hit.position.y) - 2.0
+	return true
+
+
+func _snap_to_floor() -> void:
+	var hit := _floor_below(720.0)
+	if hit.is_empty():
+		hit = _floor_above(240.0)
+	if not hit.is_empty():
+		global_position.y = float(hit.position.y) - 2.0
+
+
+func _floor_below(reach: float) -> Dictionary:
 	var space := get_world_2d().direct_space_state
-	var query := PhysicsRayQueryParameters2D.create(global_position, global_position + Vector2(0, 6), 1)
-	return not space.intersect_ray(query).is_empty() and velocity.y >= 0.0
+	var from := global_position + Vector2(0, -6)
+	var to := global_position + Vector2(0, reach)
+	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+
+
+func _floor_above(reach: float) -> Dictionary:
+	var space := get_world_2d().direct_space_state
+	var from := global_position
+	var to := global_position + Vector2(0, -reach)
+	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
 
 
 func _on_struck() -> void:
@@ -76,7 +133,7 @@ func _on_struck() -> void:
 		pierce -= 1
 		if pierce <= 0:
 			queue_free()
-	elif kind == "arrow":
+	elif kind == "arrow" or kind == "knife" or kind == "sling":
 		queue_free()
 	else:
 		_land()

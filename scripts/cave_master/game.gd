@@ -44,7 +44,12 @@ var death_token: int = 0
 var playing: bool = false
 var won: bool = false
 var story_lock: bool = false
-var hp_pips: Array[ColorRect] = []
+var hp_pips: Array[TextureRect] = []
+var debug_hud: DebugHud
+var hero_face: TextureRect
+var weapon_readout: Label
+var boss_name: Label
+var stage_banner: Label
 var mute_label: Label
 var demo_label: Label
 var touch_pad: TouchPad
@@ -93,12 +98,17 @@ var pad_duck: bool = false
 var score_glyphs: Array[Button] = []
 var sharpen_rect: ColorRect
 var start_prompt: Label
+var last_warhead: Node
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	GameFont.apply_window(get_window())
 	_build_hud()
+	debug_hud = DebugHud.new()
+	debug_hud.setup(self)
+	add_child(debug_hud)
+	RenderingServer.set_default_clear_color(Color(0.12, 0.1, 0.09, 1))
 	if DisplayServer.get_name() != "headless":
 		_add_sharpen()
 	touch_pad = TouchPad.new()
@@ -122,6 +132,16 @@ func _ready() -> void:
 
 
 func _run_boot() -> void:
+	_run_startup_splash()
+
+
+func _run_startup_splash() -> void:
+	var splash := StartupSplash.new()
+	add_child(splash)
+	splash.finished.connect(_run_boot_terminal)
+
+
+func _run_boot_terminal() -> void:
 	boot = BootTerminal.new()
 	add_child(boot)
 	boot.finished.connect(_after_boot)
@@ -223,31 +243,59 @@ func _build_hud() -> void:
 	hud_bar = bar
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(bar)
+	hero_face = TextureRect.new()
+	hero_face.texture = load("res://assets/sprites/characters/pauj_hero_portrait.png")
+	hero_face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	hero_face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	hero_face.position = Vector2(4, 2)
+	hero_face.size = Vector2(22, 22)
+	hero_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(hero_face)
 	for i in 5:
-		var pip := ColorRect.new()
-		pip.position = Vector2(8 + i * 10, 8)
-		pip.size = Vector2(8, 8)
-		pip.color = Color("d45a3a")
+		var pip := TextureRect.new()
+		pip.texture = load("res://assets/sprites/fx/hud_heart_full.png")
+		pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pip.position = Vector2(28 + i * 12, 6)
+		pip.size = Vector2(12, 12)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(pip)
 		hp_pips.append(pip)
+	weapon_readout = Label.new()
+	weapon_readout.position = Vector2(92, 16)
+	GameFont.paint_ui(weapon_readout, 8)
+	weapon_readout.add_theme_color_override("font_color", Color("ffe08a"))
+	layer.add_child(weapon_readout)
+	stage_banner = Label.new()
+	stage_banner.position = Vector2(210, 16)
+	GameFont.paint_ui(stage_banner, 8)
+	stage_banner.add_theme_color_override("font_color", Color("f4efe4"))
+	layer.add_child(stage_banner)
+	boss_name = Label.new()
+	boss_name.position = Vector2(140, 20)
+	boss_name.size = Vector2(200, 10)
+	boss_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(boss_name, 8, true)
+	boss_name.add_theme_color_override("font_color", Color("ffd0dc"))
+	boss_name.visible = false
+	layer.add_child(boss_name)
 	fang_icon = TextureRect.new()
 	fang_icon.texture = load("res://assets/ui/inventory/currency_icon.png")
 	fang_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fang_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	fang_icon.position = Vector2(58, 4)
+	fang_icon.position = Vector2(92, 3)
 	fang_icon.size = Vector2(16, 16)
 	fang_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(fang_icon)
 	fang_label = Label.new()
-	fang_label.position = Vector2(76, 4)
+	fang_label.position = Vector2(110, 4)
 	GameFont.paint_ui(fang_label, 10)
 	fang_label.add_theme_color_override("font_color", Color("ffe08a"))
 	fang_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	fang_label.add_theme_constant_override("outline_size", 2)
 	layer.add_child(fang_label)
 	score_label = Label.new()
-	score_label.position = Vector2(108, 4)
+	score_label.position = Vector2(148, 4)
 	GameFont.paint_ui(score_label, 10)
 	score_label.add_theme_color_override("font_color", Color("fff1a8"))
 	score_label.add_theme_color_override("font_outline_color", Color("1a100c"))
@@ -286,7 +334,7 @@ func _build_hud() -> void:
 		layer.add_child(icon)
 		hotbar_icons.append(icon)
 	hud = Label.new()
-	hud.position = Vector2(168, 4)
+	hud.position = Vector2(210, 4)
 	GameFont.paint_ui(hud, 10)
 	hud.add_theme_color_override("font_color", Color("f4efe4"))
 	hud.add_theme_color_override("font_outline_color", Color("1a100c"))
@@ -438,7 +486,7 @@ func _show_title() -> void:
 	var prompt := Label.new()
 	var save := SaveHub.hub()
 	var continue_line := "C / Y  Continue\n" if save and save.has_save() else ""
-	prompt.text = continue_line + "Space / Enter  Start Game\nWait  Demo plays itself\n1-6  Stage Select\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
+	prompt.text = continue_line + "Space / Enter  Start Game\nWait  Demo plays itself\n1-6  Stage Select\n7  Last Warhead credits\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
 	prompt.position = Vector2(240, 96 if not RunState.portrait else 300)
 	prompt.size = Vector2(230, 150)
 	GameFont.paint_ui(prompt, 10)
@@ -448,7 +496,7 @@ func _show_title() -> void:
 	start_prompt = prompt
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5.2 — Obsidian Edge Edition"
+	version_label.text = "Cave Master v0.5.3.12 — Bronze Age Sovereign Edition"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
 	GameFont.paint_ui(version_label, 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
@@ -702,10 +750,12 @@ func _process(delta: float) -> void:
 	mute_label.visible = playing or title_layer != null
 	if demo_label:
 		demo_label.visible = RunState.attract and playing
+	if last_warhead:
+		return
 	if won:
 		if not entering_score and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart") or Input.is_action_just_pressed("confirm")):
 			_clear_victory_nodes()
-			_show_title()
+			_start_last_warhead()
 			if level:
 				level.queue_free()
 				level = null
@@ -732,6 +782,9 @@ func _process(delta: float) -> void:
 			if Input.is_physical_key_pressed(KEY_1 + i):
 				_begin_run(i, false)
 				return
+		if Input.is_physical_key_pressed(KEY_7):
+			_start_last_warhead()
+			return
 		var wait := 1.2 if _html_play() else 4.5
 		if idle_time > wait:
 			_begin_run(0, true)
@@ -774,8 +827,16 @@ func _refresh() -> void:
 	if level and level.pauj and level.pauj.health:
 		hp = level.pauj.health.current
 	for i in hp_pips.size():
-		hp_pips[i].color = Color("d45a3a") if i < hp else Color("3a2a24")
+		hp_pips[i].texture = load("res://assets/sprites/fx/hud_heart_full.png" if i < hp else "res://assets/sprites/fx/hud_heart_empty.png")
 		hp_pips[i].visible = playing and not won
+	if hero_face:
+		hero_face.visible = playing and not won
+	if weapon_readout:
+		weapon_readout.text = "%s  A%d S%d" % [RunState.weapon.to_upper(), RunState.arrows, RunState.spears]
+		weapon_readout.visible = playing and not won
+	if stage_banner:
+		stage_banner.text = TITLES[clampi(RunState.level_index, 0, TITLES.size() - 1)]
+		stage_banner.visible = playing and not won
 	hud.visible = playing and not won
 	if score_label:
 		score_label.text = "%06d" % RunState.score
@@ -799,6 +860,9 @@ func _refresh() -> void:
 func _on_boss_changed(current: int, maximum: int) -> void:
 	boss_bar.visible = true
 	boss_fill.visible = true
+	if boss_name:
+		boss_name.visible = current > 0
+		boss_name.text = "REPTILE OVERLORD" if RunState.level_index >= 5 else "MINI-BOSS"
 	var ratio := 0.0 if maximum <= 0 else float(current) / float(maximum)
 	boss_fill.size.x = 200.0 * ratio
 
@@ -870,6 +934,8 @@ func _on_cleared() -> void:
 				if demo_label:
 					demo_label.text = "DEMO  ENTERING SCORE"
 					demo_label.visible = true
+		elif not RunState.attract:
+			_start_last_warhead()
 		return
 	RunState.add_score(1000)
 	_show_intermission()
@@ -975,6 +1041,8 @@ func _layout_hud() -> void:
 		boss_bar.position.y = boss_y
 		if boss_fill:
 			boss_fill.position.y = boss_y
+		if boss_name:
+			boss_name.position.y = boss_y - 12.0
 	if layout_button:
 		layout_button.text = "LANDSCAPE" if RunState.portrait else "PORTRAIT"
 		layout_button.position = Vector2(8, 30) if RunState.portrait else Vector2(388, 30)
@@ -1109,6 +1177,30 @@ func _show_intermission() -> void:
 	get_tree().create_timer(1.0).timeout.connect(art.queue_free)
 
 
+func _start_last_warhead() -> void:
+	if last_warhead:
+		return
+	if title_layer:
+		title_layer.visible = false
+	_clear_victory_nodes()
+	var packed := load("res://scenes/last_warhead.tscn") as PackedScene
+	if packed == null:
+		_show_title()
+		return
+	last_warhead = packed.instantiate()
+	last_warhead.set("host_mode", true)
+	last_warhead.connect("closed", _end_last_warhead)
+	add_child(last_warhead)
+	AudioHub.duck_story(true)
+
+
+func _end_last_warhead() -> void:
+	last_warhead = null
+	won = false
+	playing = false
+	_show_title()
+
+
 func _show_victory() -> void:
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/sanctum_prophecy_mural.png")
@@ -1224,6 +1316,8 @@ func _commit_score() -> void:
 	if score_layer:
 		score_layer.queue_free()
 		score_layer = null
+	if won and not RunState.attract:
+		_start_last_warhead()
 
 
 func _nudge_initial(dir: int) -> void:

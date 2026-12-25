@@ -1,8 +1,8 @@
 ﻿# Export standalone Windows Cave Master builds with the .pck embedded in each .exe.
-# Output per version folder:
-#   CaveMaster_vX.Y.Z_PC.exe
-#   CaveMaster_vX.Y.Z_MobileTester.exe
-# Also refreshes LATEST copies in C:\Users\jonat\Cave Master Builds\
+# Current release lives in C:\Users\jonat\Cave Master Builds\LATEST\:
+#   CaveMaster_LATEST_vX.Y.Z_Edition_PC.exe
+#   CaveMaster_LATEST_vX.Y.Z_Edition_MobileTester.exe
+# Previous LATEST builds are archived into versioned folders.
 
 param(
 	[string]$ProjectPath = "",
@@ -46,7 +46,7 @@ if (-not $versionLine) {
 }
 
 $label = $versionLine.Matches[0].Groups[1].Value
-if ($label -notmatch 'v(\d+\.\d+(?:\.\d+)?)') {
+if ($label -notmatch 'v(\d+\.\d+(?:\.\d+){0,2})') {
 	throw "Could not parse version from: $label"
 }
 $version = $Matches[1]
@@ -69,10 +69,16 @@ if ($edition -ne "") {
 	}
 }
 
+$editionSlug = "BronzeAgeSovereign"
+if ($edition -ne "") {
+	$editionSlug = ($edition -replace '\s+Edition$', '' -replace '[^A-Za-z0-9]+', '')
+}
+$latestDir = Join-Path $BuildsRoot "LATEST"
 $outDir = Join-Path $BuildsRoot $folderName
-$pcExe = Join-Path $outDir "CaveMaster_v${version}_PC.exe"
-$mobileExe = Join-Path $outDir "CaveMaster_v${version}_MobileTester.exe"
+$pcExe = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_PC.exe"
+$mobileExe = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_MobileTester.exe"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
+New-Item -ItemType Directory -Force -Path $latestDir | Out-Null
 
 function Ensure-ExportPresets([string]$Root) {
 	$presets = Join-Path $Root "export_presets.cfg"
@@ -103,7 +109,7 @@ dedicated_server=false
 custom_features=""
 export_filter="all_resources"
 include_filter=""
-exclude_filter=""
+exclude_filter="*.txt,*.md,*.ps1,*.pdf,*.bat,*.py,tools/*,scripts/tests/*,.cursor/*"
 export_path="build/CaveMaster.exe"
 encryption_include_filters=""
 encryption_exclude_filters=""
@@ -129,7 +135,7 @@ dedicated_server=false
 custom_features="mobile_tester"
 export_filter="all_resources"
 include_filter=""
-exclude_filter=""
+exclude_filter="*.txt,*.md,*.ps1,*.pdf,*.bat,*.py,tools/*,scripts/tests/*,.cursor/*"
 export_path="build/CaveMaster_MobileTester.exe"
 encryption_include_filters=""
 encryption_exclude_filters=""
@@ -216,12 +222,65 @@ if (-not (Test-Path $template)) {
 	throw "Windows export template missing: $template"
 }
 
+function Archive-PreviousLatest([string]$Root) {
+	$latest = Join-Path $Root "LATEST"
+	New-Item -ItemType Directory -Force -Path $latest | Out-Null
+	$notePath = Join-Path $Root "LATEST.txt"
+	$prevLabel = ""
+	if (Test-Path $notePath) {
+		$prevLabel = (Get-Content -Path $notePath -TotalCount 1)
+	}
+	$prevVersion = "0.5.2"
+	$prevEdition = "Obsidian Edge Edition"
+	if ($prevLabel -match 'v(\d+\.\d+(?:\.\d+){0,2})') {
+		$prevVersion = $Matches[1]
+	}
+	if ($prevLabel -match '—\s*(.+)$') {
+		$prevEdition = $Matches[1].Trim()
+	}
+	$prevFolder = "v${prevVersion}_$(($prevEdition -replace '\s+Edition$', '' -replace '[^A-Za-z0-9]+', '_').Trim('_'))"
+	$archiveDir = Join-Path $Root $prevFolder
+	New-Item -ItemType Directory -Force -Path $archiveDir | Out-Null
+
+	Get-ChildItem -Path $latest -Filter "*.exe" -ErrorAction SilentlyContinue | ForEach-Object {
+		$clean = $_.Name -replace '_LATEST_', '_'
+		$dest = Join-Path $archiveDir $clean
+		if (-not (Test-Path $dest)) {
+			Move-Item -Path $_.FullName -Destination $dest -Force
+		} else {
+			Remove-Item -Path $_.FullName -Force
+		}
+	}
+
+	$rootLatest = @(
+		@{ Src = "CaveMaster_LATEST_PC.exe"; Dest = "CaveMaster_v${prevVersion}_PC.exe" },
+		@{ Src = "CaveMaster_LATEST.exe"; Dest = "CaveMaster_v${prevVersion}_PC.exe" },
+		@{ Src = "CaveMaster_LATEST_MobileTester.exe"; Dest = "CaveMaster_v${prevVersion}_MobileTester.exe" }
+	)
+	foreach ($item in $rootLatest) {
+		$src = Join-Path $Root $item.Src
+		if (-not (Test-Path $src)) {
+			continue
+		}
+		$dest = Join-Path $archiveDir $item.Dest
+		if (-not (Test-Path $dest)) {
+			Move-Item -Path $src -Destination $dest -Force
+		} else {
+			Remove-Item -Path $src -Force
+		}
+	}
+}
+
 Ensure-ExportPresets $ProjectPath
 $portraitShell = Join-Path $ProjectPath "scripts\cave_master\portrait_shell.gd"
 $exportMobile = Test-Path $portraitShell
 
 Write-Host "Exporting $label"
 Write-Host "Project: $ProjectPath"
+
+if (-not $SkipLatest) {
+	Archive-PreviousLatest $BuildsRoot
+}
 
 Export-One "Windows Desktop" $pcExe
 
@@ -233,13 +292,14 @@ if ($exportMobile) {
 }
 
 if (-not $SkipLatest) {
-	Copy-Item -Path $pcExe -Destination (Join-Path $BuildsRoot "CaveMaster_LATEST_PC.exe") -Force
-	Copy-Item -Path $pcExe -Destination (Join-Path $BuildsRoot "CaveMaster_LATEST.exe") -Force
+	Copy-Item -Path $pcExe -Destination (Join-Path $outDir "CaveMaster_v${version}_PC.exe") -Force
+	if ($exportMobile) {
+		Copy-Item -Path $mobileExe -Destination (Join-Path $outDir "CaveMaster_v${version}_MobileTester.exe") -Force
+	}
 	$latestNote = "$label`r`nPC: $pcExe"
 	if ($exportMobile) {
-		Copy-Item -Path $mobileExe -Destination (Join-Path $BuildsRoot "CaveMaster_LATEST_MobileTester.exe") -Force
 		$latestNote += "`r`nMobile Tester: $mobileExe"
 	}
 	Write-Utf8NoBom (Join-Path $BuildsRoot "LATEST.txt") $latestNote
-	Write-Host "LATEST refreshed in $BuildsRoot"
+	Write-Host "LATEST refreshed in $latestDir"
 }
