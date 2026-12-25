@@ -1,0 +1,15 @@
+Replace these pictures and keep the file names. Draw characters facing right.
+
+pauj.png       24x32   Pauj
+dino.png       72x40   Level 0 chase dinosaur, drawn facing left in the file; the game flips it
+snake.png      28x16
+bat.png        18x12
+plant.png      22x28
+maneater.png   56x48
+club.png       18x6
+arrow.png      14x4
+rock.png       22x22
+head.png       14x16   shrunken head
+arrows.png     12x12   arrow pickup
+
+Ground, logs, vines, and the cave mouth are colored blocks for now.

@@ -1,0 +1,167 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/cave_master/shallows.gd" id="1_level"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/bg.png" id="2_bg"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/ground_left.png" id="3_left"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/ground_right.png" id="4_right"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/pit.png" id="5_pit"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/glow.png" id="6_glow"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" path="res://scenes/rat.tscn" id="8_rat"]
+
+[sub_resource type="RectangleShape2D" id="shape_left"]
+size = Vector2(200, 48)
+
+[sub_resource type="RectangleShape2D" id="shape_right"]
+size = Vector2(240, 48)
+
+[sub_resource type="RectangleShape2D" id="shape_wall"]
+size = Vector2(20, 270)
+
+[sub_resource type="RectangleShape2D" id="shape_pit"]
+size = Vector2(44, 64)
+
+[sub_resource type="RectangleShape2D" id="shape_exit"]
+size = Vector2(20, 32)
+
+[node name="Shallows" type="Node2D"]
+script = ExtResource("1_level")
+
+[node name="Background" type="Sprite2D" parent="."]
+position = Vector2(240, 135)
+texture = ExtResource("2_bg")
+
+[node name="PitVisual" type="Sprite2D" parent="."]
+position = Vector2(220, 245)
+texture = ExtResource("5_pit")
+
+[node name="GroundLeft" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+position = Vector2(100, 244)
+
+[node name="Sprite2D" type="Sprite2D" parent="GroundLeft"]
+texture = ExtResource("3_left")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GroundLeft"]
+shape = SubResource("shape_left")
+
+[node name="GroundRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+position = Vector2(360, 244)
+
+[node name="Sprite2D" type="Sprite2D" parent="GroundRight"]
+texture = ExtResource("4_right")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="GroundRight"]
+shape = SubResource("shape_right")
+
+[node name="WallLeft" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+position = Vector2(-10, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft"]
+shape = SubResource("shape_wall")
+
+[node name="WallRight" type="StaticBody2D" parent="."]
+collision_layer = 1
+collision_mask = 0
+position = Vector2(490, 135)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight"]
+shape = SubResource("shape_wall")
+
+[node name="Pit" type="Area2D" parent="."]
+position = Vector2(220, 274)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Pit"]
+shape = SubResource("shape_pit")
+
+[node name="Exit" type="Area2D" parent="."]
+position = Vector2(462, 220)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Sprite2D" type="Sprite2D" parent="Exit"]
+position = Vector2(0, -18)
+texture = ExtResource("6_glow")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Exit"]
+position = Vector2(0, -16)
+shape = SubResource("shape_exit")
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+position = Vector2(48, 200)
+
+[node name="Rats" type="Node2D" parent="."]
+
+[node name="RatA" parent="Rats" instance=ExtResource("8_rat")]
+position = Vector2(320, 200)
+patrol_left = 290.0
+patrol_right = 370.0
+
+[node name="RatB" parent="Rats" instance=ExtResource("8_rat")]
+position = Vector2(410, 200)
+patrol_left = 380.0
+patrol_right = 450.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Status" type="Label" parent="HUD"]
+offset_left = 8.0
+offset_top = 6.0
+offset_right = 280.0
+offset_bottom = 24.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.91, 0.8, 1)
+theme_override_font_sizes/font_size = 12
+text = "HP 3     Bones 3"
+
+[node name="Title" type="Label" parent="HUD"]
+offset_left = 250.0
+offset_top = 6.0
+offset_right = 472.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.86, 0.8, 0.68, 1)
+theme_override_font_sizes/font_size = 10
+text = "CAVE MASTER"
+horizontal_alignment = 2
+
+[node name="Goal" type="Label" parent="HUD"]
+offset_left = 8.0
+offset_top = 22.0
+offset_right = 472.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.62, 0.86, 0.92, 1)
+theme_override_font_sizes/font_size = 8
+text = "Cross the gap. The light at the end is not fire."
+
+[node name="Help" type="Label" parent="HUD"]
+offset_left = 8.0
+offset_top = 34.0
+offset_right = 472.0
+offset_bottom = 48.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.75, 0.72, 0.64, 1)
+theme_override_font_sizes/font_size = 8
+text = "A D move    Space jump    J swing    K throw    R restart"
+
+[node name="Banner" type="Label" parent="HUD"]
+visible = false
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 440.0
+offset_bottom = 156.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = ""
+horizontal_alignment = 1

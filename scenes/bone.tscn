@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cave_master/bone.gd" id="1_bone"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/bone.png" id="2_tex"]
+[ext_resource type="Script" path="res://scripts/framework/hitbox.gd" id="3_hit"]
+
+[sub_resource type="RectangleShape2D" id="shape_bone"]
+size = Vector2(12, 6)
+
+[node name="Bone" type="Node2D"]
+script = ExtResource("1_bone")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="Hitbox" type="Area2D" parent="."]
+collision_layer = 8
+collision_mask = 64
+monitorable = false
+script = ExtResource("3_hit")
+damage = 1
+latch_hits = true
+knockback = Vector2(60, -20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox"]
+shape = SubResource("shape_bone")

@@ -1,0 +1,59 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/cave_master/cave_rat.gd" id="1_rat"]
+[ext_resource type="Texture2D" path="res://assets/placeholders/rat.png" id="2_tex"]
+[ext_resource type="Script" path="res://scripts/framework/health.gd" id="3_health"]
+[ext_resource type="Script" path="res://scripts/framework/hurtbox.gd" id="4_hurt"]
+[ext_resource type="Script" path="res://scripts/framework/hitbox.gd" id="5_hit"]
+
+[sub_resource type="RectangleShape2D" id="shape_body"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="shape_hurt"]
+size = Vector2(16, 12)
+
+[sub_resource type="RectangleShape2D" id="shape_contact"]
+size = Vector2(18, 10)
+
+[node name="Rat" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_rat")
+max_health = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -6)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -6)
+shape = SubResource("shape_body")
+
+[node name="Health" type="Node" parent="."]
+script = ExtResource("3_health")
+maximum = 2
+
+[node name="Hurtbox" type="Area2D" parent="."]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+monitorable = true
+script = ExtResource("4_hurt")
+invulnerable_time = 0.28
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, -6)
+shape = SubResource("shape_hurt")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 32
+monitorable = false
+position = Vector2(0, -6)
+script = ExtResource("5_hit")
+damage = 1
+latch_hits = false
+knockback = Vector2(130, -90)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("shape_contact")
