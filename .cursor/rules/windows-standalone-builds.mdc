@@ -1,0 +1,17 @@
+---
+description: After each finished Cave Master build, export PC and Mobile Tester exes and commit
+alwaysApply: true
+---
+
+# Standalone Windows builds
+
+When a Cave Master version is finished:
+
+1. Run `powershell -File tools/export_windows_build.ps1` from the repo root.
+2. Confirm both files exist under `C:\Users\jonat\Cave Master Builds\<version>\`:
+   - `CaveMaster_<version>_PC.exe`
+   - `CaveMaster_<version>_MobileTester.exe`
+3. Confirm `CaveMaster_LATEST_PC.exe` and `CaveMaster_LATEST_MobileTester.exe` were refreshed.
+4. Commit and push the repo cleanly. Do not commit the `.exe` files; they live outside git.
+
+Keep the Windows Desktop preset as the native 16:9 PC build. Keep the Windows Mobile Tester preset tagged `mobile_tester`, with `binary_format/embed_pck=true` and `binary_format/architecture="x86_64"`. The Mobile Tester must open the HTML5 portrait phone layout; the PC exe must stay widescreen with no touch deck.

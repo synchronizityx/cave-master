@@ -104,7 +104,7 @@ func _ready() -> void:
 	touch_pad = TouchPad.new()
 	touch_pad.context_tapped.connect(_on_context_tap)
 	add_child(touch_pad)
-	if OS.has_feature("web"):
+	if _html_play():
 		portrait_shell = PortraitShell.new()
 		add_child(portrait_shell)
 	attract_bot = AttractBot.new()
@@ -135,6 +135,8 @@ func _after_boot() -> void:
 func _fit_display() -> void:
 	if _html_play():
 		RunState.portrait = true
+		if OS.has_feature("mobile_tester"):
+			_shape_mobile_tester_window(true)
 		DisplayServer.screen_set_orientation(DisplayServer.SCREEN_SENSOR)
 		_sync_web_layout()
 	else:
@@ -142,7 +144,19 @@ func _fit_display() -> void:
 
 
 func _html_play() -> bool:
-	return OS.has_feature("web")
+	return OS.has_feature("web") or OS.has_feature("mobile_tester")
+
+
+func _shape_mobile_tester_window(portrait: bool) -> void:
+	if not OS.has_feature("mobile_tester") or DisplayServer.get_name() == "headless":
+		return
+	var window := get_window()
+	# Match the HTML5 portrait/landscape viewports so the phone window stays filled.
+	var size := Vector2i(430, 765) if portrait else Vector2i(765, 430)
+	window.size = size
+	var screen := DisplayServer.screen_get_size()
+	window.position = Vector2i((screen.x - size.x) / 2, (screen.y - size.y) / 2)
+	window.title = "Cave Master Mobile Tester"
 
 
 func _sync_web_layout() -> void:
@@ -189,6 +203,8 @@ func _toggle_layout() -> void:
 	if not _html_play():
 		return
 	RunState.portrait = not RunState.portrait
+	if OS.has_feature("mobile_tester"):
+		_shape_mobile_tester_window(RunState.portrait)
 	_apply_layout()
 	if title_layer:
 		title_layer.queue_free()
@@ -716,7 +732,7 @@ func _process(delta: float) -> void:
 			if Input.is_physical_key_pressed(KEY_1 + i):
 				_begin_run(i, false)
 				return
-		var wait := 1.2 if OS.has_feature("web") else 4.5
+		var wait := 1.2 if _html_play() else 4.5
 		if idle_time > wait:
 			_begin_run(0, true)
 		return
@@ -1070,7 +1086,7 @@ func _confirm_save() -> void:
 		prompt.text = "Game Saved"
 	await get_tree().create_timer(0.8, true, true).timeout
 	_close_save_modal()
-	if OS.has_feature("web"):
+	if _html_play():
 		if level:
 			level.queue_free()
 			level = null
@@ -1281,7 +1297,7 @@ func _reset_hints() -> void:
 func _tick_hints(_delta: float) -> void:
 	if hint_label == null:
 		return
-	var show := playing and not RunState.attract and not OS.has_feature("web") and RunState.level_index == 0 and not (hint_moved and hint_jumped and hint_swung)
+	var show := playing and not RunState.attract and not _html_play() and RunState.level_index == 0 and not (hint_moved and hint_jumped and hint_swung)
 	if not show:
 		if hint_label.visible:
 			hint_label.modulate.a = move_toward(hint_label.modulate.a, 0.0, 0.04)
@@ -1331,7 +1347,7 @@ func _on_start_prompt(event: InputEvent) -> void:
 
 
 func _pad_blocked() -> bool:
-	return OS.has_feature("web") or not playing or RunState.attract or (pack_ui != null and pack_ui.open)
+	return _html_play() or not playing or RunState.attract or (pack_ui != null and pack_ui.open)
 
 
 func _set_pad_run(dir: int) -> void:
@@ -1382,7 +1398,7 @@ func _tick_touchpad(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if OS.has_feature("web"):
+	if _html_play():
 		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
 			var web_button := (event as InputEventMouseButton).button_index
 			if web_button == MOUSE_BUTTON_WHEEL_UP:

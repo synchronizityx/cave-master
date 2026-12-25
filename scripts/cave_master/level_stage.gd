@@ -157,7 +157,7 @@ func painted_backdrop(bg_path: String, fg_path: String, bg_scroll: Vector2 = Vec
 
 
 func panorama(stage: int) -> void:
-	if RunState.portrait and OS.has_feature("web"):
+	if RunState.portrait and (OS.has_feature("web") or OS.has_feature("mobile_tester")):
 		_add_portrait_extension(stage)
 	painted_backdrop(
 		"res://assets/environments/level%d_bg.png" % stage,
@@ -186,7 +186,7 @@ func _add_portrait_extension(stage: int) -> void:
 func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> void:
 	if not ResourceLoader.exists(path):
 		return
-	if RunState.portrait and OS.has_feature("web"):
+	if RunState.portrait and (OS.has_feature("web") or OS.has_feature("mobile_tester")):
 		_add_portrait_backdrop(path, z, scroll.x)
 		return
 	var layer := Parallax2D.new()

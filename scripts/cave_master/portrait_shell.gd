@@ -15,7 +15,7 @@ func _ready() -> void:
 
 
 func refresh() -> void:
-	var portrait := RunState.portrait and OS.has_feature("web")
+	var portrait := RunState.portrait and (OS.has_feature("web") or OS.has_feature("mobile_tester"))
 	visible = portrait
 	if not portrait:
 		return

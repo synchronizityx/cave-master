@@ -38,7 +38,7 @@ func set_pad_visible(on: bool) -> void:
 
 
 func wants_pad() -> bool:
-	if not OS.has_feature("web"):
+	if not OS.has_feature("web") and not OS.has_feature("mobile_tester"):
 		return false
 	return DisplayServer.is_touchscreen_available() or OS.has_feature("mobile") or RunState.portrait
 
