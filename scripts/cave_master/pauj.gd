@@ -47,6 +47,8 @@ var on_ice: bool = false
 var lava_spray: float = 0.0
 var was_on_floor: bool = false
 var hitstopping: bool = false
+var air_jump: bool = false
+var slam_left: float = 0.0
 
 var melee: Hitbox
 var lava_box: Hitbox
@@ -68,6 +70,7 @@ func _ready() -> void:
 	melee.monitoring = false
 	lava_box.monitoring = false
 	melee.struck.connect(_on_melee_hit)
+	refresh_weapon()
 
 
 func _build() -> void:
@@ -130,26 +133,59 @@ func _build() -> void:
 
 func _make_frames() -> SpriteFrames:
 	var frames := SpriteFrames.new()
+	_fill_frames(frames, "")
+	_fill_frames(frames, "axe_")
+	return frames
+
+
+func _fill_frames(frames: SpriteFrames, prefix: String) -> void:
 	var strips := {
-		"idle": ["player_idle.png", 6.0, true],
-		"run": ["player_run.png", 10.0, true],
-		"crouch": ["player_crouch.png", 1.0, false],
-		"jump": ["player_jump.png", 1.0, false],
-		"fall": ["player_fall.png", 1.0, false],
-		"land": ["player_land.png", 8.0, false],
-		"attack": ["player_attack.png", 12.0, false],
-		"throw": ["player_throw.png", 10.0, false],
-		"fire_breath": ["player_fire_breath.png", 8.0, true],
-		"hurt": ["player_hurt.png", 1.0, false],
-		"knockback": ["player_knockback.png", 6.0, false],
-		"death": ["player_death.png", 1.0, false],
+		"idle": ["player_%sidle.png" % prefix, 6.0, true],
+		"run": ["player_%srun.png" % prefix, 10.0, true],
+		"crouch": ["player_%scrouch.png" % prefix, 1.0, false],
+		"jump": ["player_%sjump.png" % prefix, 1.0, false],
+		"fall": ["player_%sfall.png" % prefix, 1.0, false],
+		"land": ["player_%sland.png" % prefix, 8.0, false],
+		"attack": ["player_%sattack.png" % prefix, 12.0, false],
+		"throw": ["player_%sthrow.png" % prefix, 10.0, false],
+		"fire_breath": ["player_%sfire_breath.png" % prefix, 8.0, true],
+		"hurt": ["player_%shurt.png" % prefix, 1.0, false],
+		"death": ["player_%sdeath.png" % prefix, 1.0, false],
 	}
-	var loaded := false
+	if prefix == "":
+		strips["knockback"] = ["player_knockback.png", 6.0, false]
+	else:
+		strips["slam"] = ["player_axe_slam.png", 10.0, false]
+		strips["ice_breath"] = ["player_axe_ice_breath.png", 8.0, true]
+		strips["poison_breath"] = ["player_axe_poison_breath.png", 8.0, true]
+		strips["water_breath"] = ["player_axe_water_breath.png", 8.0, true]
+		strips["knockback"] = ["player_axe_hurt.png", 6.0, false]
 	for anim_name in strips.keys():
 		var spec: Array = strips[anim_name]
-		if _add_strip(frames, anim_name, ART_DIR + str(spec[0]), float(spec[1]), bool(spec[2])):
-			loaded = true
-	return frames
+		var key: String = str(anim_name) if prefix == "" else "axe_" + str(anim_name)
+		_add_strip(frames, key, ART_DIR + str(spec[0]), float(spec[1]), bool(spec[2]))
+
+
+func refresh_weapon() -> void:
+	if anim == null:
+		return
+	var next := "idle"
+	if anim.sprite_frames and anim.sprite_frames.has_animation(_anim_name("idle")):
+		anim.play(_anim_name("idle"))
+	melee.damage = 2 if RunState.weapon != "club" else melee_damage
+	melee.kind = "obsidian" if RunState.weapon == "obsidian" else ("axe" if RunState.weapon == "axe" else "club")
+	var melee_shape := melee.get_child(0) as CollisionShape2D
+	if melee_shape and melee_shape.shape is RectangleShape2D:
+		(melee_shape.shape as RectangleShape2D).size = Vector2(30, 20) if RunState.weapon != "club" else Vector2(22, 16)
+	loadout_changed.emit()
+
+
+func _anim_name(base: String) -> String:
+	if RunState.weapon == "axe" or RunState.weapon == "obsidian":
+		var key := "axe_" + base
+		if anim.sprite_frames and anim.sprite_frames.has_animation(key):
+			return key
+	return base
 
 
 func _add_strip(frames: SpriteFrames, anim_name: String, path: String, fps: float, loop: bool) -> bool:
@@ -216,6 +252,7 @@ func set_camera_limits(width: float, height: float) -> void:
 func _physics_process(delta: float) -> void:
 	_tick_attack(delta)
 	_tick_lava(delta)
+	_tick_boosts(delta)
 	if cooldown > 0.0:
 		cooldown -= delta
 	if throw_left > 0.0:
@@ -246,6 +283,8 @@ func _physics_process(delta: float) -> void:
 	_apply_duck()
 
 	var speed := (sprint_speed if sprinting else walk_speed) * slow
+	if RunState.feather > 0.0:
+		speed *= 1.28
 	if sliding:
 		velocity.x = move_toward(velocity.x, 0.0, slide_friction * delta)
 	elif ducking:
@@ -274,15 +313,24 @@ func _physics_process(delta: float) -> void:
 		velocity.y = jump_velocity
 		coyote = 0.0
 		jump_buffer = 0.0
+		air_jump = RunState.feather > 0.0
+		jumped.emit()
+	elif jump_buffer > 0.0 and air_jump and not is_on_floor() and not ducking:
+		velocity.y = jump_velocity * 0.92
+		air_jump = false
+		jump_buffer = 0.0
 		jumped.emit()
 	if Input.is_action_just_released("jump") and velocity.y < jump_velocity * 0.35:
 		velocity.y *= jump_cut
 
 	if Input.is_action_just_pressed("attack") and cooldown <= 0.0 and RunState.club_in_hand:
-		_swing()
+		if ducking and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
+			_slam()
+		else:
+			_swing()
 	elif Input.is_action_just_pressed("throw_club") and cooldown <= 0.0 and RunState.club_in_hand:
 		_throw_club()
-	elif Input.is_action_just_pressed("throw_arrow") and cooldown <= 0.0 and RunState.arrows > 0:
+	elif Input.is_action_just_pressed("throw_arrow") and cooldown <= 0.0 and (RunState.spears > 0 or RunState.arrows > 0):
 		_throw_arrow()
 
 	move_and_slide()
@@ -328,6 +376,16 @@ func _swing() -> void:
 	attacked.emit()
 
 
+func _slam() -> void:
+	slam_left = 0.22
+	attack_left = 0.22
+	cooldown = attack_cooldown + 0.08
+	melee.reset_hits()
+	melee.monitoring = true
+	melee.damage = 3
+	attacked.emit()
+
+
 func _throw_club() -> void:
 	RunState.club_in_hand = false
 	cooldown = throw_cooldown
@@ -337,6 +395,8 @@ func _throw_club() -> void:
 	var shot := Flyer.new()
 	shot.kind = "club"
 	shot.texture_path = "res://assets/sprites/player/player_club_projectile_single.png"
+	if RunState.weapon == "axe":
+		shot.texture_path = "res://assets/sprites/player/player_axe_projectile.png"
 	shot.recoverable = true
 	get_parent().add_child(shot)
 	shot.global_position = global_position + Vector2(10 * facing, -16)
@@ -344,31 +404,57 @@ func _throw_club() -> void:
 
 
 func _throw_arrow() -> void:
-	RunState.arrows -= 1
 	cooldown = arrow_cooldown
 	throw_left = 0.28
-	loadout_changed.emit()
-	thrown.emit("arrow")
 	var shot := Flyer.new()
-	shot.kind = "arrow"
-	shot.texture_path = "res://assets/world/arrow.png"
+	if RunState.spears > 0:
+		RunState.spears -= 1
+		shot.kind = "spear"
+		shot.texture_path = "res://assets/sprites/items/bone_spear_pickup.png"
+		shot.pierce = 2
+		thrown.emit("spear")
+	else:
+		RunState.arrows -= 1
+		shot.kind = "arrow"
+		shot.texture_path = "res://assets/world/arrow.png"
+		thrown.emit("arrow")
+	loadout_changed.emit()
 	shot.recoverable = false
 	get_parent().add_child(shot)
 	shot.global_position = global_position + Vector2(12 * facing, -16)
-	shot.launch(facing, 280.0, 0.0)
+	if shot.velocity == Vector2.ZERO:
+		shot.launch(facing, 340.0 if shot.kind == "spear" else 280.0, 0.0)
 
 
 func _tick_lava(delta: float) -> void:
-	var spraying := active and Input.is_action_pressed("lava") and RunState.lava > 0.0
+	var charge := RunState.breath_charge if RunState.breath != "" else RunState.lava
+	var spraying := active and Input.is_action_pressed("lava") and charge > 0.0
 	lava_box.monitoring = spraying
 	lava_box.knock_sign = facing
 	lava_box.position = Vector2(22 * facing, -14)
+	lava_box.kind = RunState.breath if RunState.breath != "" else "lava"
+	lava_box.damage = 1
+	lava_box.knockback = Vector2(120, -40) if RunState.breath == "water" else Vector2(40, -20)
 	if spraying:
-		RunState.lava = maxf(RunState.lava - delta, 0.0)
+		if RunState.breath != "":
+			RunState.breath_charge = maxf(RunState.breath_charge - delta, 0.0)
+		else:
+			RunState.lava = maxf(RunState.lava - delta, 0.0)
 		lava_spray = 0.08
 		loadout_changed.emit()
 	elif lava_spray > 0.0:
 		lava_spray -= delta
+
+
+func _tick_boosts(delta: float) -> void:
+	if RunState.shield > 0.0:
+		RunState.shield = maxf(RunState.shield - delta, 0.0)
+	if RunState.feather > 0.0:
+		RunState.feather = maxf(RunState.feather - delta, 0.0)
+	if slam_left > 0.0:
+		slam_left -= delta
+		if slam_left <= 0.0:
+			melee.damage = 2 if RunState.weapon != "club" else melee_damage
 
 
 func _try_ledge() -> void:
@@ -402,12 +488,14 @@ func _update_anim() -> void:
 		next = "death"
 	elif stun > 0.0:
 		next = "knockback" if absf(velocity.x) > 20.0 else "hurt"
+	elif slam_left > 0.0:
+		next = "slam"
 	elif attack_left > 0.0:
 		next = "attack"
 	elif throw_left > 0.0:
 		next = "throw"
 	elif lava_spray > 0.0:
-		next = "fire_breath"
+		next = _breath_anim()
 	elif ducking:
 		next = "crouch"
 	elif not is_on_floor() and velocity.y < 0.0:
@@ -418,10 +506,23 @@ func _update_anim() -> void:
 		next = "land"
 	elif absf(velocity.x) > 12.0:
 		next = "run"
+	next = _anim_name(next)
 	if not anim.sprite_frames.has_animation(next):
-		next = "idle" if anim.sprite_frames.has_animation("idle") else next
+		next = _anim_name("idle") if anim.sprite_frames.has_animation(_anim_name("idle")) else next
 	if anim.animation != next:
 		anim.play(next)
+
+
+func _breath_anim() -> String:
+	match RunState.breath:
+		"ice":
+			return "ice_breath"
+		"poison":
+			return "poison_breath"
+		"water":
+			return "water_breath"
+		_:
+			return "fire_breath"
 
 
 func reclaim_club() -> void:
@@ -436,7 +537,7 @@ func kill() -> void:
 
 
 func _on_hit(amount: int, knockback: Vector2) -> void:
-	if not active:
+	if not active or RunState.shield > 0.0:
 		return
 	super._on_hit(amount, knockback)
 	stun = 0.16
@@ -478,6 +579,8 @@ func _process(delta: float) -> void:
 	anim.modulate = Color(1.0, 0.45, 0.35) if flash else Color.WHITE
 	if lava_spray > 0.0 and not flash:
 		anim.modulate = Color(1.0, 0.72, 0.4)
+	elif RunState.shield > 0.0 and not flash:
+		anim.modulate = Color(1.0, 0.86, 0.4)
 	if not active and hurtbox:
 		hurtbox.monitorable = false
 

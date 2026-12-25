@@ -14,6 +14,8 @@ func _ready() -> void:
 	_bind("throw_arrow", [KEY_L])
 	_bind("lava", [KEY_U])
 	_bind("restart", [KEY_R])
+	_bind("mute", [KEY_M])
+	_bind("skip", [KEY_SPACE, KEY_ENTER, KEY_J, KEY_Z])
 
 
 func _bind(action: String, keys: Array) -> void:

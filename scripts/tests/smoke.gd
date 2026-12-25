@@ -34,7 +34,7 @@ func _go() -> void:
 		push_error("level 0 walk failed at %s" % walked.pauj.global_position)
 		quit(1)
 		return
-	for stage in [1, 2, 3, 4]:
+	for stage in [1, 2, 3, 4, 5]:
 		game.start_level(stage)
 		for _j in 180:
 			await process_frame

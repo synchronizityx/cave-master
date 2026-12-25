@@ -1,0 +1,106 @@
+CAVE MASTER — 19-PIECE INTERACTABLES & USABLE ITEMS PACK MANIFEST
+Install folder: res://assets/sprites/items/
+Native viewport: 480x270 (Nearest or Linear filter; transparent RGBA PNGs, crisp black hand-inked outlines)
+
+GENERAL WIRING RULES FOR GROK BUILD:
+- Pickups (weapons, breath relics, consumables, collectibles): add gentle vertical bob tween (+/- 2.5 px, 1.2s) + subtle sparkle/glow + pickup SFX/floating label.
+- Interactive World Props (bottom-center aligned): set Sprite2D centered = true with offset.y = -texture.get_height() * 0.5 (or anchor bottom to floor y) so every prop sits flush on platforms/ground with zero floating!
+- Weapons unlock Pauj's existing weapon sheets (e.g. stone_axe_pickup.png switches to res://assets/sprites/player/player_axe_*.png!).
+- Elemental breath relics unlock/refill Pauj's breath attack (fire_breath animation + tint/particles for ice, poison, water).
+
+ASSET INVENTORY (19 PNGs):
+----------------------------------------------------------------------------------------
+stone_axe_pickup.png
+  Size: 118x116 px | Align: center | Category: weapon
+  Recommended 480x270 scale: Vector2(0.24, 0.24) (~28x28 world px)
+  Behavior: Area2D pickup (radius ~12px in world). Unlocks Pauj's stone-axe weapon tier (switches AnimatedSprite2D to player_axe_* sheets, +damage & wider melee cleave).
+
+bone_spear_pickup.png
+  Size: 106x116 px | Align: center | Category: weapon
+  Recommended 480x270 scale: Vector2(0.24, 0.24) (~25x28 world px)
+  Behavior: Area2D pickup. Grants fast piercing bone javelin throw ammo (straight high-speed projectile that pierces 2 enemies).
+
+obsidian_club_pickup.png
+  Size: 110x116 px | Align: center | Category: weapon
+  Recommended 480x270 scale: Vector2(0.24, 0.24) (~26x28 world px)
+  Behavior: Area2D pickup. Upgrades melee club to volcanic obsidian smash (+50% damage, heavy knockback, shatters boulders/cracked walls in 1 hit).
+
+fire_pepper_pickup.png
+  Size: 76x108 px | Align: center | Category: breath
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~17x24 world px)
+  Behavior: Area2D pickup. Unlocks/recharges Fire Breath meter (activates Pauj's fire_breath animation & flame cone DOT).
+
+frost_crystal_pickup.png
+  Size: 88x112 px | Align: center | Category: breath
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~19x25 world px)
+  Behavior: Area2D pickup. Unlocks/recharges Ice Breath meter (chilling cone that slows/freezes enemies briefly).
+
+venom_sac_pickup.png
+  Size: 94x108 px | Align: center | Category: breath
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~21x24 world px)
+  Behavior: Area2D pickup. Unlocks/recharges Poison Breath meter (lingering toxic cloud that deals poison ticks).
+
+aqua_pearl_pickup.png
+  Size: 102x108 px | Align: center | Category: breath
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~22x24 world px)
+  Behavior: Area2D pickup. Unlocks/recharges Water Breath meter (high-knockback hydro blast that extinguishes fire hazards & pushes foes).
+
+dino_steak_pickup.png
+  Size: 96x92 px | Align: center | Category: consumable
+  Recommended 480x270 scale: Vector2(0.24, 0.24) (~23x22 world px)
+  Behavior: Area2D pickup. Restores full HP (+max health heal) with juicy sparkle/chomp feedback.
+
+cave_berries_pickup.png
+  Size: 80x88 px | Align: center | Category: consumable
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~18x19 world px)
+  Behavior: Area2D pickup. Quick small heal (+1 HP / +25% health). Scatter near tricky jumps and inside crates.
+
+amber_totem_pickup.png
+  Size: 68x96 px | Align: center | Category: consumable
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~15x21 world px)
+  Behavior: Area2D pickup. Grants temporary golden armor / invincibility shield (6-8s, pulsing amber aura).
+
+raptor_feather_pickup.png
+  Size: 68x96 px | Align: center | Category: consumable
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~15x21 world px)
+  Behavior: Area2D pickup. Grants temporary speed + double-jump / high-leap boost (8-10s) for secret upper paths.
+
+bone_charm_pickup.png
+  Size: 48x88 px | Align: center | Category: collectible
+  Recommended 480x270 scale: Vector2(0.20, 0.20) (~10x18 world px)
+  Behavior: Area2D pickup. Score/currency collectible (+100 pts / +1 charm). Place in arcs over gaps, ledges, and hazards to guide player flow.
+
+breakable_crate.png
+  Size: 116x132 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.24, 0.24) (~28x32 world px)
+  Behavior: StaticBody2D + hurtbox Area2D (bottom-aligned, collider ~85% W x 85% H). Shatters in 1-2 club hits to spawn random loot (berries, bone charms, steak, or relics).
+
+explosive_spore_pod.png
+  Size: 130x132 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.24, 0.24) (~31x32 world px)
+  Behavior: Area2D / RigidBody2D hazard-tool (bottom-aligned). Whacking or throwing detonates a blast radius damaging nearby enemies and shattering cracked_wall.png.
+
+cracked_wall.png
+  Size: 138x156 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.30, 0.30) (~41x47 world px)
+  Behavior: StaticBody2D secret barrier (bottom-aligned, full block collider). Breaks open from heavy attack / obsidian club / explosive_spore_pod to reveal hidden rooms & chests.
+
+pressure_plate.png
+  Size: 146x100 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.22, 0.22) (~32x22 world px)
+  Behavior: Area2D floor switch (bottom-aligned, thin top trigger rect). Depresses when Pauj or a pushed boulder stands on it; toggles connected gates, bridges, or traps.
+
+healing_campfire.png
+  Size: 142x136 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.26, 0.26) (~37x35 world px)
+  Behavior: Area2D checkpoint brazier (bottom-aligned, non-blocking). Passing through saves respawn point, restores health, and emits warm flickering light/embers.
+
+treasure_chest.png
+  Size: 168x132 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.25, 0.25) (~42x33 world px)
+  Behavior: Area2D / StaticBody2D interactive chest (bottom-aligned). Attack or press interact to burst open and shower bone charms + rare weapon/breath/totem loot.
+
+bounce_mushroom.png
+  Size: 140x140 px | Align: bottom | Category: interactive_prop
+  Recommended 480x270 scale: Vector2(0.26, 0.26) (~36x36 world px)
+  Behavior: StaticBody2D + top Area2D spring pad (bottom-aligned, top cap bounce zone). Launches Pauj upward (velocity.y = -460..-520) with squash-and-stretch tween to reach upper ledges.

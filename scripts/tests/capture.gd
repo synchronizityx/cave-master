@@ -24,7 +24,7 @@ func _go() -> void:
 		await process_frame
 	Input.action_release("move_right")
 	await _save("user://level0_walk.png")
-	for stage in [1, 2, 3, 4]:
+	for stage in [1, 2, 3, 4, 5]:
 		game.start_level(stage)
 		for _j in 40:
 			await process_frame

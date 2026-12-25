@@ -1,46 +1,42 @@
 class_name Level0
 extends LevelStage
 
-## Sunny surface and T-Rex chase. Duck the logs, break the boulder, then run.
+## Sunny surface. Sit through the opening, then outrun the T-Rex.
 
 const BOULDER := "res://assets/sprites/objects/boulder.png"
 const LOG := "res://assets/sprites/objects/fallen_log.png"
-const MEAT := "res://assets/sprites/objects/meat_pickup.png"
 
 var dino: Dino
 var chase_on: bool = false
 
 
 func _ready() -> void:
-	level_width = 2400.0
+	level_width = 3200.0
 	level_height = 270.0
 	kill_y = 300.0
 	ground_tex = load("res://assets/sprites/objects/stone_platform.png")
 	platform_tex = ground_tex
 	ground_art_visible = false
-	painted_backdrop(
-		"res://assets/environments/level0_bg.png",
-		"res://assets/environments/level0_fg.png",
-		Vector2(0.15, 0.0),
-		Vector2(1.15, 1.0),
-		Vector2(480, 0),
-		Vector2(480, 0)
-	)
-	solid(0, 220, 2400, 50, Color("c6a15a"))
+	panorama(0)
+	solid(0, 220, 3200, 50, Color("c6a15a"))
 	solid(-20, 0, 20, 270, Color("8a7040"))
-	solid(2400, 0, 20, 270, Color("3a2a22"))
-	solid(260, 198, 36, 22, Color("8d8474"), BOULDER)
-	solid(520, 194, 42, 26, Color("8d8474"), BOULDER)
-	# Log bottoms sit 26 px above the floor so a duck clears them.
-	solid(700, 154, 78, 40, Color("6b4424"), LOG)
-	solid(1680, 154, 86, 40, Color("6b4424"), LOG)
-	add_smash(Vector2(900, 220 - 11), Vector2(28, 22), BOULDER, ["club", "lava"], Color("8a8478"))
-	add_pickup(Vector2(1040, 206), "meat", 2, MEAT)
-	add_pickup(Vector2(1120, 206), "arrows", 8, "res://assets/world/arrows.png")
-	add_smash(Vector2(1180, 220 - 14), Vector2(22, 28), LOG, ["arrow"], Color("6b4424"))
+	solid(3200, 0, 20, 270, Color("3a2a22"))
+	solid(280, 198, 36, 22, Color("8d8474"), BOULDER)
+	solid(540, 194, 42, 26, Color("8d8474"), BOULDER)
+	solid(760, 154, 78, 40, Color("6b4424"), LOG)
+	solid(1480, 154, 86, 40, Color("6b4424"), LOG)
+	solid(2140, 154, 80, 40, Color("6b4424"), LOG)
+	add_prop("crate", Vector2(980, 220))
+	add_prop("crate", Vector2(1760, 220))
+	add_item(Vector2(360, 188), "charm")
+	add_item(Vector2(620, 176), "charm")
+	add_item(Vector2(1100, 206), "berries")
+	add_item(Vector2(1320, 206), "steak")
+	add_item(Vector2(1880, 188), "charm")
+	add_prop("campfire", Vector2(1600, 220))
 	spawn_pauj(Vector2(48, 219))
 	var trigger := Area2D.new()
-	trigger.position = Vector2(1280, 200)
+	trigger.position = Vector2(1960, 200)
 	trigger.collision_mask = 2
 	trigger.monitorable = false
 	var shape := CollisionShape2D.new()
@@ -53,7 +49,14 @@ func _ready() -> void:
 	dino = Dino.new()
 	dino.position = Vector2(-80, 220)
 	add_child(dino)
-	add_exit(Vector2(2320, 188), Vector2(36, 52), Color("2a1c16"))
+	add_exit(Vector2(3100, 188), Vector2(36, 52), Color("2a1c16"))
+
+
+func begin_chase_intro() -> void:
+	if dino:
+		dino.roar()
+	if pauj:
+		pauj.shake = 0.35
 
 
 func _start_chase(body: Node) -> void:

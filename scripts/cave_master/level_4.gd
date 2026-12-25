@@ -1,63 +1,77 @@
 class_name Level4
 extends LevelStage
 
-## Abyssal sanctum. A tiered arena and the cloaked overlord.
-
-signal boss_changed(current: int, maximum: int)
+## Toxic insectoid hive. Relics, mushrooms, chests, and elite reptoid squads.
 
 const STONE := "res://assets/sprites/objects/stone_platform.png"
 const WOOD := "res://assets/sprites/objects/wood_platform.png"
 const SPIKES := "res://assets/sprites/objects/bone_spikes.png"
 const CRYSTAL := "res://assets/sprites/objects/crystal_hazard.png"
-const MEAT := "res://assets/sprites/objects/meat_pickup.png"
 
-var boss: AbyssalBoss
+var gate: StaticBody2D
 
 
 func _ready() -> void:
-	level_width = 1800.0
+	level_width = 3800.0
 	level_height = 420.0
 	kill_y = 440.0
-	exit_open = false
 	ground_tex = load(STONE)
 	platform_tex = load(STONE)
-	painted_backdrop(
-		"res://assets/environments/level4_bg.png",
-		"res://assets/environments/level4_fg.png",
-		Vector2(0.15, 0.10),
-		Vector2(1.15, 0.15),
-		Vector2(480, 270),
-		Vector2(480, 0)
-	)
-	solid(0, 340, 260, 50, Color("2a3020"), STONE)
+	panorama(4)
+	solid(0, 340, 280, 50, Color("2a3020"), STONE)
 	solid(-20, 0, 20, 420, Color("1a2014"))
-	solid(1800, 0, 20, 420, Color("1a2014"))
-	solid(320, 300, 110, 32, Color("3a4430"), WOOD)
-	solid(490, 260, 100, 16, Color("3a4430"), STONE)
-	solid(650, 300, 120, 32, Color("3a4430"), WOOD)
-	solid(830, 260, 110, 16, Color("3a4430"), STONE)
-	solid(1000, 300, 120, 32, Color("3a4430"), WOOD)
-	solid(1180, 340, 620, 50, Color("2a3020"), STONE)
-	add_hazard(Vector2(370, 292), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
-	add_hazard(Vector2(540, 240), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
-	add_hazard(Vector2(710, 292), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
-	add_hazard(Vector2(880, 240), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
-	add_pickup(Vector2(540, 246), "meat", 2, MEAT)
-	add_pickup(Vector2(880, 246), "meat", 2, MEAT)
-	add_pickup(Vector2(1060, 286), "arrows", 8, "res://assets/world/arrows.png")
+	solid(3800, 0, 20, 420, Color("1a2014"))
+	solid(340, 300, 120, 32, Color("3a4430"), WOOD)
+	solid(520, 260, 110, 16, Color("3a4430"), STONE)
+	solid(690, 300, 130, 32, Color("3a4430"), WOOD)
+	solid(880, 260, 120, 16, Color("3a4430"), STONE)
+	solid(1060, 300, 130, 32, Color("3a4430"), WOOD)
+	solid(1250, 250, 110, 16, Color("3a4430"), STONE)
+	solid(1420, 300, 140, 32, Color("3a4430"), WOOD)
+	solid(1620, 260, 120, 16, Color("3a4430"), STONE)
+	solid(1800, 300, 140, 32, Color("3a4430"), WOOD)
+	solid(2000, 250, 120, 16, Color("3a4430"), STONE)
+	solid(2180, 300, 140, 32, Color("3a4430"), WOOD)
+	gate = add_bridge(2380, 300, 150)
+	solid(2590, 260, 120, 16, Color("3a4430"), STONE)
+	solid(2770, 300, 140, 32, Color("3a4430"), WOOD)
+	solid(2970, 340, 830, 50, Color("2a3020"), STONE)
+	add_hazard(Vector2(400, 292), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
+	add_hazard(Vector2(570, 240), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
+	add_hazard(Vector2(750, 292), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
+	add_hazard(Vector2(940, 240), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
+	add_hazard(Vector2(1480, 292), Vector2(40, 16), 1, false, Color("d8d2c4"), SPIKES)
+	add_hazard(Vector2(2060, 230), Vector2(36, 40), 1, false, Color("7ad0e0"), CRYSTAL)
+	add_prop("mushroom", Vector2(180, 340))
+	solid(80, 250, 90, 16, Color("3a4430"), STONE)
+	add_item(Vector2(120, 234), "charm")
+	add_item(Vector2(560, 244), "poison")
+	add_item(Vector2(920, 244), "water")
+	add_prop("crate", Vector2(1120, 300))
+	add_prop("chest", Vector2(1680, 260))
+	add_prop("pod", Vector2(1860, 300))
+	add_prop("wall", Vector2(1928, 300))
+	add_item(Vector2(1950, 268), "steak")
+	var plate := add_prop("plate", Vector2(2260, 300))
+	plate.linked = gate
+	add_prop("campfire", Vector2(3100, 340))
+	add_item(Vector2(3280, 324), "berries")
 	add_torch(Vector2(80, 340))
 	add_torch(Vector2(200, 340))
-	add_torch(Vector2(1280, 340))
-	add_torch(Vector2(1600, 340))
+	add_torch(Vector2(3200, 340))
+	add_torch(Vector2(3600, 340))
 	spawn_pauj(Vector2(48, 339))
 	_spawn_reptoid(Vector2(160, 339))
-	_spawn_reptoid(Vector2(1300, 339))
-	boss = AbyssalBoss.new()
-	boss.position = Vector2(1520, 339)
-	add_child(boss)
-	boss.health.changed.connect(_on_boss_health)
-	boss.defeated.connect(_on_boss_down)
-	boss_changed.emit(boss.health.current, boss.health.maximum)
+	_spawn_snake(Vector2(740, 299))
+	_spawn_reptoid(Vector2(1500, 299))
+	_spawn_reptoid(Vector2(2100, 299))
+	_spawn_reptoid(Vector2(2860, 299))
+	_spawn_reptoid(Vector2(3400, 339))
+	_spawn_bat(Vector2(1000, 200))
+	_spawn_bat(Vector2(1900, 190))
+	_spawn_bat(Vector2(2700, 200))
+	_spawn_snake(Vector2(3500, 339))
+	add_exit(Vector2(3680, 308), Vector2(36, 52), Color("2a1c16"))
 
 
 func _spawn_reptoid(at: Vector2) -> void:
@@ -66,10 +80,13 @@ func _spawn_reptoid(at: Vector2) -> void:
 	add_child(foe)
 
 
-func _on_boss_health(current: int, maximum: int) -> void:
-	boss_changed.emit(current, maximum)
+func _spawn_snake(at: Vector2) -> void:
+	var snake := Snake.new()
+	snake.position = at
+	add_child(snake)
 
 
-func _on_boss_down() -> void:
-	exit_open = true
-	cleared.emit()
+func _spawn_bat(at: Vector2) -> void:
+	var bat := Bat.new()
+	bat.position = at
+	add_child(bat)

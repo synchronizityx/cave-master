@@ -84,6 +84,7 @@ func build_actor(texture_path: String, body: Vector2, hp: int, touch_damage: int
 	contact_shape.position = Vector2(0, -body.y * 0.5)
 	contact.add_child(contact_shape)
 	add_child(contact)
+	add_to_group("enemy")
 
 
 func _sheet_frames(path: String, cell: Vector2, frames: int, fps: float) -> SpriteFrames:

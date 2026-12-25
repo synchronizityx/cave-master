@@ -1,33 +1,64 @@
 extends Node
 
-## Title, stage select, Levels 0-4, boss bar, and victory.
+## Title, six stages, theme song, silent story, and victory.
 
 const TITLES := [
 	"LEVEL 0   SUNNY SURFACE",
 	"LEVEL 1   SUNKEN JUNGLE",
 	"LEVEL 2   MAGMA CAVERNS",
 	"LEVEL 3   PURE ICE CAVERN",
-	"LEVEL 4   ABYSSAL SANCTUM",
+	"LEVEL 4   TOXIC HIVE",
+	"LEVEL 5   ABYSSAL SANCTUM",
+]
+const CARDS := {
+	1: "Down there, even the flowers were hungry.",
+	2: "The mountain bled. It did not die of it.",
+	3: "Water that stood still. I did not trust it.",
+	4: "Ten thousand children. One mother. All of them home.",
+	5: "He stood like a man. He waited like one. That was the worst of it.",
+}
+const INTRO := [
+	"The sun was warm.",
+	"I remember, because I was doing nothing in it.",
+	"I have not done nothing so well since.",
 ]
 
 var level: LevelStage
 var hud: Label
 var banner: Label
+var story: Label
 var title_layer: CanvasLayer
 var boss_bar: ColorRect
 var boss_fill: ColorRect
+var music: AudioStreamPlayer
 var busy: bool = false
 var playing: bool = false
 var won: bool = false
+var story_lock: bool = false
 var hp_pips: Array[ColorRect] = []
+var mute_label: Label
 
 
 func _ready() -> void:
+	_build_audio()
 	_build_hud()
 	if DisplayServer.get_name() == "headless":
 		_begin_run(0)
 	else:
 		_show_title()
+
+
+func _build_audio() -> void:
+	music = AudioStreamPlayer.new()
+	music.name = "Theme"
+	var stream := load("res://assets/audio/theme_song.ogg")
+	if stream:
+		stream.set("loop", true)
+	music.stream = stream
+	music.volume_db = -8.0
+	add_child(music)
+	if stream:
+		music.play()
 
 
 func _build_hud() -> void:
@@ -54,6 +85,11 @@ func _build_hud() -> void:
 	hud.add_theme_color_override("font_outline_color", Color("1a100c"))
 	hud.add_theme_constant_override("outline_size", 2)
 	layer.add_child(hud)
+	mute_label = Label.new()
+	mute_label.position = Vector2(430, 4)
+	mute_label.add_theme_font_size_override("font_size", 10)
+	mute_label.add_theme_color_override("font_color", Color("f4efe4"))
+	layer.add_child(mute_label)
 	boss_bar = ColorRect.new()
 	boss_bar.position = Vector2(140, 30)
 	boss_bar.size = Vector2(200, 8)
@@ -78,11 +114,23 @@ func _build_hud() -> void:
 	banner.add_theme_constant_override("outline_size", 3)
 	banner.visible = false
 	layer.add_child(banner)
+	story = Label.new()
+	story.position = Vector2(36, 188)
+	story.size = Vector2(408, 64)
+	story.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	story.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	story.add_theme_font_size_override("font_size", 12)
+	story.add_theme_color_override("font_color", Color("fff6e4"))
+	story.add_theme_color_override("font_outline_color", Color("1a100c"))
+	story.add_theme_constant_override("outline_size", 3)
+	story.visible = false
+	layer.add_child(story)
 
 
 func _show_title() -> void:
 	playing = false
 	won = false
+	_duck_music(true)
 	title_layer = CanvasLayer.new()
 	title_layer.layer = 20
 	add_child(title_layer)
@@ -114,8 +162,8 @@ func _show_title() -> void:
 	name_label.add_theme_constant_override("outline_size", 4)
 	title_layer.add_child(name_label)
 	var prompt := Label.new()
-	prompt.text = "Space  Start Game\n1-5  Stage Select\nA D move   Shift sprint   S duck\nJ club   K throw   L arrow   U lava"
-	prompt.position = Vector2(214, 108)
+	prompt.text = "Space  Start Game\n1-6  Stage Select\nA D move   Shift sprint   S duck\nJ attack   K throw   L spear   U breath\nM mute"
+	prompt.position = Vector2(214, 104)
 	prompt.add_theme_font_size_override("font_size", 11)
 	prompt.add_theme_color_override("font_color", Color("f4efe4"))
 	prompt.add_theme_color_override("font_outline_color", Color("1a100c"))
@@ -145,15 +193,19 @@ func _title_frames() -> SpriteFrames:
 func _begin_run(index: int) -> void:
 	playing = true
 	won = false
+	if index == 0:
+		RunState.begin_run()
 	if title_layer:
 		title_layer.queue_free()
 		title_layer = null
+	_duck_music(false)
 	start_level(index)
 
 
 func start_level(index: int) -> void:
 	busy = false
 	banner.visible = false
+	story.visible = false
 	boss_bar.visible = false
 	boss_fill.visible = false
 	if level:
@@ -169,33 +221,84 @@ func start_level(index: int) -> void:
 			level = Level2.new()
 		3:
 			level = Level3.new()
-		_:
+		4:
 			level = Level4.new()
+		_:
+			level = Level5.new()
 	level.cleared.connect(_on_cleared)
 	level.failed.connect(_on_failed)
-	if level is Level4:
-		(level as Level4).boss_changed.connect(_on_boss_changed)
+	if level is Level5:
+		(level as Level5).boss_changed.connect(_on_boss_changed)
+		(level as Level5).handprints_ready.connect(_on_handprints)
 	add_child(level)
 	if level.pauj:
 		level.pauj.loadout_changed.connect(_refresh)
 	_refresh()
+	if DisplayServer.get_name() != "headless":
+		await _play_stage_story(index)
 	banner.text = TITLES[clampi(index, 0, TITLES.size() - 1)]
 	banner.visible = true
-	await get_tree().create_timer(1.1).timeout
+	await get_tree().create_timer(0.8).timeout
 	if not busy:
 		banner.visible = false
 
 
+func _play_stage_story(index: int) -> void:
+	if index == 0 and not RunState.intro_seen:
+		RunState.intro_seen = true
+		if level and level.pauj:
+			level.pauj.active = false
+			if level.pauj.anim:
+				level.pauj.anim.play("crouch")
+		for line in INTRO:
+			await _say(line)
+		if level is Level0:
+			(level as Level0).begin_chase_intro()
+		if level and level.pauj:
+			level.pauj.active = true
+		return
+	if CARDS.has(index) and not RunState.cards_seen.has(index):
+		RunState.cards_seen[index] = true
+		await _say(str(CARDS[index]))
+
+
+func _say(text: String) -> void:
+	story_lock = true
+	_duck_music(true)
+	story.text = text
+	story.visible = true
+	await get_tree().process_frame
+	while story_lock:
+		if _any_skip():
+			story_lock = false
+			break
+		await get_tree().process_frame
+	story.visible = false
+	_duck_music(false)
+
+
+func _any_skip() -> bool:
+	return Input.is_action_just_pressed("skip") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("mute")
+
+
 func _process(_delta: float) -> void:
+	if Input.is_action_just_pressed("mute"):
+		RunState.muted = not RunState.muted
+		music.stream_paused = RunState.muted
+	mute_label.text = "MUTE" if RunState.muted else ""
+	mute_label.visible = playing or title_layer != null
 	if won:
 		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart"):
-			_begin_run(0)
+			_show_title()
+			if level:
+				level.queue_free()
+				level = null
 		return
 	if not playing:
 		if Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack"):
 			_begin_run(0)
 			return
-		for i in 5:
+		for i in 6:
 			if Input.is_physical_key_pressed(KEY_1 + i):
 				_begin_run(i)
 				return
@@ -206,10 +309,10 @@ func _process(_delta: float) -> void:
 
 
 func _refresh() -> void:
-	var club := "CLUB" if RunState.club_in_hand else "CLUB OUT"
-	var lava := ""
-	if RunState.lava > 0.0:
-		lava = "   LAVA %.0f" % ceil(RunState.lava)
+	var weapon := RunState.weapon.to_upper()
+	var breath := "NONE"
+	if RunState.breath != "":
+		breath = "%s %.0f" % [RunState.breath.to_upper(), ceil(RunState.breath_charge)]
 	var hp := 0
 	if level and level.pauj and level.pauj.health:
 		hp = level.pauj.health.current
@@ -219,7 +322,7 @@ func _refresh() -> void:
 	hud.visible = playing and not won
 	if not playing:
 		return
-	hud.text = "STAGE %d    %s    ARROWS %d%s" % [RunState.level_index, club, RunState.arrows, lava]
+	hud.text = "S%d  %s  %s  CHARMS %d  DEATHS %d" % [RunState.level_index, weapon, breath, RunState.charms, RunState.total_deaths]
 
 
 func _on_boss_changed(current: int, maximum: int) -> void:
@@ -233,27 +336,62 @@ func _on_failed() -> void:
 	if busy:
 		return
 	busy = true
-	banner.text = "The wild takes you.\nR to try again"
-	banner.visible = true
+	var line := RunState.note_death()
 	if level and level.pauj:
 		level.pauj.active = false
+	if line != "":
+		story.text = line
+		story.visible = true
+	start_level(RunState.level_index)
 
 
-func _on_cleared() -> void:
+func _on_handprints() -> void:
 	if busy:
 		return
 	busy = true
 	if level and level.pauj:
 		level.pauj.active = false
-	if RunState.level_index >= 4:
+	story_lock = true
+	_duck_music(true)
+	var held := 0.0
+	await get_tree().process_frame
+	while story_lock and held < 3.2:
+		if _any_skip():
+			break
+		await get_tree().process_frame
+		held += get_process_delta_time()
+	story_lock = false
+	_duck_music(false)
+	if level is Level5:
+		(level as Level5).finish_reveal()
+
+
+func _on_cleared() -> void:
+	if level is Level5 and not (level as Level5).reveal_done:
+		return
+	if busy and not (level is Level5):
+		return
+	busy = true
+	if level and level.pauj:
+		level.pauj.active = false
+	if RunState.level_index >= 5:
 		won = true
 		playing = false
 		boss_bar.visible = false
 		boss_fill.visible = false
+		if RunState.total_deaths == 0:
+			await _say("Master? I was lost most of the time.")
 		banner.text = "The sanctum is quiet.\nSpace to play again"
 		banner.visible = true
+		_duck_music(true)
 		return
 	banner.text = "The cave mouth opens.\nNext stage"
 	banner.visible = true
-	await get_tree().create_timer(1.2).timeout
+	await get_tree().create_timer(1.0).timeout
 	start_level(RunState.level_index + 1)
+
+
+func _duck_music(down: bool) -> void:
+	if music == null:
+		return
+	music.volume_db = -16.0 if down else -8.0

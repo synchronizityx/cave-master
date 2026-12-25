@@ -1,0 +1,32 @@
+CAVE MASTER — 6-STAGE HORIZONTALLY SEAMLESS PANORAMIC ENVIRONMENT PACK
+=======================================================================
+Location: res://assets/environments/
+Native Viewport: 480x270 (1440x810 3x window, Nearest or Linear filter)
+Asset Resolution: 1920x1080 RGBA PNG (exact 4x multiple -> scale = Vector2(0.25, 0.25) = 480x270)
+
+WHAT WAS UPGRADED:
+1. Dedicated Stage 6 (Level 5 — Abyssal Sanctum: Reptoid Showdown) added:
+   - level5_bg.png (1920x1080 opaque RGBA): Subterranean Reptoid temple colonnade, carved reptilian bas-relief alcoves, draped iron chains, glowing violet-blue crystal sconces, emerald-teal runic energy conduits, and abyssal chasm depth.
+   - level5_fg.png (1920x1080 transparent RGBA): Hand-inked obsidian ceiling rim + hanging iron chains (top ~18%) and rune-carved stone floor lip (bottom ~15%), with the middle 67%+ 100% transparent for unobstructed boss combat.
+2. ALL 6 gameplay stages (level0 through level5, BOTH _bg.png and _fg.png) are now TRUE HORIZONTALLY SEAMLESS TILES:
+   - Processed with premultiplied-alpha raised-cosine horizontal overlap blending so column 0 and column 1919 connect smoothly with zero vertical seam, zero alpha halo, and zero mirror/butterfly distortion.
+   - main_menu_bg.png and main_menu_fg.png remain untouched static full-screen framing art.
+
+INFINITE LINEAR SIDE-SCROLLER SCALING RULES (ZERO STRETCHING, ZERO COLLISION DRIFT):
+- NEVER stretch a background or foreground sprite to match level width!
+- Instead, keep EVERY stage BG and FG Sprite2D at scale = Vector2(0.25, 0.25), centered = false, inside a Parallax2D node with repeat_size = Vector2(480, 0).
+- Because repeat_size.x = 480 matches the exact scaled tile width (1920 * 0.25 = 480) and every tile is horizontally seamless, you can expand ANY level to 2400px, 3600px, 4800px, 6400px, or any panoramic length without touching environment art or breaking StaticBody2D/Area2D physics hitboxes!
+- Recommended Parallax2D settings per stage:
+  - Background layer: z_index = -30, scroll_scale = Vector2(0.18, 0.05), repeat_size = Vector2(480, 0), repeat_times = 2 (or 3 for wide zoom).
+  - Foreground layer: z_index = 20 (above gameplay, strictly below HUD CanvasLayer), scroll_scale = Vector2(1.12, 0.08), repeat_size = Vector2(480, 0), repeat_times = 2.
+  - Keep all gameplay terrain, platforms, smashables, pickups, and hazards in normal world coordinates (1:1 scroll) so collision shapes stay 100% locked to world geometry regardless of level length.
+
+6-STAGE LINEUP:
+- Level 0 (Sunny Surface & T-Rex Chase):        level0_bg.png + level0_fg.png
+- Level 1 (Descent & Sunken Jungle):            level1_bg.png + level1_fg.png
+- Level 2 (Magma Caverns & Obsidian Forge):     level2_bg.png + level2_fg.png
+- Level 3 (Pure Ice Cavern):                    level3_bg.png + level3_fg.png
+- Level 4 (Toxic Insectoid Hive):               level4_bg.png + level4_fg.png
+- Level 5 (Abyssal Sanctum — Reptoid Showdown): level5_bg.png + level5_fg.png
+  * Dedicated final Stage 6 gauntlet + multi-phase boss showdown against the Cloaked Abyssal Reptoid Overlord (res://assets/sprites/enemies/abyssal_boss.png) flanked by Reptoid Warriors (reptoid_warrior.png).
+  * Suggested panoramic layout: 2800-3600px sanctum approach with weapon/elemental pickups, torches, bone/crystal hazards, and checkpoints leading into a locked 960px boss arena chamber at the east end.

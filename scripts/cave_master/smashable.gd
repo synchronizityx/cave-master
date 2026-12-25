@@ -1,7 +1,9 @@
 class_name Smashable
 extends Area2D
 
-## Rock, vine, or thorn wall. accepts lists the hit kinds that break it.
+## Rock, vine, crate, or secret wall. accepts lists the hit kinds that break it.
+
+signal broken_open(kind: String)
 
 var accepts: Array = ["club"]
 var broken: bool = false
@@ -30,6 +32,8 @@ func setup(size: Vector2, texture_path: String, kinds: Array, tint: Color) -> vo
 			if tex_size.x > 0.0 and tex_size.y > 0.0:
 				sprite.scale = Vector2(size.x / tex_size.x, size.y / tex_size.y)
 		add_child(sprite)
+	if get_parent() is WorldProp:
+		return
 	var body := StaticBody2D.new()
 	body.name = "Block"
 	body.collision_layer = 1
@@ -47,5 +51,17 @@ func smash(kind: String) -> bool:
 	if broken or not accepts.has(kind):
 		return false
 	broken = true
-	queue_free()
+	broken_open.emit(kind)
+	var stage := get_parent()
+	if stage and stage.has_method("burst"):
+		stage.burst(global_position, Color("c8b090"))
+	if get_parent() is WorldProp:
+		visible = false
+		monitoring = false
+		monitorable = false
+		var block := get_node_or_null("Block")
+		if block:
+			block.queue_free()
+	else:
+		queue_free()
 	return true

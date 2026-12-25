@@ -10,6 +10,7 @@ var velocity: Vector2 = Vector2.ZERO
 var landed: bool = false
 var life: float = 1.6
 var hitbox: Hitbox
+var pierce: int = 0
 
 
 func launch(dir: int, speed: float, lift: float) -> void:
@@ -30,6 +31,9 @@ func _build(dir: int) -> void:
 		sprite.texture = load(texture_path)
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		sprite.flip_h = dir < 0
+		if kind == "spear" and sprite.texture:
+			sprite.scale = Vector2(0.18, 0.18)
+			sprite.rotation = 0.0
 		add_child(sprite)
 	hitbox = Hitbox.new()
 	hitbox.kind = kind
@@ -55,7 +59,8 @@ func _physics_process(delta: float) -> void:
 	if kind == "club":
 		velocity.y += 640.0 * delta
 	position += velocity * delta
-	rotation += 8.0 * delta * signf(velocity.x)
+	if kind != "spear":
+		rotation += 8.0 * delta * signf(velocity.x)
 	life -= delta
 	if _blocked() or life <= 0.0 or global_position.y > 900.0:
 		_land()
@@ -68,7 +73,11 @@ func _blocked() -> bool:
 
 
 func _on_struck() -> void:
-	if kind == "arrow":
+	if kind == "spear" and pierce > 0:
+		pierce -= 1
+		if pierce <= 0:
+			queue_free()
+	elif kind == "arrow":
 		queue_free()
 	else:
 		_land()

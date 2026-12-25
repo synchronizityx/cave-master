@@ -119,9 +119,16 @@ func backdrop(color: Color, texture_path: String = "") -> void:
 		y += tex.get_height()
 
 
-func painted_backdrop(bg_path: String, fg_path: String, bg_scroll: Vector2, fg_scroll: Vector2, bg_repeat: Vector2, fg_repeat: Vector2) -> void:
+func painted_backdrop(bg_path: String, fg_path: String, bg_scroll: Vector2 = Vector2(0.15, 0.05), fg_scroll: Vector2 = Vector2(1.15, 0.08), bg_repeat: Vector2 = Vector2(480, 0), fg_repeat: Vector2 = Vector2(480, 0)) -> void:
 	_add_parallax(bg_path, -30, bg_scroll, bg_repeat)
 	_add_parallax(fg_path, 20, fg_scroll, fg_repeat)
+
+
+func panorama(stage: int) -> void:
+	painted_backdrop(
+		"res://assets/environments/level%d_bg.png" % stage,
+		"res://assets/environments/level%d_fg.png" % stage
+	)
 
 
 func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> void:
@@ -209,10 +216,113 @@ func scatter_tufts(ground_y: float, texture_path: String) -> void:
 
 func spawn_pauj(at: Vector2) -> void:
 	pauj = Pauj.new()
-	pauj.position = at
+	pauj.position = RunState.spawn_point(at)
 	add_child(pauj)
 	pauj.set_camera_limits(level_width, level_height)
 	pauj.died.connect(func() -> void: failed.emit())
+
+
+func add_item(at: Vector2, kind: String, amount: float = 1.0) -> void:
+	var file := "bone_charm_pickup.png"
+	match kind:
+		"axe":
+			file = "stone_axe_pickup.png"
+		"spear":
+			file = "bone_spear_pickup.png"
+		"obsidian":
+			file = "obsidian_club_pickup.png"
+		"fire":
+			file = "fire_pepper_pickup.png"
+		"ice":
+			file = "frost_crystal_pickup.png"
+		"poison":
+			file = "venom_sac_pickup.png"
+		"water":
+			file = "aqua_pearl_pickup.png"
+		"steak":
+			file = "dino_steak_pickup.png"
+		"berries":
+			file = "cave_berries_pickup.png"
+		"totem":
+			file = "amber_totem_pickup.png"
+		"feather":
+			file = "raptor_feather_pickup.png"
+		"meat":
+			file = "dino_steak_pickup.png"
+	add_pickup(at, kind, amount, "res://assets/sprites/items/" + file)
+
+
+func add_prop(kind: String, floor_at: Vector2) -> WorldProp:
+	var prop := WorldProp.new()
+	add_child(prop)
+	prop.setup(kind, floor_at)
+	return prop
+
+
+func add_bridge(x: float, y: float, w: float) -> StaticBody2D:
+	solid(x, y, w, 16, Color("5d6b45"), "res://assets/sprites/objects/wood_platform.png")
+	var body := get_child(get_child_count() - 1) as StaticBody2D
+	if body:
+		body.visible = false
+		body.collision_layer = 0
+	return body
+
+
+func popup(at: Vector2, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.position = at + Vector2(-16, -28)
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", Color("fff4d0"))
+	label.add_theme_color_override("font_outline_color", Color("1a100c"))
+	label.add_theme_constant_override("outline_size", 2)
+	label.z_index = 12
+	add_child(label)
+	var tween := create_tween()
+	tween.tween_property(label, "position:y", label.position.y - 14.0, 0.45)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 0.45)
+	tween.tween_callback(label.queue_free)
+
+
+func burst(at: Vector2, color: Color) -> void:
+	var bits := CPUParticles2D.new()
+	bits.emitting = true
+	bits.one_shot = true
+	bits.amount = 10
+	bits.lifetime = 0.35
+	bits.explosiveness = 0.9
+	bits.direction = Vector2(0, -1)
+	bits.spread = 180.0
+	bits.initial_velocity_min = 20.0
+	bits.initial_velocity_max = 54.0
+	bits.gravity = Vector2(0, 80)
+	bits.color = color
+	bits.position = at
+	bits.z_index = 11
+	add_child(bits)
+	get_tree().create_timer(0.5).timeout.connect(bits.queue_free)
+
+
+func leave_handprint(at: Vector2, three_finger: bool) -> void:
+	var mark := Node2D.new()
+	mark.position = at
+	mark.z_index = 2
+	var palm := Polygon2D.new()
+	palm.polygon = PackedVector2Array([
+		Vector2(-5, -2), Vector2(5, -2), Vector2(6, 6), Vector2(-6, 6)
+	])
+	palm.color = Color(0.72, 0.38, 0.18, 0.85) if not three_finger else Color(0.45, 0.28, 0.22, 0.9)
+	mark.add_child(palm)
+	var fingers := 3 if three_finger else 4
+	for i in fingers:
+		var finger := Polygon2D.new()
+		var x := -4.5 + float(i) * (3.2 if three_finger else 2.6)
+		finger.polygon = PackedVector2Array([
+			Vector2(x, -2), Vector2(x + 2.0, -2), Vector2(x + 1.6, -9), Vector2(x + 0.3, -9)
+		])
+		finger.color = palm.color
+		mark.add_child(finger)
+	add_child(mark)
 
 
 func add_smash(at: Vector2, size: Vector2, texture_path: String, kinds: Array, tint: Color) -> Smashable:
