@@ -1,8 +1,9 @@
 ﻿# Export standalone Windows Cave Master builds with the .pck embedded in each .exe.
 # Current release lives in C:\Users\jonat\Cave Master Builds\LATEST\:
-#   CaveMaster_LATEST_vX.Y.Z_Edition_PC.exe
-#   CaveMaster_LATEST_vX.Y.Z_Edition_MobileTester.exe
-#   CaveMaster_LATEST_vX.Y.Z_Edition_PlayersManual.pdf
+#   CaveMaster_LATEST_vX_Y_Z_Edition_PC.exe
+#   CaveMaster_LATEST_vX_Y_Z_Edition_MobileTester.exe
+#   CaveMaster_LATEST_vX_Y_Z_Edition_PlayersManual.pdf
+# Version dots become underscores in file names. Existing dotted builds stay untouched.
 # Previous LATEST builds and their Players Manual are archived into versioned folders.
 # Do not edit or regenerate Cave_Master_Players_Manual.pdf here; copy the repo file as-is.
 
@@ -75,13 +76,14 @@ $editionSlug = "BronzeAgeSovereign"
 if ($edition -ne "") {
 	$editionSlug = ($edition -replace '\s+Edition$', '' -replace '[^A-Za-z0-9]+', '')
 }
+$fileVersion = $version -replace '\.', '_'
 $latestDir = Join-Path $BuildsRoot "LATEST"
 $outDir = Join-Path $BuildsRoot $folderName
-$pcExe = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_PC.exe"
-$mobileExe = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_MobileTester.exe"
+$pcExe = Join-Path $latestDir "CaveMaster_LATEST_v${fileVersion}_${editionSlug}_PC.exe"
+$mobileExe = Join-Path $latestDir "CaveMaster_LATEST_v${fileVersion}_${editionSlug}_MobileTester.exe"
 $manualSrc = Join-Path $ProjectPath "Cave_Master_Players_Manual.pdf"
-$manualLatest = Join-Path $latestDir "CaveMaster_LATEST_v${version}_${editionSlug}_PlayersManual.pdf"
-$manualArchiveName = "CaveMaster_v${version}_${editionSlug}_PlayersManual.pdf"
+$manualLatest = Join-Path $latestDir "CaveMaster_LATEST_v${fileVersion}_${editionSlug}_PlayersManual.pdf"
+$manualArchiveName = "CaveMaster_v${fileVersion}_${editionSlug}_PlayersManual.pdf"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 New-Item -ItemType Directory -Force -Path $latestDir | Out-Null
 
@@ -243,7 +245,13 @@ function Archive-PreviousLatest([string]$Root) {
 	if ($prevLabel -match '—\s*(.+)$') {
 		$prevEdition = $Matches[1].Trim()
 	}
-	$prevFolder = "v${prevVersion}_$(($prevEdition -replace '\s+Edition$', '' -replace '[^A-Za-z0-9]+', '_').Trim('_'))"
+	$prevSlug = ($prevEdition -replace '\s+Edition$', '' -replace '[^A-Za-z0-9]+', '_').Trim('_')
+	$prevFolderDot = "v${prevVersion}_$prevSlug"
+	$prevFolder = "v$(($prevVersion -replace '\.', '_'))_$prevSlug"
+	$legacyDir = Join-Path $Root $prevFolderDot
+	if ((Test-Path $legacyDir) -and -not (Test-Path (Join-Path $Root $prevFolder))) {
+		$prevFolder = $prevFolderDot
+	}
 	$archiveDir = Join-Path $Root $prevFolder
 	New-Item -ItemType Directory -Force -Path $archiveDir | Out-Null
 
@@ -267,10 +275,11 @@ function Archive-PreviousLatest([string]$Root) {
 		}
 	}
 
+	$prevFileVersion = $prevVersion -replace '\.', '_'
 	$rootLatest = @(
-		@{ Src = "CaveMaster_LATEST_PC.exe"; Dest = "CaveMaster_v${prevVersion}_PC.exe" },
-		@{ Src = "CaveMaster_LATEST.exe"; Dest = "CaveMaster_v${prevVersion}_PC.exe" },
-		@{ Src = "CaveMaster_LATEST_MobileTester.exe"; Dest = "CaveMaster_v${prevVersion}_MobileTester.exe" }
+		@{ Src = "CaveMaster_LATEST_PC.exe"; Dest = "CaveMaster_v${prevFileVersion}_PC.exe" },
+		@{ Src = "CaveMaster_LATEST.exe"; Dest = "CaveMaster_v${prevFileVersion}_PC.exe" },
+		@{ Src = "CaveMaster_LATEST_MobileTester.exe"; Dest = "CaveMaster_v${prevFileVersion}_MobileTester.exe" }
 	)
 	foreach ($item in $rootLatest) {
 		$src = Join-Path $Root $item.Src
@@ -311,9 +320,9 @@ if (-not (Test-Path $manualSrc)) {
 }
 
 if (-not $SkipLatest) {
-	Copy-Item -Path $pcExe -Destination (Join-Path $outDir "CaveMaster_v${version}_PC.exe") -Force
+	Copy-Item -Path $pcExe -Destination (Join-Path $outDir "CaveMaster_v${fileVersion}_PC.exe") -Force
 	if ($exportMobile) {
-		Copy-Item -Path $mobileExe -Destination (Join-Path $outDir "CaveMaster_v${version}_MobileTester.exe") -Force
+		Copy-Item -Path $mobileExe -Destination (Join-Path $outDir "CaveMaster_v${fileVersion}_MobileTester.exe") -Force
 	}
 	Copy-Item -Path $manualSrc -Destination $manualLatest -Force
 	Copy-Item -Path $manualSrc -Destination (Join-Path $outDir $manualArchiveName) -Force

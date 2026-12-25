@@ -391,7 +391,7 @@ func drop_fangs(at: Vector2, amount: int) -> void:
 	var coin := FangPickup.new()
 	coin.position = at
 	add_child(coin)
-	coin.call_deferred("setup", int(round(float(amount) * RunState.fang_mult)))
+	coin.call_deferred("setup", amount)
 	call_deferred("_snap_pickup", coin)
 
 

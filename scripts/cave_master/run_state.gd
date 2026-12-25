@@ -38,6 +38,9 @@ static var in_rift: bool = false
 static var rift_peace: bool = false
 static var using_gamepad: bool = false
 static var fang_mult: float = 1.0
+static var bonus_hearts: int = 0
+static var fang_magnet: bool = false
+static var second_wind: bool = false
 ## Blood and gore stays on until a later version adds a player toggle.
 static var gore: bool = true
 static var score_mult: float = 1.0
@@ -76,6 +79,9 @@ static func begin_run() -> void:
 	in_rift = false
 	rift_peace = false
 	fang_mult = 1.0
+	bonus_hearts = 0
+	fang_magnet = false
+	second_wind = false
 	score_mult = 1.0
 	ronin = 0.0
 	overclock = 0.0

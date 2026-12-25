@@ -37,7 +37,11 @@ func _physics_process(delta: float) -> void:
 		sprite.position.y = sin(bob * 7.0) * 2.0
 		sprite.modulate = Color(1.3, 1.15, 0.55) if int(bob * 10.0) % 2 == 0 else Color.WHITE
 	var player := get_tree().get_first_node_in_group("player") as Node2D
-	if player and global_position.distance_to(player.global_position) < 52.0:
+	var reach := 52.0
+	var pack := PackHub.hub()
+	if pack:
+		reach = pack.fang_pull_radius()
+	if player and global_position.distance_to(player.global_position) < reach:
 		global_position = global_position.move_toward(player.global_position + Vector2(0, -12), 140.0 * delta)
 
 

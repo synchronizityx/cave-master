@@ -18,6 +18,10 @@ func is_invulnerable() -> bool:
 	return _invuln > 0.0
 
 
+func grant(seconds: float) -> void:
+	_invuln = maxf(_invuln, seconds)
+
+
 func receive_hit(amount: int, knockback: Vector2) -> bool:
 	if _invuln > 0.0 or amount <= 0:
 		return false

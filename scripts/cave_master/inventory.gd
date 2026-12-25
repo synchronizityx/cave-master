@@ -141,20 +141,25 @@ const WORLD := {
 }
 
 const SHOP := [
-	{"id": "wild_berries", "cost": 8},
-	{"id": "cooked_haunch", "cost": 20},
-	{"id": "healing_salve", "cost": 25},
-	{"id": "bone_tipped_spear", "cost": 6, "count": 3},
-	{"id": "lava_shrunken_head", "cost": 16},
-	{"id": "ice_shrunken_head", "cost": 16},
-	{"id": "poison_shrunken_head", "cost": 16},
-	{"id": "water_shrunken_head", "cost": 16},
-	{"id": "primitive_axe", "cost": 40},
-	{"id": "stone_battle_axe", "cost": 70},
-	{"id": "spiked_bone_club", "cost": 90},
-	{"id": "volcanic_amber_shard", "cost": 28},
-	{"id": "shamans_feather_charm", "cost": 28},
+	{"id": "wild_berries", "cost": 8, "tab": "restock"},
+	{"id": "cooked_haunch", "cost": 20, "tab": "restock"},
+	{"id": "healing_salve", "cost": 25, "tab": "restock"},
+	{"id": "bone_tipped_spear", "cost": 6, "count": 3, "tab": "restock"},
+	{"id": "flint_arrowhead_set", "cost": 10, "tab": "restock"},
+	{"id": "primitive_axe", "cost": 40, "tab": "gear"},
+	{"id": "stone_battle_axe", "cost": 70, "tab": "gear"},
+	{"id": "spiked_bone_club", "cost": 90, "tab": "gear"},
+	{"id": "lava_shrunken_head", "cost": 16, "tab": "gear"},
+	{"id": "ice_shrunken_head", "cost": 16, "tab": "gear"},
+	{"id": "poison_shrunken_head", "cost": 16, "tab": "gear"},
+	{"id": "water_shrunken_head", "cost": 16, "tab": "gear"},
+	{"id": "volcanic_amber_shard", "cost": 28, "tab": "charms"},
+	{"id": "shamans_feather_charm", "cost": 28, "tab": "charms"},
+	{"id": "extra_heart", "cost": 80, "tab": "charms", "upgrade": "heart"},
+	{"id": "fang_magnet", "cost": 50, "tab": "charms", "upgrade": "magnet"},
+	{"id": "second_wind", "cost": 120, "tab": "charms", "upgrade": "wind"},
 ]
+const SHOP_TABS := ["restock", "gear", "charms"]
 
 
 func _ready() -> void:
@@ -169,6 +174,9 @@ func reset_run() -> void:
 	add_item("crude_club", 1)
 	selected = 0
 	near_campfire = false
+	RunState.bonus_hearts = 0
+	RunState.fang_magnet = false
+	RunState.second_wind = false
 	changed.emit()
 
 
@@ -257,8 +265,8 @@ func use_slot(index: int) -> void:
 	changed.emit()
 
 
-func sell_slot(index: int) -> void:
-	if not near_campfire or index < 0 or index >= SLOTS or slots[index].id == "":
+func sell_slot(index: int, shop_open: bool = false) -> void:
+	if not (near_campfire or shop_open) or index < 0 or index >= SLOTS or slots[index].id == "":
 		return
 	var item_id: String = slots[index].id
 	var value := int(info(item_id).get("sell", 1))
@@ -267,16 +275,133 @@ func sell_slot(index: int) -> void:
 	toast.emit("SOLD  +%d" % value)
 
 
-func buy(item_id: String, cost: int, count: int = 1) -> void:
-	if fangs < cost:
-		toast.emit("NEED FANGS")
-		return
-	if not add_item(item_id, count):
+func shop_offers(tab: String) -> Array:
+	var rows: Array = []
+	for offer in SHOP:
+		if str(offer.get("tab", "restock")) == tab:
+			rows.append(offer)
+	return rows
+
+
+func offer_cost(offer: Dictionary) -> int:
+	if str(offer.get("upgrade", "")) == "heart" and RunState.bonus_hearts >= 1:
+		return 160
+	return int(offer.get("cost", 0))
+
+
+func offer_name(offer: Dictionary) -> String:
+	match str(offer.get("upgrade", "")):
+		"heart":
+			return "Extra Heart"
+		"magnet":
+			return "Fang Magnet"
+		"wind":
+			return "Second Wind Totem"
+		_:
+			return str(info(str(offer.id)).get("name", offer.id))
+
+
+func offer_icon(offer: Dictionary) -> String:
+	match str(offer.get("upgrade", "")):
+		"heart":
+			return "res://assets/sprites/fx/hud_heart_full.png"
+		"magnet":
+			return icon_path("bone_charm")
+		"wind":
+			return icon_path("obsidian_totem")
+		_:
+			return icon_path(str(offer.id))
+
+
+func offer_block(offer: Dictionary) -> String:
+	var upgrade := str(offer.get("upgrade", ""))
+	if upgrade == "heart" and RunState.bonus_hearts >= 2:
+		return "OWNED"
+	if upgrade == "magnet" and RunState.fang_magnet:
+		return "OWNED"
+	if upgrade == "wind" and RunState.second_wind:
+		return "OWNED"
+	if fangs < offer_cost(offer):
+		return "NEED FANGS"
+	if upgrade == "":
+		var count := int(offer.get("count", 1))
+		if not can_take(str(offer.id), count):
+			return "PACK FULL"
+	return ""
+
+
+func buy_offer(offer: Dictionary) -> bool:
+	var block := offer_block(offer)
+	if block != "":
+		toast.emit(block)
+		return false
+	var cost := offer_cost(offer)
+	var upgrade := str(offer.get("upgrade", ""))
+	if upgrade != "":
+		add_fangs(-cost)
+		_grant_upgrade(upgrade)
+		toast.emit("BOUGHT  " + offer_name(offer))
+		return true
+	var item_id := str(offer.id)
+	var count := int(offer.get("count", 1))
+	if not can_take(item_id, count) or not add_item(item_id, count):
 		toast.emit("PACK FULL")
-		return
+		return false
 	add_fangs(-cost)
 	_apply_pickup(str(_world_of(item_id)), count)
-	toast.emit("BOUGHT  " + str(info(item_id).get("name", item_id)))
+	if item_id == "flint_arrowhead_set":
+		RunState.arrows += 4
+	toast.emit("BOUGHT  " + offer_name(offer))
+	return true
+
+
+func buy(item_id: String, cost: int, count: int = 1) -> bool:
+	return buy_offer({"id": item_id, "cost": cost, "count": count, "tab": "restock"})
+
+
+func can_take(item_id: String, amount: int) -> bool:
+	if item_id == "" or amount <= 0:
+		return false
+	var cap := int(info(item_id).get("stack", 1))
+	var left := amount
+	var empty := 0
+	for slot in slots:
+		if slot.id == item_id:
+			left -= mini(cap - int(slot.count), left)
+		elif slot.id == "":
+			empty += 1
+	left -= empty * cap
+	return left <= 0
+
+
+func apply_bonus_hearts(fill_new: bool = true) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Pauj
+	if player == null or player.health == null:
+		return
+	var max_hp := 5 + RunState.bonus_hearts
+	var previous := player.health.maximum
+	player.health.maximum = max_hp
+	player.max_health = max_hp
+	if fill_new and max_hp > previous:
+		player.health.heal(max_hp - previous)
+	else:
+		player.health.current = mini(player.health.current, max_hp)
+		player.health.changed.emit(player.health.current, player.health.maximum)
+
+
+func fang_pull_radius() -> float:
+	return 110.0 if RunState.fang_magnet else 52.0
+
+
+func _grant_upgrade(upgrade: String) -> void:
+	match upgrade:
+		"heart":
+			RunState.bonus_hearts = mini(RunState.bonus_hearts + 1, 2)
+			apply_bonus_hearts(true)
+		"magnet":
+			RunState.fang_magnet = true
+		"wind":
+			RunState.second_wind = true
 
 
 func swap_slots(a: int, b: int) -> void:

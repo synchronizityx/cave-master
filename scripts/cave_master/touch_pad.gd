@@ -19,6 +19,7 @@ var last: Vector2 = Vector2.ZERO
 var down_msec: int = 0
 var dragged: bool = false
 var holding_run: bool = false
+var trade_btn: Button
 
 
 func _ready() -> void:
@@ -29,6 +30,13 @@ func _ready() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 	set_pad_visible(false)
+	trade_btn = Button.new()
+	trade_btn.text = "TRADE"
+	trade_btn.visible = false
+	trade_btn.focus_mode = Control.FOCUS_NONE
+	GameFont.paint_ui(trade_btn, 14, true)
+	trade_btn.pressed.connect(_open_trade)
+	add_child(trade_btn)
 
 
 func set_pad_visible(on: bool) -> void:
@@ -145,6 +153,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _process(_delta: float) -> void:
+	_sync_trade_button()
 	if not holding_run:
 		return
 	var simple := RunState.portrait and not full_deck
@@ -225,10 +234,41 @@ func _clear_move() -> void:
 
 
 func _over_button(at: Vector2) -> bool:
+	if trade_btn and trade_btn.visible and trade_btn.get_global_rect().has_point(at):
+		return true
 	for child in root.get_children():
 		if child is BaseButton and (child as Control).get_global_rect().has_point(at):
 			return true
 	return false
+
+
+func _sync_trade_button() -> void:
+	if trade_btn == null:
+		return
+	var pack := PackHub.hub()
+	var game := get_parent()
+	var pack_open := game != null and game.get("pack_ui") != null and bool(game.get("pack_ui").get("open"))
+	var playing := game != null and bool(game.get("playing"))
+	var show := visible_pad and playing and pack != null and pack.near_campfire and not RunState.attract and not pack_open
+	trade_btn.visible = show
+	if not show:
+		return
+	var view := get_viewport().get_visible_rect().size
+	if RunState.portrait:
+		trade_btn.size = Vector2(96, 48)
+		trade_btn.position = Vector2((view.x - 96.0) * 0.5, view.y - 140.0)
+	else:
+		trade_btn.size = Vector2(64, 32)
+		trade_btn.position = Vector2(view.x - 84.0, view.y - 120.0)
+
+
+func _open_trade() -> void:
+	var game := get_parent()
+	if game == null:
+		return
+	var ui = game.get("pack_ui")
+	if ui:
+		ui.set_open(true, true)
 
 
 func _icon(file_name: String, at: Vector2, size: Vector2, alpha: float) -> TextureRect:

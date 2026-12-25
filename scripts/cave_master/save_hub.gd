@@ -31,6 +31,9 @@ func write_save() -> bool:
 		"stage": RunState.level_index,
 		"last_death_level": last_death_level if last_death_level >= 0 else RunState.level_index,
 		"fangs": pack.fangs if pack else 0,
+		"bonus_hearts": RunState.bonus_hearts,
+		"fang_magnet": RunState.fang_magnet,
+		"second_wind": RunState.second_wind,
 		"score": RunState.score,
 		"slots": pack.slots.duplicate(true) if pack else [],
 		"selected": pack.selected if pack else 0,
@@ -99,6 +102,9 @@ func apply_save(data: Dictionary) -> int:
 	if typeof(cards) == TYPE_DICTIONARY:
 		RunState.cards_seen = cards
 	var pack := PackHub.hub()
+	RunState.bonus_hearts = int(data.get("bonus_hearts", 0))
+	RunState.fang_magnet = bool(data.get("fang_magnet", false))
+	RunState.second_wind = bool(data.get("second_wind", false))
 	if pack:
 		pack.fangs = int(data.get("fangs", 0))
 		pack.selected = int(data.get("selected", 0))

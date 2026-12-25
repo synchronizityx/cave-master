@@ -252,13 +252,13 @@ func _build_hud() -> void:
 	hero_face.size = Vector2(22, 22)
 	hero_face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(hero_face)
-	for i in 5:
+	for i in 7:
 		var pip := TextureRect.new()
 		pip.texture = load("res://assets/sprites/fx/hud_heart_full.png")
 		pip.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		pip.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pip.position = Vector2(28 + i * 12, 6)
-		pip.size = Vector2(12, 12)
+		pip.position = Vector2(28 + i * 10, 7)
+		pip.size = Vector2(10, 10)
 		pip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		layer.add_child(pip)
 		hp_pips.append(pip)
@@ -284,19 +284,19 @@ func _build_hud() -> void:
 	fang_icon.texture = load("res://assets/ui/inventory/currency_icon.png")
 	fang_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	fang_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	fang_icon.position = Vector2(92, 3)
+	fang_icon.position = Vector2(102, 3)
 	fang_icon.size = Vector2(16, 16)
 	fang_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.add_child(fang_icon)
 	fang_label = Label.new()
-	fang_label.position = Vector2(110, 4)
+	fang_label.position = Vector2(120, 4)
 	GameFont.paint_ui(fang_label, 10)
 	fang_label.add_theme_color_override("font_color", Color("ffe08a"))
 	fang_label.add_theme_color_override("font_outline_color", Color("1a100c"))
 	fang_label.add_theme_constant_override("outline_size", 2)
 	layer.add_child(fang_label)
 	score_label = Label.new()
-	score_label.position = Vector2(148, 4)
+	score_label.position = Vector2(158, 4)
 	GameFont.paint_ui(score_label, 10)
 	score_label.add_theme_color_override("font_color", Color("fff1a8"))
 	score_label.add_theme_color_override("font_outline_color", Color("1a100c"))
@@ -496,8 +496,8 @@ func _show_title() -> void:
 	prompt.gui_input.connect(_on_start_prompt)
 	start_prompt = prompt
 	var scrim := Panel.new()
-	scrim.position = prompt.position - Vector2(8, 6)
-	scrim.size = prompt.size + Vector2(16, 12)
+	scrim.position = prompt.position - Vector2(16, 12)
+	scrim.size = prompt.size + Vector2(32, 24)
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var scrim_style := StyleBoxFlat.new()
 	scrim_style.bg_color = Color(0.05, 0.04, 0.04, 0.62)
@@ -508,7 +508,7 @@ func _show_title() -> void:
 	title_layer.add_child(scrim)
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5.313 — Bronze Age Sovereign Edition"
+	version_label.text = "Cave Master v0.5.314 — Bronze Age Sovereign Edition"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
 	GameFont.paint_ui(version_label, 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
@@ -561,6 +561,8 @@ func start_level(index: int) -> void:
 	story.visible = false
 	boss_bar.visible = false
 	boss_fill.visible = false
+	if boss_name:
+		boss_name.visible = false
 	if level:
 		level.queue_free()
 		level = null
@@ -587,6 +589,9 @@ func start_level(index: int) -> void:
 	AudioHub.play_stage(index)
 	if level.pauj:
 		level.pauj.loadout_changed.connect(_refresh)
+	var pack := PackHub.hub()
+	if pack:
+		pack.apply_bonus_hearts(true)
 	_refresh()
 	_reset_hints()
 	if DisplayServer.get_name() != "headless":
@@ -804,7 +809,10 @@ func _process(delta: float) -> void:
 	_tick_hints(delta)
 	_tick_touchpad(delta)
 	if Input.is_action_just_pressed("inventory") and not busy and not RunState.attract:
-		pack_ui.toggle()
+		if PackHub.hub().near_campfire:
+			pack_ui.set_open(true, true)
+		else:
+			pack_ui.toggle()
 		return
 	if Input.is_action_just_pressed("interact") and PackHub.hub().near_campfire and not busy and not RunState.attract:
 		pack_ui.set_open(true, true)
@@ -838,9 +846,10 @@ func _refresh() -> void:
 	var hp := 0
 	if level and level.pauj and level.pauj.health:
 		hp = level.pauj.health.current
+	var heart_cap := 5 + RunState.bonus_hearts
 	for i in hp_pips.size():
 		hp_pips[i].texture = load("res://assets/sprites/fx/hud_heart_full.png" if i < hp else "res://assets/sprites/fx/hud_heart_empty.png")
-		hp_pips[i].visible = playing and not won
+		hp_pips[i].visible = playing and not won and i < heart_cap
 	if hero_face:
 		hero_face.visible = playing and not won
 	if weapon_readout:
@@ -882,10 +891,26 @@ func _on_boss_changed(current: int, maximum: int) -> void:
 func _on_failed() -> void:
 	if busy:
 		return
+	if _try_second_wind():
+		return
 	busy = true
 	if level and level.pauj:
 		level.pauj.active = false
 	call_deferred("_restart_after_death")
+
+
+func _try_second_wind() -> bool:
+	if not RunState.second_wind or level == null or level.pauj == null or level.pauj.health == null:
+		return false
+	RunState.second_wind = false
+	var hero := level.pauj
+	hero.active = true
+	hero.health.current = mini(2, hero.health.maximum)
+	hero.health.changed.emit(hero.health.current, hero.health.maximum)
+	if hero.hurtbox:
+		hero.hurtbox.monitorable = true
+		hero.hurtbox.grant(1.4)
+	return true
 
 
 func _restart_after_death() -> void:
@@ -952,7 +977,12 @@ func _on_cleared() -> void:
 	RunState.add_score(1000)
 	_show_intermission()
 	await get_tree().create_timer(1.0).timeout
-	start_level(RunState.level_index + 1)
+	if RunState.attract:
+		start_level(RunState.level_index + 1)
+		return
+	banner.visible = false
+	var next := RunState.level_index + 1
+	pack_ui.open_stage_shop(func() -> void: start_level(next))
 
 
 func _play_death_line(line: String) -> void:

@@ -193,6 +193,7 @@ func _build() -> void:
 	finale = Sprite2D.new()
 	finale.visible = false
 	finale.z_index = 20
+	finale.material = _finale_key()
 	world.add_child(finale)
 
 	hud = CanvasLayer.new()
@@ -478,6 +479,7 @@ func _fire_last() -> void:
 			_refresh_nation(i)
 	finale.visible = true
 	finale.texture = _atlas(ART + "mushroom_finale.png", 0, 4)
+	finale.material = _finale_key()
 	finale.position = VIEW * 0.5
 	_scale_to(finale, Vector2(40, 40))
 	flash = 0.55
@@ -501,6 +503,7 @@ func _tick_boom(delta: float) -> void:
 	if phase_t > 0.85:
 		frame = 3
 	finale.texture = _atlas(ART + "mushroom_finale.png", frame, 4)
+	finale.material = _finale_key()
 	var zoom := 40.0 + phase_t * 220.0
 	_scale_to(finale, Vector2(zoom, zoom))
 	if phase_t > 0.35:
@@ -675,6 +678,25 @@ func _fill_audio() -> void:
 		if flatline:
 			sample += 0.16 if int(Time.get_ticks_msec() / 8) % 2 == 0 else -0.16
 		playback.push_frame(Vector2(sample, sample))
+
+
+func _finale_key() -> ShaderMaterial:
+	var shader := Shader.new()
+	shader.code = """
+shader_type canvas_item;
+void fragment() {
+	vec4 tex = texture(TEXTURE, UV);
+	float hi = max(tex.r, max(tex.g, tex.b));
+	float lo = min(tex.r, min(tex.g, tex.b));
+	if ((hi - lo) < 0.08 && hi < 0.42) {
+		tex.a = 0.0;
+	}
+	COLOR = tex;
+}
+"""
+	var mat := ShaderMaterial.new()
+	mat.shader = shader
+	return mat
 
 
 func _atlas(path: String, frame: int, frames: int) -> Texture2D:

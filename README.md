@@ -1,6 +1,6 @@
 # Cave Master
 
-**v0.5.313 — Bronze Age Sovereign Edition**
+**v0.5.314 — Bronze Age Sovereign Edition**
 
 Pauj is a small cave person. The mountain is not small. Walk the sunny surface, drop into the old dark, and keep going until the rooms run out.
 
@@ -20,7 +20,7 @@ Open **`Cave_Master_Players_Manual.pdf`** from the same menu, or from this folde
 
 ## Where we are
 
-**v0.5.313 Bronze Age Sovereign Edition** is the current cut: biome floors, time-rift rooms, Last Warhead isolation, a short RGNz.ca splash, blood and gore on by default, and a playable credits game. The official illustrated field guide is `Cave_Master_Players_Manual.pdf`.
+**v0.5.314 Bronze Age Sovereign Edition** is the current cut: a readable Fang Shop at campfires and between stages, biome floors, time-rift rooms, Last Warhead isolation, a short RGNz.ca splash, blood and gore on by default, and a playable credits game. The official illustrated field guide is `Cave_Master_Players_Manual.pdf`.
 
 ## Roadmap
 
