@@ -120,6 +120,12 @@ var shake: float = 0.0
 var flash: float = 0.0
 var evolve: float = 0.0
 var last_tag: String = ""
+var wave: int = 1
+var rally: int = 0
+var combo: int = 1
+var extras: Array[Dictionary] = []
+var emp: float = 0.0
+const LW_SCORE := "user://last_warhead_scores.json"
 
 var world: Node2D
 var bg: Sprite2D
@@ -147,6 +153,9 @@ var tone_hz: float = 0.0
 var tone_left: float = 0.0
 var noise_left: float = 0.0
 var flatline: bool = false
+var extra_arts: Array[Sprite2D] = []
+var best_score: int = 0
+var run_score: int = 0
 
 
 func _ready() -> void:
@@ -331,6 +340,14 @@ func _reset_run() -> void:
 	aim = Vector2(240, 220)
 	pulse = Vector2(240, 200)
 	pulse_vel = Vector2(80, -90)
+	wave = 1 + retries
+	rally = 0
+	combo = 1
+	extras.clear()
+	emp = 0.0
+	run_score = 0
+	_load_best()
+	_clear_extra_arts()
 	_refresh_look()
 	_refresh_hud()
 
@@ -424,11 +441,28 @@ func _tick_play(delta: float) -> void:
 		var offset := (pulse.x - paddle_x) / 30.0
 		pulse_vel = Vector2(offset * 140.0 + (aim.x - pulse.x) * 0.8, -absf(pulse_vel.y) - 8.0).limit_length(170.0)
 		pulse.y = 240.0
+		rally += 1
+		combo = 1 + int(rally / 4)
+		pulse_vel *= 1.0 + float(wave) * 0.04
+		if wave >= 2:
+			pulse_vel.x += offset * 18.0
 		_beep(620.0, 0.05)
+		if wave >= 4 and extras.is_empty():
+			extras.append({"pos": pulse, "vel": Vector2(-pulse_vel.x, pulse_vel.y), "decoy": false})
+		if wave >= 5:
+			emp = 0.35
+			# MIRV split-warhead boss wave
+			extras.append({"pos": pulse, "vel": Vector2(pulse_vel.x * 0.7, pulse_vel.y), "decoy": false})
+			extras.append({"pos": pulse, "vel": Vector2(-40.0, -80.0), "decoy": true})
 	elif pulse.y > 268.0:
 		pulse = Vector2(paddle_x, 230.0)
 		pulse_vel = Vector2((aim.x - paddle_x) * 0.6, -110.0)
 	pulse_art.position = pulse
+	_tick_extras(delta)
+	if emp > 0.0:
+		emp = maxf(emp - delta, 0.0)
+		if overlay:
+			overlay.modulate.a = 0.35 if int(emp * 20.0) % 2 == 0 else 1.0
 	for i in nations.size():
 		var nation := nations[i]
 		if int(nation.left) <= 0:
@@ -438,13 +472,61 @@ func _tick_play(delta: float) -> void:
 			nations[i] = nation
 			_burst(nation.pos)
 			_beep(740.0, 0.06)
-			pulse_vel = (pulse - nation.pos).normalized() * 130.0
+			pulse_vel = (pulse - nation.pos).normalized() * (130.0 + float(wave) * 8.0)
 			_refresh_nation(i)
 			_refresh_look()
 			_refresh_hud()
+			if _armed_count() <= 3:
+				wave = maxi(wave, 3)
+			if wave >= 3 and randf() < 0.25:
+				extras.append({"pos": nation.pos, "vel": Vector2(70, 40), "decoy": randf() < 0.45})
+			run_score += 10 * combo
 			if int(nation.left) <= 0 and _armed_count() == 1:
 				_begin_fake()
 			break
+
+
+func _tick_extras(delta: float) -> void:
+	for i in range(extras.size() - 1, -1, -1):
+		var shot: Dictionary = extras[i]
+		var pos: Vector2 = shot.pos
+		var vel: Vector2 = shot.vel
+		pos += vel * delta
+		if pos.x < 8.0 or pos.x > 472.0:
+			vel.x *= -1.0
+		if pos.y < 18.0:
+			vel.y = absf(vel.y)
+		if pos.y > 242.0 and absf(pos.x - paddle_x) < 30.0 and vel.y > 0.0:
+			vel.y = -absf(vel.y)
+			rally += 1
+		elif pos.y > 276.0:
+			extras.remove_at(i)
+			continue
+		shot.pos = pos
+		shot.vel = vel
+		extras[i] = shot
+		if bool(shot.get("decoy", false)):
+			continue
+		for n in nations.size():
+			var nation := nations[n]
+			if int(nation.left) <= 0:
+				continue
+			if pos.distance_to(nation.pos) < 12.0:
+				nation.left = int(nation.left) - 1
+				nations[n] = nation
+				_refresh_nation(n)
+				run_score += 10 * combo
+				extras.remove_at(i)
+				break
+	_sync_extra_arts()
+
+
+func _armed_count() -> int:
+	var left := 0
+	for nation in nations:
+		if int(nation.left) > 0:
+			left += 1
+	return left
 
 
 func _begin_fake() -> void:
@@ -490,6 +572,7 @@ func _fire_last() -> void:
 	complete.text = "THE LAST COUNTRY  ·  %s" % last_tag
 	status.visible = true
 	status.text = "DISARMAMENT FAILED"
+	_store_best()
 	_beep(90.0, 0.4)
 
 
@@ -542,14 +625,6 @@ func _tick_fade(delta: float) -> void:
 		_reset_run()
 
 
-func _armed_count() -> int:
-	var n := 0
-	for nation in nations:
-		if int(nation.left) > 0:
-			n += 1
-	return n
-
-
 func _warheads_left() -> int:
 	var n := 0
 	for nation in nations:
@@ -596,12 +671,52 @@ func _refresh_look() -> void:
 
 func _refresh_hud() -> void:
 	var armed := _armed_count()
-	ticker.text = "LAST WARHEAD    SILOS %d    WARHEADS %02d" % [armed, _warheads_left()]
+	ticker.text = "LAST WARHEAD    WAVE %d    x%d    %d    BEST %d    SILOS %d" % [wave, combo, run_score, best_score, armed]
 	if help:
 		if armed <= 1:
 			help.text = "One silo is still armed. Bounce the warhead into it."
 		else:
 			help.text = "Move the paddle. Bounce the warhead into a silo to disarm it."
+
+
+func _sync_extra_arts() -> void:
+	while extra_arts.size() < extras.size():
+		var art := Sprite2D.new()
+		art.texture = _atlas(ART + "warhead_sprites.png", 0, 4)
+		_scale_to(art, Vector2(6, 6))
+		world.add_child(art)
+		extra_arts.append(art)
+	while extra_arts.size() > extras.size():
+		var gone: Sprite2D = extra_arts.pop_back()
+		gone.queue_free()
+	for i in extras.size():
+		extra_arts[i].position = extras[i].pos
+		extra_arts[i].modulate = Color(0.7, 0.7, 0.7, 0.7) if bool(extras[i].get("decoy", false)) else Color.WHITE
+
+
+func _clear_extra_arts() -> void:
+	for art in extra_arts:
+		if is_instance_valid(art):
+			art.queue_free()
+	extra_arts.clear()
+
+
+func _load_best() -> void:
+	best_score = 0
+	if not FileAccess.file_exists(LW_SCORE):
+		return
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(LW_SCORE))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		best_score = int((parsed as Dictionary).get("best", 0))
+
+
+func _store_best() -> void:
+	if run_score <= best_score:
+		return
+	best_score = run_score
+	var file := FileAccess.open(LW_SCORE, FileAccess.WRITE)
+	if file:
+		file.store_string(JSON.stringify({"best": best_score}))
 
 
 func _burst(at: Vector2) -> void:

@@ -161,7 +161,7 @@ func _steer(face: int) -> void:
 
 func _jump() -> void:
 	Input.action_press("jump")
-	jump_hold = 0.46
+	jump_hold = 0.58
 
 
 func _release_move() -> void:
@@ -372,10 +372,13 @@ func _pickup_near(pauj: Pauj) -> Node2D:
 	var best_d := 90.0
 	for node in pauj.get_parent().get_children():
 		if node is Pickup or node is FangPickup or node is RiftRelic:
-			var dist := pauj.global_position.distance_to((node as Node2D).global_position)
+			var other := node as Node2D
+			if other.global_position.y < pauj.global_position.y - 40.0:
+				continue
+			var dist := pauj.global_position.distance_to(other.global_position)
 			if dist < best_d:
 				best_d = dist
-				best = node as Node2D
+				best = other
 	return best
 
 

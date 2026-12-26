@@ -41,6 +41,8 @@ static var fang_mult: float = 1.0
 static var bonus_hearts: int = 0
 static var fang_magnet: bool = false
 static var second_wind: bool = false
+static var used_second_wind: bool = false
+static var god_mode: bool = false
 ## Blood and gore stays on until a later version adds a player toggle.
 static var gore: bool = true
 static var score_mult: float = 1.0
@@ -82,6 +84,7 @@ static func begin_run() -> void:
 	bonus_hearts = 0
 	fang_magnet = false
 	second_wind = false
+	used_second_wind = false
 	score_mult = 1.0
 	ronin = 0.0
 	overclock = 0.0

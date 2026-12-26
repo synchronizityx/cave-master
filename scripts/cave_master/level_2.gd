@@ -25,7 +25,7 @@ func _ready() -> void:
 	solid(900, 176, 110, 16, Color("4a3028"), STONE)
 	solid(1070, 200, 150, 16, Color("4a3028"), STONE)
 	solid(1280, 172, 120, 16, Color("4a3028"), STONE)
-	solid(1460, 196, 140, 16, Color("4a3028"), STONE)
+	solid(1460, 196, 200, 16, Color("4a3028"), STONE)
 	solid(1660, 168, 110, 16, Color("4a3028"), STONE)
 	solid(1830, 196, 130, 16, Color("4a3028"), STONE)
 	solid(2020, 176, 120, 16, Color("4a3028"), STONE)
@@ -107,7 +107,7 @@ func _extend_magma() -> void:
 	add_foe("fire_salamander", Vector2(3640, 167))
 	add_foe("obsidian_imp", Vector2(5260, 195))
 	add_foe("magma_crawler", Vector2(5860, 171))
-	add_item(Vector2(3960, 144), "charm")
+	add_item(Vector2(3960, 204), "charm")
 	add_item(Vector2(5460, 144), "steak")
 
 

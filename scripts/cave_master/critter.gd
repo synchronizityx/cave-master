@@ -87,6 +87,7 @@ func build_actor(texture_path: String, body: Vector2, hp: int, touch_damage: int
 	contact.add_child(contact_shape)
 	add_child(contact)
 	add_to_group("enemy")
+	_apply_rim()
 
 
 func _sheet_frames(path: String, cell: Vector2, frames: int, fps: float) -> SpriteFrames:
@@ -155,6 +156,16 @@ func _on_hit(amount: int, knockback: Vector2) -> void:
 	super._on_hit(amount, knockback)
 	flash(Color(1.0, 0.45, 0.4))
 	AudioHub.play_sfx("enemy_hit.ogg", -3.0, 0.92, 1.08)
+
+
+func _apply_rim() -> void:
+	var mat := Gauntlet.rim_material()
+	if anim:
+		anim.material = mat
+	else:
+		var spr := sprite if sprite else get_node_or_null("Sprite2D") as Sprite2D
+		if spr:
+			spr.material = mat
 
 
 func _die() -> void:

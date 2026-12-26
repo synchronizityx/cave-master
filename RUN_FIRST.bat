@@ -18,7 +18,7 @@ call :find_godot
 cls
 echo.
 echo   ============================================================
-echo     CAVE MASTER   v0.5.314  Bronze Age Sovereign Edition
+echo     CAVE MASTER   v0.5.315  Bronze Age Sovereign Gauntlet
 echo     RUN FIRST  -  Windows PC players
 echo   ============================================================
 echo.
@@ -185,10 +185,16 @@ exit /b 0
 :find_exes
 set "PC_EXE="
 set "MOBILE_EXE="
-call :pick_exe_in PC_EXE "%ROOT%" "CaveMaster*_PC.exe"
-call :pick_exe_in MOBILE_EXE "%ROOT%" "CaveMaster*_MobileTester.exe"
+call :pick_exe_in PC_EXE "%ROOT%" "Cave_Master*_PC.exe"
+call :pick_exe_in MOBILE_EXE "%ROOT%" "Cave_Master*_MobileTester.exe"
+if not defined PC_EXE call :pick_exe_in PC_EXE "%ROOT%" "CaveMaster*_PC.exe"
+if not defined MOBILE_EXE call :pick_exe_in MOBILE_EXE "%ROOT%" "CaveMaster*_MobileTester.exe"
+if not defined PC_EXE call :pick_exe_in PC_EXE "%ROOT%build" "Cave_Master*_PC.exe"
+if not defined MOBILE_EXE call :pick_exe_in MOBILE_EXE "%ROOT%build" "Cave_Master*_MobileTester.exe"
 if not defined PC_EXE call :pick_exe_in PC_EXE "%ROOT%build" "CaveMaster*_PC.exe"
 if not defined MOBILE_EXE call :pick_exe_in MOBILE_EXE "%ROOT%build" "CaveMaster*_MobileTester.exe"
+if not defined PC_EXE call :pick_exe_in PC_EXE "%BUILDS_LATEST%" "Cave_Master*_PC.exe"
+if not defined MOBILE_EXE call :pick_exe_in MOBILE_EXE "%BUILDS_LATEST%" "Cave_Master*_MobileTester.exe"
 if not defined PC_EXE call :pick_exe_in PC_EXE "%BUILDS_LATEST%" "CaveMaster*_PC.exe"
 if not defined MOBILE_EXE call :pick_exe_in MOBILE_EXE "%BUILDS_LATEST%" "CaveMaster*_MobileTester.exe"
 exit /b 0

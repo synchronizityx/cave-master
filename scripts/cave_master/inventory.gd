@@ -223,6 +223,7 @@ func add_item(item_id: String, amount: int = 1) -> bool:
 			slots[i].count += put
 			left -= put
 			if left <= 0:
+				_auto_equip(item_id)
 				changed.emit()
 				return true
 	var prefer_hot := str(info(item_id).get("cat", "")) in ["weapon", "food", "relic", "ammo"]
@@ -241,10 +242,26 @@ func add_item(item_id: String, amount: int = 1) -> bool:
 			slots[i] = {"id": item_id, "count": put}
 			left -= put
 			if left <= 0:
+				_auto_equip(item_id)
 				changed.emit()
 				return true
+	_auto_equip(item_id)
 	changed.emit()
 	return left < amount
+
+
+func _auto_equip(item_id: String) -> void:
+	var use := str(info(item_id).get("use", ""))
+	var rank := {"club": 1, "axe": 2, "obsidian": 3}
+	var have := int(rank.get(RunState.weapon, 1))
+	if use == "equip_obsidian" and have < 3:
+		_apply_use(use)
+	elif use == "equip_axe" and have < 2:
+		_apply_use(use)
+	elif use == "equip_club" and RunState.weapon == "":
+		_apply_use(use)
+	elif str(info(item_id).get("cat", "")) == "relic" and use in ["shield", "feather", "scarab", "ronin", "overclock", "silicon", "reveal"]:
+		_apply_use(use)
 
 
 func use_slot(index: int) -> void:
@@ -387,6 +404,42 @@ func apply_bonus_hearts(fill_new: bool = true) -> void:
 	else:
 		player.health.current = mini(player.health.current, max_hp)
 		player.health.changed.emit(player.health.current, player.health.maximum)
+
+
+func heal_count() -> int:
+	var total := 0
+	for slot in slots:
+		if str(info(str(slot.id)).get("use", "")).begins_with("heal"):
+			total += int(slot.count)
+	return total
+
+
+func quick_heal() -> bool:
+	var player := get_tree().get_first_node_in_group("player") as Pauj
+	if player == null or player.health == null:
+		return false
+	if player.health.current >= player.health.maximum:
+		toast.emit("FULL HEALTH")
+		return false
+	var best := -1
+	var best_rank := -1
+	for i in SLOTS:
+		var use := str(info(str(slots[i].id)).get("use", ""))
+		var rank := 0
+		if use == "heal_full":
+			rank = 3
+		elif use == "heal_two":
+			rank = 2
+		elif use == "heal_one":
+			rank = 1
+		if rank > best_rank:
+			best_rank = rank
+			best = i
+	if best < 0:
+		toast.emit("NO FOOD")
+		return false
+	use_slot(best)
+	return true
 
 
 func fang_pull_radius() -> float:

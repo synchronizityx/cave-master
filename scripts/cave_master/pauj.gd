@@ -14,8 +14,8 @@ signal damaged(amount: int)
 const CELL := Vector2(660, 156)
 const ART_DIR := "res://assets/sprites/player/"
 
-@export var walk_speed: float = 100.0
-@export var sprint_speed: float = 168.0
+@export var walk_speed: float = 90.0
+@export var sprint_speed: float = 151.0
 @export var jump_velocity: float = -428.0
 @export var ground_accel: float = 1500.0
 @export var air_accel: float = 980.0
@@ -83,6 +83,8 @@ func _ready() -> void:
 	lava_box.monitoring = false
 	melee.struck.connect(_on_melee_hit)
 	refresh_weapon()
+	_apply_skin()
+	_apply_rim()
 
 
 func _build() -> void:
@@ -386,6 +388,8 @@ func _physics_process(delta: float) -> void:
 	if RunState.rift_peace:
 		if Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("interact"):
 			_pat_kid()
+	elif Input.is_action_just_pressed("attack") and not RunState.club_in_hand:
+		_recall_thrown()
 	elif Input.is_action_just_pressed("attack") and cooldown <= 0.0 and RunState.club_in_hand:
 		if not is_on_floor() and Input.is_action_pressed("duck"):
 			_plunge()
@@ -512,7 +516,7 @@ func _throw_club() -> void:
 	shot.recoverable = true
 	get_parent().add_child(shot)
 	shot.global_position = global_position + Vector2(10 * facing, -16)
-	shot.launch(facing, 210.0, -40.0)
+	shot.launch(facing, 189.0, -40.0)
 
 
 func _throw_arrow() -> void:
@@ -799,6 +803,26 @@ func reclaim_club() -> void:
 	loadout_changed.emit()
 
 
+func _recall_thrown() -> void:
+	for node in get_tree().get_nodes_in_group("recoverable_throw"):
+		if node is Flyer:
+			(node as Flyer).begin_recall()
+	for node in get_parent().get_children():
+		if node is Flyer and (node as Flyer).recoverable:
+			(node as Flyer).begin_recall()
+
+
+func _apply_skin() -> void:
+	Gauntlet.boot()
+	modulate = Gauntlet.skin_tint()
+
+
+func _apply_rim() -> void:
+	if anim == null:
+		return
+	anim.material = Gauntlet.rim_material()
+
+
 func kill(force: bool = false) -> void:
 	if health.current <= 0:
 		return
@@ -808,7 +832,7 @@ func kill(force: bool = false) -> void:
 
 
 func _on_hit(amount: int, knockback: Vector2) -> void:
-	if not active or RunState.shield > 0.0 or RunState.attract:
+	if not active or RunState.shield > 0.0 or RunState.attract or RunState.god_mode or Gauntlet.god_mode:
 		return
 	super._on_hit(amount, knockback)
 	stun = 0.16

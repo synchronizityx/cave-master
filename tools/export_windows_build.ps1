@@ -1,8 +1,9 @@
 ﻿# Export standalone Windows Cave Master builds with the .pck embedded in each .exe.
 # Current release lives in C:\Users\jonat\Cave Master Builds\LATEST\:
-#   CaveMaster_LATEST_vX_Y_Z_Edition_PC.exe
-#   CaveMaster_LATEST_vX_Y_Z_Edition_MobileTester.exe
-#   CaveMaster_LATEST_vX_Y_Z_Edition_PlayersManual.pdf
+#   Cave_Master_LATEST_vX_Y_Z_PC.exe
+#   Cave_Master_LATEST_vX_Y_Z_MobileTester.exe
+#   Last_Warhead_RGN_Studioz_LATEST_vX_Y_Z.exe
+#   Cave_Master_Players_Manual.pdf
 # Version dots become underscores in file names. Existing dotted builds stay untouched.
 # Previous LATEST builds and their Players Manual are archived into versioned folders.
 # Do not edit or regenerate Cave_Master_Players_Manual.pdf here; copy the repo file as-is.
@@ -79,11 +80,12 @@ if ($edition -ne "") {
 $fileVersion = $version -replace '\.', '_'
 $latestDir = Join-Path $BuildsRoot "LATEST"
 $outDir = Join-Path $BuildsRoot $folderName
-$pcExe = Join-Path $latestDir "CaveMaster_LATEST_v${fileVersion}_${editionSlug}_PC.exe"
-$mobileExe = Join-Path $latestDir "CaveMaster_LATEST_v${fileVersion}_${editionSlug}_MobileTester.exe"
+$pcExe = Join-Path $latestDir "Cave_Master_LATEST_v${fileVersion}_PC.exe"
+$mobileExe = Join-Path $latestDir "Cave_Master_LATEST_v${fileVersion}_MobileTester.exe"
+$warheadExe = Join-Path $latestDir "Last_Warhead_RGN_Studioz_LATEST_v${fileVersion}.exe"
 $manualSrc = Join-Path $ProjectPath "Cave_Master_Players_Manual.pdf"
-$manualLatest = Join-Path $latestDir "CaveMaster_LATEST_v${fileVersion}_${editionSlug}_PlayersManual.pdf"
-$manualArchiveName = "CaveMaster_v${fileVersion}_${editionSlug}_PlayersManual.pdf"
+$manualLatest = Join-Path $latestDir "Cave_Master_Players_Manual.pdf"
+$manualArchiveName = "Cave_Master_Players_Manual.pdf"
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 New-Item -ItemType Directory -Force -Path $latestDir | Out-Null
 
@@ -92,7 +94,7 @@ function Ensure-ExportPresets([string]$Root) {
 	$needsWrite = -not (Test-Path $presets)
 	if (-not $needsWrite) {
 		$text = Get-Content -Path $presets -Raw
-		if ($text -notmatch 'name="Windows Desktop"' -or $text -notmatch 'name="Windows Mobile Tester"' -or (Test-Utf8Bom $presets)) {
+		if ($text -notmatch 'name="Windows Desktop"' -or $text -notmatch 'name="Windows Mobile Tester"' -or $text -notmatch 'name="Last Warhead Standalone"' -or (Test-Utf8Bom $presets)) {
 			$needsWrite = $true
 		}
 	}
@@ -265,7 +267,7 @@ function Archive-PreviousLatest([string]$Root) {
 		}
 	}
 
-	Get-ChildItem -Path $latest -Filter "*_PlayersManual.pdf" -ErrorAction SilentlyContinue | ForEach-Object {
+	Get-ChildItem -Path $latest -Filter "*PlayersManual.pdf" -ErrorAction SilentlyContinue | ForEach-Object {
 		$clean = $_.Name -replace '_LATEST_', '_'
 		$dest = Join-Path $archiveDir $clean
 		if (-not (Test-Path $dest)) {
@@ -315,15 +317,18 @@ if ($exportMobile) {
 	Write-Host "Skipping Mobile Tester: this version has no Portrait shell."
 }
 
+Export-One "Last Warhead Standalone" $warheadExe
+
 if (-not (Test-Path $manualSrc)) {
 	throw "Players Manual missing: $manualSrc"
 }
 
 if (-not $SkipLatest) {
-	Copy-Item -Path $pcExe -Destination (Join-Path $outDir "CaveMaster_v${fileVersion}_PC.exe") -Force
+	Copy-Item -Path $pcExe -Destination (Join-Path $outDir "Cave_Master_v${fileVersion}_PC.exe") -Force
 	if ($exportMobile) {
-		Copy-Item -Path $mobileExe -Destination (Join-Path $outDir "CaveMaster_v${fileVersion}_MobileTester.exe") -Force
+		Copy-Item -Path $mobileExe -Destination (Join-Path $outDir "Cave_Master_v${fileVersion}_MobileTester.exe") -Force
 	}
+	Copy-Item -Path $warheadExe -Destination (Join-Path $outDir "Last_Warhead_RGN_Studioz_v${fileVersion}.exe") -Force
 	Copy-Item -Path $manualSrc -Destination $manualLatest -Force
 	Copy-Item -Path $manualSrc -Destination (Join-Path $outDir $manualArchiveName) -Force
 	Write-Host "Players Manual -> $manualLatest"
@@ -331,6 +336,7 @@ if (-not $SkipLatest) {
 	if ($exportMobile) {
 		$latestNote += "`r`nMobile Tester: $mobileExe"
 	}
+	$latestNote += "`r`nLast Warhead: $warheadExe"
 	$latestNote += "`r`nPlayers Manual: $manualLatest"
 	Write-Utf8NoBom (Join-Path $BuildsRoot "LATEST.txt") $latestNote
 	Write-Host "LATEST refreshed in $latestDir"

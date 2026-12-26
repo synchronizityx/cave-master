@@ -11,6 +11,9 @@ var landed: bool = false
 var life: float = 1.6
 var hitbox: Hitbox
 var pierce: int = 0
+var rest_time: float = 0.0
+var recalling: bool = false
+var _ray: PhysicsRayQueryParameters2D
 
 
 func launch(dir: int, speed: float, lift: float) -> void:
@@ -74,25 +77,40 @@ func _build(dir: int) -> void:
 	hitbox.add_child(shape)
 	add_child(hitbox)
 	hitbox.struck.connect(_on_struck)
+	if recoverable:
+		add_to_group("recoverable_throw")
+	var spin_node := get_node_or_null("Spin") as CanvasItem
+	if spin_node:
+		spin_node.material = Gauntlet.rim_material()
 
 
 func _physics_process(delta: float) -> void:
+	if recalling:
+		_tick_recall(delta)
+		return
 	if landed:
+		rest_time += delta
+		_glint()
 		_try_reclaim()
+		if recoverable and (rest_time >= 3.5 or global_position.y > 860.0 or not _on_screen()):
+			begin_recall()
 		return
 	if kind == "club" or kind == "axe" or kind == "sling":
-		velocity.y += 640.0 * delta
+		velocity.y += 576.0 * delta
 	position += velocity * delta
 	if kind != "spear" and kind != "arrow" and kind != "knife" and get_node_or_null("Spin") == null:
-		rotation += 8.0 * delta * signf(velocity.x)
+		rotation += 7.2 * delta * signf(velocity.x)
 	life -= delta
 	if _land_on_floor() or life <= 0.0:
 		if life <= 0.0:
 			_snap_to_floor()
 		_land()
 	elif global_position.y > 900.0:
-		_snap_to_floor()
-		_land()
+		if recoverable:
+			begin_recall()
+		else:
+			_snap_to_floor()
+			_land()
 
 
 func _land_on_floor() -> bool:
@@ -115,16 +133,22 @@ func _snap_to_floor() -> void:
 
 func _floor_below(reach: float) -> Dictionary:
 	var space := get_world_2d().direct_space_state
-	var from := global_position + Vector2(0, -6)
-	var to := global_position + Vector2(0, reach)
-	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+	if _ray == null:
+		_ray = PhysicsRayQueryParameters2D.new()
+		_ray.collision_mask = 1
+	_ray.from = global_position + Vector2(0, -6)
+	_ray.to = global_position + Vector2(0, reach)
+	return space.intersect_ray(_ray)
 
 
 func _floor_above(reach: float) -> Dictionary:
 	var space := get_world_2d().direct_space_state
-	var from := global_position
-	var to := global_position + Vector2(0, -reach)
-	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1))
+	if _ray == null:
+		_ray = PhysicsRayQueryParameters2D.new()
+		_ray.collision_mask = 1
+	_ray.from = global_position
+	_ray.to = global_position + Vector2(0, -reach)
+	return space.intersect_ray(_ray)
 
 
 func _on_struck() -> void:
@@ -145,6 +169,10 @@ func _land() -> void:
 	landed = true
 	velocity = Vector2.ZERO
 	rotation = 0.0
+	var spin := get_node_or_null("Spin") as AnimatedSprite2D
+	if spin:
+		spin.stop()
+		spin.frame = 0
 	if hitbox:
 		hitbox.monitoring = false
 	if not recoverable:
@@ -155,7 +183,44 @@ func _try_reclaim() -> void:
 	var player := get_tree().get_first_node_in_group("player") as Pauj
 	if player == null:
 		return
-	if global_position.distance_to(player.global_position) < 22.0:
+	if global_position.distance_to(player.global_position) < 44.0:
 		player.reclaim_club()
 		AudioHub.play_pickup("club")
 		queue_free()
+
+
+func begin_recall() -> void:
+	if not recoverable or recalling:
+		return
+	recalling = true
+	landed = true
+	var spin := get_node_or_null("Spin") as AnimatedSprite2D
+	if spin:
+		spin.stop()
+		spin.frame = 0
+
+
+func _tick_recall(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Pauj
+	if player == null:
+		queue_free()
+		return
+	global_position = global_position.move_toward(player.global_position + Vector2(0, -12), 280.0 * delta)
+	if global_position.distance_to(player.global_position) < 18.0:
+		player.reclaim_club()
+		AudioHub.play_pickup("club")
+		queue_free()
+
+
+func _glint() -> void:
+	var pulse := 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.008)
+	modulate = Color(pulse, pulse, 0.75 + 0.2 * pulse)
+
+
+func _on_screen() -> bool:
+	var cam := get_viewport().get_camera_2d()
+	if cam == null:
+		return true
+	var view := get_viewport().get_visible_rect().size
+	var center := cam.get_screen_center_position()
+	return absf(global_position.x - center.x) < view.x and absf(global_position.y - center.y) < view.y + 80.0

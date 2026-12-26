@@ -99,6 +99,12 @@ var score_glyphs: Array[Button] = []
 var sharpen_rect: ColorRect
 var start_prompt: Label
 var last_warhead: Node
+var menu_hold: bool = false
+var snow_bits: Array[ColorRect] = []
+var hint_done: Dictionary = {}
+var heart_full: Texture2D
+var heart_empty: Texture2D
+var cheat_corner: Button
 
 
 func _ready() -> void:
@@ -124,9 +130,16 @@ func _ready() -> void:
 	PackHub.hub().fangs_gained.connect(_on_fangs_gained)
 	PackHub.hub().toast.connect(_on_toast)
 	PackHub.hub().changed.connect(_refresh_hotbar)
+	Gauntlet.boot()
+	heart_full = load("res://assets/sprites/fx/hud_heart_full.png")
+	heart_empty = load("res://assets/sprites/fx/hud_heart_empty.png")
 	_fit_display()
+	_add_cheat_corner()
 	if DisplayServer.get_name() == "headless":
-		_begin_run(0)
+		if OS.has_feature("last_warhead_standalone"):
+			_start_last_warhead()
+		else:
+			_begin_run(0)
 	else:
 		_run_boot()
 
@@ -149,6 +162,9 @@ func _run_boot_terminal() -> void:
 
 func _after_boot() -> void:
 	boot = null
+	if OS.has_feature("last_warhead_standalone"):
+		_start_last_warhead()
+		return
 	_show_title()
 
 
@@ -264,6 +280,9 @@ func _build_hud() -> void:
 		hp_pips.append(pip)
 	weapon_readout = Label.new()
 	weapon_readout.position = Vector2(92, 16)
+	weapon_readout.size = Vector2(110, 12)
+	weapon_readout.mouse_filter = Control.MOUSE_FILTER_STOP
+	weapon_readout.gui_input.connect(_on_heal_tap)
 	GameFont.paint_ui(weapon_readout, 8)
 	weapon_readout.add_theme_color_override("font_color", Color("ffe08a"))
 	layer.add_child(weapon_readout)
@@ -435,6 +454,8 @@ func _show_title() -> void:
 	_clear_victory_nodes()
 	playing = false
 	won = false
+	menu_hold = false
+	snow_bits.clear()
 	RunState.attract = false
 	idle_time = 0.0
 	if attract_bot:
@@ -487,7 +508,7 @@ func _show_title() -> void:
 	var prompt := Label.new()
 	var save := SaveHub.hub()
 	var continue_line := "C / Y  Continue\n" if save and save.has_save() else ""
-	prompt.text = continue_line + "Space / Enter  Start Game\nWait  Demo plays itself\n1-6  Stage Select\n7  Last Warhead credits\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
+	prompt.text = continue_line + "Space / Enter  Start Game\nS  Stage Select\nWait  Demo plays itself\n7  Last Warhead credits\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nH / RB quick heal\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
 	prompt.position = Vector2(240, 96 if not RunState.portrait else 300)
 	prompt.size = Vector2(230, 150)
 	GameFont.paint_ui(prompt, 10)
@@ -508,12 +529,13 @@ func _show_title() -> void:
 	title_layer.add_child(scrim)
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5.314 — Bronze Age Sovereign Edition"
+	version_label.text = "Cave Master v0.5.315 — Bronze Age Sovereign · Gauntlet"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
 	GameFont.paint_ui(version_label, 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
 	title_layer.add_child(version_label)
 	_add_scoreboard(title_layer, Vector2(8, 168 if not RunState.portrait else 520))
+	_maybe_christmas()
 
 
 func _title_frames() -> SpriteFrames:
@@ -538,6 +560,8 @@ func _title_frames() -> SpriteFrames:
 func _begin_run(index: int, demo: bool = false) -> void:
 	playing = true
 	won = false
+	menu_hold = false
+	snow_bits.clear()
 	RunState.attract = demo
 	idle_time = 0.0
 	RunState.begin_run()
@@ -628,24 +652,20 @@ func _play_stage_story(index: int) -> void:
 
 
 func _say(text: String, voice_file: String = "") -> void:
-	story_lock = true
-	_duck_music(true)
 	story.text = text
 	story.visible = true
+	story.position = Vector2(36, 30 if not RunState.portrait else 36)
+	story.size = Vector2(408, 16)
 	if voice_file != "":
 		AudioHub.play_voice(voice_file)
+	var held := 0.0
 	await get_tree().process_frame
-	while story_lock:
-		if _any_skip():
-			story_lock = false
-			break
-		if voice_file != "" and not AudioHub.voice_playing():
-			story_lock = false
+	while held < 2.2:
+		if _any_skip() or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
 			break
 		await get_tree().process_frame
-	AudioHub.stop_voice()
+		held += get_process_delta_time()
 	story.visible = false
-	_duck_music(false)
 
 
 func _pause_story(seconds: float) -> void:
@@ -658,25 +678,32 @@ func _pause_story(seconds: float) -> void:
 
 
 func _winters_card() -> void:
-	story_lock = true
-	_duck_music(true)
 	var card := TextureRect.new()
 	card.texture = load("res://assets/ui/quote_winters_card.png")
 	card.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	card.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	card.position = Vector2(40, 36 if not RunState.portrait else 220)
-	card.size = Vector2(400, 160)
+	card.position = Vector2(252, 30 if not RunState.portrait else 40)
+	card.size = Vector2(220, 88)
+	card.modulate = Color(1, 1, 1, 0.82)
 	hud_layer.add_child(card)
+	var quote := Label.new()
+	quote.text = "As winters come and go, a gap opens in time."
+	quote.position = card.position + Vector2(8, 28)
+	quote.size = Vector2(204, 40)
+	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	GameFont.paint_ui(quote, 9)
+	quote.add_theme_color_override("font_color", Color("fff6e4"))
+	hud_layer.add_child(quote)
 	AudioHub.play_voice("quote_winters.ogg")
+	var held := 0.0
 	await get_tree().process_frame
-	while story_lock:
-		if _any_skip() or not AudioHub.voice_playing():
-			story_lock = false
+	while held < 2.2:
+		if _any_skip() or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
 			break
 		await get_tree().process_frame
-	AudioHub.stop_voice()
+		held += get_process_delta_time()
 	card.queue_free()
-	_duck_music(false)
+	quote.queue_free()
 
 
 func _any_skip() -> bool:
@@ -769,6 +796,9 @@ func _process(delta: float) -> void:
 		demo_label.visible = RunState.attract and playing
 	if last_warhead:
 		return
+	if menu_hold:
+		_tick_christmas(delta)
+		return
 	if won:
 		if not entering_score and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("restart") or Input.is_action_just_pressed("confirm")):
 			_clear_victory_nodes()
@@ -795,10 +825,9 @@ func _process(delta: float) -> void:
 			AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
 			_begin_run(0, false)
 			return
-		for i in 6:
-			if Input.is_physical_key_pressed(KEY_1 + i):
-				_begin_run(i, false)
-				return
+		if Input.is_action_just_pressed("stage_select"):
+			_show_stage_select()
+			return
 		if Input.is_physical_key_pressed(KEY_7):
 			_start_last_warhead()
 			return
@@ -808,6 +837,12 @@ func _process(delta: float) -> void:
 		return
 	_tick_hints(delta)
 	_tick_touchpad(delta)
+	if Input.is_action_just_pressed("cheats"):
+		_toggle_cheats()
+		return
+	if Input.is_action_just_pressed("quick_heal") and not busy and not RunState.attract:
+		PackHub.hub().quick_heal()
+		return
 	if Input.is_action_just_pressed("inventory") and not busy and not RunState.attract:
 		if PackHub.hub().near_campfire:
 			pack_ui.set_open(true, true)
@@ -848,20 +883,21 @@ func _refresh() -> void:
 		hp = level.pauj.health.current
 	var heart_cap := 5 + RunState.bonus_hearts
 	for i in hp_pips.size():
-		hp_pips[i].texture = load("res://assets/sprites/fx/hud_heart_full.png" if i < hp else "res://assets/sprites/fx/hud_heart_empty.png")
+		hp_pips[i].texture = heart_full if i < hp else heart_empty
 		hp_pips[i].visible = playing and not won and i < heart_cap
 	if hero_face:
 		hero_face.visible = playing and not won
 	if weapon_readout:
-		weapon_readout.text = "%s  A%d S%d" % [RunState.weapon.to_upper(), RunState.arrows, RunState.spears]
+		weapon_readout.text = "%s  HEAL %d" % [RunState.weapon.to_upper(), PackHub.hub().heal_count()]
 		weapon_readout.visible = playing and not won
 	if stage_banner:
 		stage_banner.text = TITLES[clampi(RunState.level_index, 0, TITLES.size() - 1)]
 		stage_banner.visible = playing and not won
-	hud.visible = playing and not won
+	hud.visible = false
 	if score_label:
-		score_label.text = "%06d" % RunState.score
-		score_label.visible = playing and not won
+		score_label.visible = false
+	if stage_banner:
+		stage_banner.visible = false
 	if vignette:
 		vignette.visible = playing and not won
 	if not playing:
@@ -903,6 +939,7 @@ func _try_second_wind() -> bool:
 	if not RunState.second_wind or level == null or level.pauj == null or level.pauj.health == null:
 		return false
 	RunState.second_wind = false
+	RunState.used_second_wind = true
 	var hero := level.pauj
 	hero.active = true
 	hero.health.current = mini(2, hero.health.maximum)
@@ -958,7 +995,7 @@ func _on_cleared() -> void:
 		boss_bar.visible = false
 		boss_fill.visible = false
 		RunState.add_score(5000)
-		if RunState.total_deaths == 0:
+		if RunState.total_deaths == 0 and not RunState.used_second_wind:
 			RunState.add_score(3000)
 			await _say("Master? I was lost most of the time.", "sec_1.ogg")
 		_show_victory()
@@ -974,11 +1011,18 @@ func _on_cleared() -> void:
 		elif not RunState.attract:
 			_start_last_warhead()
 		return
+	var fangs_now := PackHub.hub().fangs if PackHub.hub() else 0
+	var mini_down := level != null and bool(level.get_meta("miniboss_down", false))
+	Gauntlet.award_stage(RunState.level_index, RunState.score, fangs_now, RunState.total_deaths, mini_down, not RunState.rifts_found.is_empty())
 	RunState.add_score(1000)
 	_show_intermission()
 	await get_tree().create_timer(1.0).timeout
 	if RunState.attract:
 		start_level(RunState.level_index + 1)
+		return
+	if Input.is_action_just_pressed("stage_select"):
+		banner.visible = false
+		_show_stage_select()
 		return
 	banner.visible = false
 	var next := RunState.level_index + 1
@@ -994,15 +1038,18 @@ func _play_death_line(line: String) -> void:
 	var voice_file: String = DEATH_VOICE[clampi(RunState.last_death_line, 0, DEATH_VOICE.size() - 1)]
 	story.text = line
 	story.visible = true
+	story.position = Vector2(36, 30 if not RunState.portrait else 36)
+	story.size = Vector2(408, 16)
 	AudioHub.play_voice(voice_file)
+	var held := 0.0
 	await get_tree().process_frame
-	while token == death_token and AudioHub.voice_playing():
-		if _any_skip():
+	while token == death_token and held < 2.2:
+		if _any_skip() or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack"):
 			break
 		await get_tree().process_frame
+		held += get_process_delta_time()
 	if token != death_token:
 		return
-	AudioHub.stop_voice()
 	story.visible = false
 
 
@@ -1065,7 +1112,8 @@ func _layout_hud() -> void:
 	if banner:
 		banner.position = Vector2(40, 110 if not RunState.portrait else 168)
 	if story:
-		story.position = Vector2(36, 188 if not RunState.portrait else 214)
+		story.position = Vector2(36, 30 if not RunState.portrait else 36)
+		story.size = Vector2(408, 16)
 	if pause_label:
 		pause_label.position = Vector2(160, 118 if not RunState.portrait else 196)
 	var hot_y := 244.0
@@ -1206,7 +1254,8 @@ func _confirm_save() -> void:
 
 
 func _show_intermission() -> void:
-	banner.text = "The cave mouth opens.\nNext stage"
+	var stars := Gauntlet.stars[clampi(RunState.level_index, 0, 5)]
+	banner.text = "STAGE CLEAR  %s\nThe cave mouth opens." % ("★".repeat(stars) + "☆".repeat(3 - stars))
 	banner.visible = true
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/lava_chasm_cutscene.png")
@@ -1232,6 +1281,7 @@ func _start_last_warhead() -> void:
 		banner.visible = false
 	if debug_hud:
 		debug_hud.visible = false
+		debug_hud.footer.visible = false
 	if touch_pad:
 		touch_pad.visible = false
 		touch_pad.set_pad_visible(false)
@@ -1271,6 +1321,9 @@ func _end_last_warhead() -> void:
 	last_warhead = null
 	won = false
 	playing = false
+	if OS.has_feature("last_warhead_standalone"):
+		get_tree().quit()
+		return
 	_restore_after_last_warhead()
 	_show_title()
 
@@ -1457,6 +1510,7 @@ func _reset_hints() -> void:
 	hint_moved = false
 	hint_jumped = false
 	hint_swung = false
+	hint_done.clear()
 	if hint_label:
 		hint_label.visible = false
 		hint_label.modulate.a = 1.0
@@ -1465,24 +1519,38 @@ func _reset_hints() -> void:
 func _tick_hints(_delta: float) -> void:
 	if hint_label == null:
 		return
-	var show := playing and not RunState.attract and not _html_play() and RunState.level_index == 0 and not (hint_moved and hint_jumped and hint_swung)
-	if not show:
-		if hint_label.visible:
-			hint_label.modulate.a = move_toward(hint_label.modulate.a, 0.0, 0.04)
-			if hint_label.modulate.a <= 0.02:
-				hint_label.visible = false
+	if not playing or RunState.attract or level == null or level.pauj == null:
+		hint_label.visible = false
 		return
-	if level and level.pauj:
-		if absf(level.pauj.velocity.x) > 12.0:
-			hint_moved = true
-		if not level.pauj.is_on_floor():
-			hint_jumped = true
+	if absf(level.pauj.velocity.x) > 12.0:
+		hint_done["move"] = true
+		hint_done["run"] = true
+	if not level.pauj.is_on_floor():
+		hint_done["jump"] = true
+	if Input.is_action_just_pressed("duck"):
+		hint_done["duck"] = true
 	if Input.is_action_just_pressed("attack"):
-		hint_swung = true
-	if RunState.using_gamepad:
-		hint_label.text = "Stick move    A jump    X swing"
-	else:
-		hint_label.text = "A D move    Space jump    J swing"
+		hint_done["attack"] = true
+	if Input.is_action_just_pressed("throw_club") or Input.is_action_just_pressed("throw_arrow"):
+		hint_done["throw"] = true
+	if PackHub.hub() and PackHub.hub().near_campfire:
+		hint_done["trade"] = true
+	var nearest := ""
+	var best := 90.0
+	for node in get_tree().get_nodes_in_group("hint_spot"):
+		if not (node is Node2D):
+			continue
+		var kind := str((node as Node).get_meta("kind", ""))
+		if bool(hint_done.get(kind, false)):
+			continue
+		var dist := level.pauj.global_position.distance_to((node as Node2D).global_position)
+		if dist < best:
+			best = dist
+			nearest = str((node as Node).get_meta("hint", ""))
+	if nearest == "":
+		hint_label.visible = false
+		return
+	hint_label.text = nearest
 	hint_label.visible = true
 	hint_label.modulate.a = 1.0
 
@@ -1566,18 +1634,37 @@ func _tick_touchpad(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _html_play() and DisplayServer.get_name() != "headless":
+		var canvas := get_viewport()
+		if canvas:
+			canvas.gui_release_focus()
+		get_window().grab_focus()
 	if _html_play():
-		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and playing and not RunState.attract:
-			var web_button := (event as InputEventMouseButton).button_index
-			if web_button == MOUSE_BUTTON_WHEEL_UP:
-				hot_index = (hot_index + 5) % 6
-				PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
-			elif web_button == MOUSE_BUTTON_WHEEL_DOWN:
-				hot_index = (hot_index + 1) % 6
-				PackHub.hub().use_slot(PackHub.hub().PACK + hot_index)
-		elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed and entering_score:
+		if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed and entering_score:
 			_nudge_initial(1)
 			_refresh_initials()
+			return
+		if event is InputEventPanGesture:
+			var web_pan := event as InputEventPanGesture
+			pan_accum += web_pan.delta
+			pan_release = 0.2
+			return
+		if event is InputEventMouseButton:
+			var web_mouse := event as InputEventMouseButton
+			if web_mouse.button_index == MOUSE_BUTTON_WHEEL_LEFT:
+				pan_accum.x -= 14.0
+				pan_release = 0.2
+				return
+			if web_mouse.button_index == MOUSE_BUTTON_WHEEL_RIGHT:
+				pan_accum.x += 14.0
+				pan_release = 0.2
+				return
+			if web_mouse.button_index == MOUSE_BUTTON_WHEEL_UP:
+				pan_accum.y -= 14.0
+				return
+			if web_mouse.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+				pan_accum.y += 14.0
+				return
 		return
 	if entering_score and event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
 		_nudge_initial(1)
@@ -1642,3 +1729,218 @@ func _exit_tree() -> void:
 	attract_bot = null
 	AudioHub.stop_theme()
 	AudioHub.stop_voice()
+
+
+func _on_heal_tap(event: InputEvent) -> void:
+	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		PackHub.hub().quick_heal()
+	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		PackHub.hub().quick_heal()
+
+
+func _maybe_christmas() -> void:
+	if title_layer == null or not Gauntlet.christmas_today():
+		return
+	var merry := Label.new()
+	merry.name = "Merry"
+	merry.text = "Merry Christmas!"
+	merry.position = Vector2(200, 86)
+	GameFont.paint_ui(merry, 12, true)
+	merry.add_theme_color_override("font_color", Color("f0c14a"))
+	merry.add_theme_color_override("font_outline_color", Color("7a1820"))
+	merry.add_theme_constant_override("outline_size", 3)
+	title_layer.add_child(merry)
+	for i in 18:
+		var flake := ColorRect.new()
+		flake.color = Color(1, 1, 1, 0.55)
+		flake.size = Vector2(2, 2)
+		flake.position = Vector2(float((i * 37) % 470), float((i * 19) % 250))
+		flake.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_layer.add_child(flake)
+		snow_bits.append(flake)
+
+
+func _tick_christmas(delta: float) -> void:
+	if snow_bits.is_empty() or title_layer == null:
+		return
+	var tall := 854.0 if RunState.portrait else 270.0
+	for flake in snow_bits:
+		if not is_instance_valid(flake):
+			continue
+		flake.position.y += 18.0 * delta
+		flake.position.x += sin(flake.position.y * 0.08) * 8.0 * delta
+		if flake.position.y > tall:
+			flake.position.y = -2.0
+
+
+func _add_cheat_corner() -> void:
+	if not (OS.has_feature("mobile_tester") or OS.has_feature("web")):
+		return
+	cheat_corner = Button.new()
+	cheat_corner.text = ""
+	cheat_corner.focus_mode = Control.FOCUS_NONE
+	cheat_corner.modulate = Color(1, 1, 1, 0.18)
+	cheat_corner.position = Vector2(2, 248)
+	cheat_corner.size = Vector2(14, 14)
+	cheat_corner.pressed.connect(_toggle_cheats)
+	hud_layer.add_child(cheat_corner)
+
+
+func _show_stage_select() -> void:
+	Gauntlet.boot()
+	menu_hold = true
+	snow_bits.clear()
+	playing = false
+	if title_layer:
+		title_layer.queue_free()
+		title_layer = null
+	title_layer = CanvasLayer.new()
+	title_layer.layer = 22
+	add_child(title_layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.04, 0.03, 0.92)
+	dim.size = Vector2(480, 854 if RunState.portrait else 270)
+	title_layer.add_child(dim)
+	var title := Label.new()
+	title.text = "STAGE SELECT    PRESTIGE %d" % Gauntlet.prestige_level
+	title.position = Vector2(16, 10)
+	GameFont.paint_ui(title, 12, true)
+	title.add_theme_color_override("font_color", Color("ffe08a"))
+	title_layer.add_child(title)
+	for i in 6:
+		var row := Button.new()
+		var mark := ""
+		for s in 3:
+			mark += "★" if Gauntlet.stars[i] > s else "☆"
+		row.text = "L%d  %s  BEST %d" % [i, mark, Gauntlet.best[i]]
+		row.position = Vector2(16, 36 + i * 28)
+		row.size = Vector2(300, 24)
+		GameFont.paint_ui(row, 10)
+		var stage := i
+		row.disabled = i > Gauntlet.unlocked_stage and i > 0
+		row.pressed.connect(func() -> void: _begin_run(stage, false))
+		title_layer.add_child(row)
+	var skins := Button.new()
+	skins.text = "SKINS"
+	skins.position = Vector2(330, 36)
+	skins.size = Vector2(120, 24)
+	skins.pressed.connect(_show_skins)
+	title_layer.add_child(skins)
+	var back := Button.new()
+	back.text = "BACK"
+	back.position = Vector2(330, 68)
+	back.size = Vector2(120, 24)
+	back.pressed.connect(_show_title)
+	title_layer.add_child(back)
+
+
+func _show_skins() -> void:
+	Gauntlet.boot()
+	menu_hold = true
+	snow_bits.clear()
+	if title_layer:
+		title_layer.queue_free()
+		title_layer = null
+	title_layer = CanvasLayer.new()
+	title_layer.layer = 22
+	add_child(title_layer)
+	var y := 12.0
+	for row in Gauntlet.SKINS:
+		var button := Button.new()
+		var open := Gauntlet.skin_open(str(row.id))
+		button.text = str(row.name) if open else "%s  L%d" % [row.name, int(row.level)]
+		button.position = Vector2(20, y)
+		button.size = Vector2(220, 22)
+		button.disabled = not open
+		var id := str(row.id)
+		button.pressed.connect(func() -> void:
+			Gauntlet.set_skin(id)
+			_show_skins()
+		)
+		title_layer.add_child(button)
+		y += 24.0
+	var back := Button.new()
+	back.text = "BACK"
+	back.position = Vector2(260, 12)
+	back.size = Vector2(80, 22)
+	back.pressed.connect(_show_stage_select)
+	title_layer.add_child(back)
+
+
+func _toggle_cheats() -> void:
+	var existing := get_node_or_null("Cheats")
+	if existing:
+		existing.queue_free()
+		get_tree().paused = false
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "Cheats"
+	layer.layer = 70
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	var panel := ColorRect.new()
+	panel.color = Color(0.04, 0.03, 0.03, 0.92)
+	panel.size = Vector2(480, 270)
+	layer.add_child(panel)
+	var y := 8.0
+	for i in 6:
+		_cheat_button(layer, "L%d" % i, Vector2(8, y), func() -> void: _begin_run(i, false))
+		y += 22.0
+	_cheat_button(layer, "GOD", Vector2(80, 8), func() -> void: Gauntlet.god_mode = not Gauntlet.god_mode)
+	_cheat_button(layer, "HEAL", Vector2(140, 8), func() -> void:
+		if level and level.pauj:
+			level.pauj.health.heal(level.pauj.health.maximum)
+	)
+	_cheat_button(layer, "+500", Vector2(200, 8), func() -> void: PackHub.hub().add_fangs(500))
+	_cheat_button(layer, "WARHEAD", Vector2(260, 8), _start_last_warhead)
+	_cheat_button(layer, "STARS 3", Vector2(340, 8), func() -> void:
+		for i in 6:
+			Gauntlet.set_stars(i, 3)
+		Gauntlet.unlock_all_stages()
+	)
+	_cheat_button(layer, "RESET STARS", Vector2(340, 32), Gauntlet.reset_stars)
+	_cheat_button(layer, "PRESTIGE 50", Vector2(340, 56), func() -> void: Gauntlet.set_prestige(50))
+	_cheat_button(layer, "ALL SKINS", Vector2(340, 80), func() -> void:
+		Gauntlet.unlock_all_skins = true
+		Gauntlet.save()
+	)
+	_cheat_button(layer, "ACT1", Vector2(80, 32), func() -> void: _cheat_warp(0, 80.0))
+	_cheat_button(layer, "ACT2", Vector2(150, 32), func() -> void: _cheat_warp(RunState.level_index, float(Gauntlet.act_bounds(RunState.level_index)[0]) + 20.0))
+	_cheat_button(layer, "ACT3", Vector2(220, 32), func() -> void: _cheat_warp(RunState.level_index, float(Gauntlet.act_bounds(RunState.level_index)[1]) + 20.0))
+	_cheat_button(layer, "MINI", Vector2(80, 56), func() -> void: _cheat_warp(RunState.level_index, float(Gauntlet.act_bounds(RunState.level_index)[1]) + 160.0))
+	_cheat_button(layer, "BOSS", Vector2(150, 56), func() -> void: _cheat_warp(5, 5200.0))
+	_cheat_button(layer, "RIFT1", Vector2(80, 80), func() -> void: _cheat_warp(1, 1888.0))
+	_cheat_button(layer, "RIFT2", Vector2(150, 80), func() -> void: _cheat_warp(2, 2100.0))
+	_cheat_button(layer, "RIFT3", Vector2(220, 80), func() -> void: _cheat_warp(3, 2400.0))
+	_cheat_button(layer, "RIFT4", Vector2(80, 104), func() -> void: _cheat_warp(4, 2600.0))
+	_cheat_button(layer, "RIFT5", Vector2(150, 104), func() -> void: _cheat_warp(5, 2800.0))
+	_cheat_button(layer, "LVL 1", Vector2(220, 104), func() -> void: Gauntlet.set_prestige(1))
+	_cheat_button(layer, "LVL 25", Vector2(80, 128), func() -> void: Gauntlet.set_prestige(25))
+	_cheat_button(layer, "STAR0", Vector2(150, 128), func() -> void: Gauntlet.set_stars(RunState.level_index, 0))
+	_cheat_button(layer, "STAR1", Vector2(220, 128), func() -> void: Gauntlet.set_stars(RunState.level_index, 1))
+	_cheat_button(layer, "STAR2", Vector2(80, 152), func() -> void: Gauntlet.set_stars(RunState.level_index, 2))
+	_cheat_button(layer, "UNLOCK", Vector2(150, 152), Gauntlet.unlock_all_stages)
+	_cheat_button(layer, "RESET SKIN", Vector2(220, 152), func() -> void:
+		Gauntlet.unlock_all_skins = false
+		Gauntlet.set_skin("plain")
+	)
+	_cheat_button(layer, "CLOSE", Vector2(340, 230), _toggle_cheats)
+	get_tree().paused = true
+
+
+func _cheat_warp(stage: int, x: float) -> void:
+	_toggle_cheats()
+	if not playing or RunState.level_index != stage:
+		_begin_run(stage, false)
+	if level and level.pauj:
+		level.pauj.global_position.x = x
+
+
+func _cheat_button(layer: CanvasLayer, text: String, at: Vector2, cb: Callable) -> void:
+	var button := Button.new()
+	button.text = text
+	button.position = at
+	button.size = Vector2(68, 20)
+	GameFont.paint_ui(button, 8)
+	button.pressed.connect(cb)
+	layer.add_child(button)

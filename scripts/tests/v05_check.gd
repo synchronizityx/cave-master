@@ -52,6 +52,8 @@ func _go() -> void:
 		quit(1)
 		return
 	print("V05_OK")
+	AudioHub.shutdown()
+	await create_timer(0.25).timeout
 	quit(0)
 
 

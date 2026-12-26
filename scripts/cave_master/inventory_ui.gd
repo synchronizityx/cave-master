@@ -45,6 +45,12 @@ func _ready() -> void:
 	_action("DROP", Vector2(370, 128), func() -> void: PackHub.hub().discard_slot(cursor))
 	_action("SORT", Vector2(414, 128), func() -> void: PackHub.hub().auto_sort())
 	_action("CLOSE", Vector2(414, 150), func() -> void: _close_pack())
+	_action("SKINS", Vector2(214, 150), func() -> void:
+		var host := get_parent()
+		if host and host.has_method("_show_skins"):
+			set_open(false)
+			host.call("_show_skins")
+	)
 	shop_panel = Panel.new()
 	shop_panel.visible = false
 	shop_panel.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -132,11 +138,11 @@ func layout_for(view: Vector2) -> void:
 func _place_actions(trading: bool, portrait: bool) -> void:
 	var spots: Array[Vector2] = []
 	if portrait:
-		spots = [Vector2(8, 196), Vector2(84, 196), Vector2(176, 196), Vector2(248, 196), Vector2(320, 196), Vector2(392, 196)]
+		spots = [Vector2(8, 196), Vector2(84, 196), Vector2(176, 196), Vector2(248, 196), Vector2(320, 196), Vector2(392, 196), Vector2(8, 226)]
 	elif trading:
-		spots = [Vector2(8, 196), Vector2(56, 196), Vector2(120, 196), Vector2(168, 196), Vector2(8, 218), Vector2(56, 218)]
+		spots = [Vector2(8, 196), Vector2(56, 196), Vector2(120, 196), Vector2(168, 196), Vector2(8, 218), Vector2(56, 218), Vector2(120, 218)]
 	else:
-		spots = [Vector2(214, 128), Vector2(262, 128), Vector2(326, 128), Vector2(370, 128), Vector2(414, 128), Vector2(414, 150)]
+		spots = [Vector2(214, 128), Vector2(262, 128), Vector2(326, 128), Vector2(370, 128), Vector2(414, 128), Vector2(414, 150), Vector2(214, 150)]
 	for i in action_buttons.size():
 		action_buttons[i].position = spots[i]
 		action_buttons[i].size = Vector2(68, 28) if portrait else Vector2(44, 18)

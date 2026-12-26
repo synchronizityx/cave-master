@@ -28,6 +28,10 @@ func _go() -> void:
 			push_error("credits missing " + name)
 			quit(1)
 			return
+	if int(game.get("wave")) < 1 or game.get("extras") == null:
+		push_error("last warhead waves missing")
+		quit(1)
+		return
 	if _stamp(save_path) != save_before or _stamp(score_path) != score_before:
 		push_error("last warhead touched Cave Master saves or scores")
 		quit(1)

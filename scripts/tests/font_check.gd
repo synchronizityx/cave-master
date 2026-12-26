@@ -23,7 +23,7 @@ func _go() -> void:
 		quit(1)
 		return
 	var label := Label.new()
-	label.text = "CAVE MASTER  v0.5.314"
+	label.text = "CAVE MASTER  v0.5.315"
 	GameFont.paint_title(label, 14)
 	get_root().add_child(label)
 	await process_frame
@@ -32,4 +32,6 @@ func _go() -> void:
 		quit(1)
 		return
 	print("FONT_OK")
+	label.queue_free()
+	await process_frame
 	quit(0)

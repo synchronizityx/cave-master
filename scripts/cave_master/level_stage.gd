@@ -198,6 +198,7 @@ func _add_sky_cap(stage: int) -> void:
 		art.scale = Vector2(0.25, 0.25)
 		art.position = Vector2(float(i) * 480.0 - 80.0, -270.0)
 		art.z_index = -55
+		art.modulate = Color(0.8, 0.8, 0.8, 1)
 		add_child(art)
 		sky_bits.append(art)
 		var high := Sprite2D.new()
@@ -243,6 +244,7 @@ func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> vo
 	art.texture = load(path)
 	art.centered = false
 	art.scale = Vector2(0.25, 0.25)
+	art.modulate = Color(0.8, 0.8, 0.8, 1)
 	layer.add_child(art)
 	add_child(layer)
 
@@ -254,6 +256,7 @@ func _add_portrait_backdrop(path: String, z: int, scroll_x: float) -> void:
 		art.centered = false
 		art.scale = Vector2(0.25, 0.25)
 		art.z_index = z
+		art.modulate = Color(0.8, 0.8, 0.8, 1)
 		art.set_meta("scroll_x", scroll_x)
 		art.set_meta("tile", i)
 		add_child(art)
@@ -554,6 +557,7 @@ func _physics_process(delta: float) -> void:
 	if pauj:
 		_water_drag()
 		_reveal_secrets()
+		_tick_acts()
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
 		if RunState.attract and attract_safe != Vector2.ZERO:
 			pauj.global_position = attract_safe
@@ -561,6 +565,18 @@ func _physics_process(delta: float) -> void:
 			Input.action_release("jump")
 		else:
 			pauj.kill(true)
+
+
+func _tick_acts() -> void:
+	if pauj == null or RunState.in_rift:
+		return
+	var act := Gauntlet.act_of(RunState.level_index, pauj.global_position.x)
+	var seen := int(get_meta("act_seen", 0))
+	if act <= seen:
+		return
+	set_meta("act_seen", act)
+	var titles := ["", "THE LONG PATH", "GATHER YOUR STRENGTH", "THE GAUNTLET"]
+	popup(pauj.global_position + Vector2(0, -48), titles[act])
 
 
 func add_decor(path: String, at: Vector2, draw: Vector2, z: int = -1) -> Sprite2D:
@@ -835,7 +851,10 @@ func dress_stage(stage: int) -> void:
 			add_decor("res://assets/sprites/objects/ancient_stump.png", Vector2(1320, 220), Vector2(28, 26))
 			add_fauna("small_raptor_compie", Vector2(300, 218))
 			add_fauna("small_raptor_compie", Vector2(1500, 218))
-			add_foe("raptor", Vector2(980, 219))
+			var early := add_foe("raptor", Vector2(980, 219))
+			if early and early.health:
+				early.health.setup(1)
+				early.max_health = 1
 			add_foe("pterodactyl", Vector2(1680, 140))
 			add_trap("spike_pit", Vector2(1240, 220))
 			solid(1880, 188, 90, 16, Color("6b4424"), "res://assets/sprites/objects/wooden_bridge.png")
@@ -907,6 +926,39 @@ func dress_stage(stage: int) -> void:
 			add_miniboss("reptoid_master_lance", Vector2(1500, 339))
 			solid(980, 280, 80, 16, Color("3a3438"), "res://assets/sprites/objects/floating_stone_platform.png")
 			add_trap("spike_pit", Vector2(400, 340))
+	_apply_gauntlet(stage)
+	_plant_hints(stage)
+
+
+func _apply_gauntlet(stage: int) -> void:
+	Gauntlet.boot()
+	var bounds: Array = Gauntlet.act_bounds(stage)
+	var floor_y := 220.0
+	if stage == 1:
+		floor_y = 520.0
+	elif stage >= 3:
+		floor_y = 340.0
+	var start := float(bounds[0])
+	var width := level_width - start - 80.0
+	if width > 40.0:
+		solid(start, floor_y, width, 18.0, Color("3a3228"))
+	add_prop("campfire", Vector2(float(bounds[1]) - 40.0, floor_y))
+	drop_fangs(Vector2(180, floor_y - 24.0), 8)
+	add_item(Vector2(260, floor_y - 16.0), "berries")
+	var slot := 0
+	for child in get_children():
+		if child is MiniBoss:
+			(child as Node2D).position = Vector2(float(bounds[1]) + 180.0 + float(slot) * 220.0, floor_y - 1.0)
+			if (child as MiniBoss).defeated.is_connected(_on_miniboss_down) == false:
+				(child as MiniBoss).defeated.connect(_on_miniboss_down)
+			slot += 1
+	set_meta("act_seen", 0)
+	set_meta("miniboss_down", slot == 0)
+
+
+func _on_miniboss_down() -> void:
+	set_meta("miniboss_down", true)
+	Gauntlet.add_xp(30)
 
 
 func _dress_pdf(stage: int) -> void:
@@ -1037,3 +1089,28 @@ func _reveal_secrets() -> void:
 	for node in get_tree().get_nodes_in_group("smashable"):
 		if node is CanvasItem:
 			(node as CanvasItem).modulate = Color(1.25, 1.15, 0.7)
+
+
+func _plant_hints(stage: int) -> void:
+	var floor_y := 220.0
+	if stage == 1:
+		floor_y = 520.0
+	elif stage >= 3:
+		floor_y = 340.0
+	_hint_at(Vector2(90, floor_y - 36.0), "Move →", "move")
+	_hint_at(Vector2(260, floor_y - 36.0), "Jump", "jump")
+	_hint_at(Vector2(400, floor_y - 36.0), "Duck ↓", "duck")
+	_hint_at(Vector2(520, floor_y - 36.0), "Attack", "attack")
+	_hint_at(Vector2(700, floor_y - 36.0), "Throw", "throw")
+	_hint_at(Vector2(1580, floor_y - 36.0), "Trade", "trade")
+	if stage == 0:
+		_hint_at(Vector2(1980, floor_y - 36.0), "Run!", "run")
+
+
+func _hint_at(at: Vector2, text: String, kind: String) -> void:
+	var mark := Marker2D.new()
+	mark.position = at
+	mark.add_to_group("hint_spot")
+	mark.set_meta("hint", text)
+	mark.set_meta("kind", kind)
+	add_child(mark)
