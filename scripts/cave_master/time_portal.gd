@@ -7,6 +7,8 @@ var rift_id: String = "rift_pyramids"
 var sprite: Sprite2D
 var clock: float = 0.0
 var frame: int = 0
+var rider: Pauj
+var prompt: Label
 
 
 func setup(id: String, at: Vector2) -> void:
@@ -28,7 +30,19 @@ func setup(id: String, at: Vector2) -> void:
 	sprite.scale = Vector2(0.28, 0.28)
 	sprite.position = Vector2(0, -18)
 	add_child(sprite)
+	prompt = Label.new()
+	prompt.position = Vector2(-52, -74)
+	prompt.size = Vector2(104, 16)
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(prompt, 8, true)
+	prompt.add_theme_color_override("font_color", Color("f0d8ff"))
+	prompt.add_theme_color_override("font_outline_color", Color("1a100c"))
+	prompt.add_theme_constant_override("outline_size", 3)
+	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt.visible = false
+	add_child(prompt)
 	body_entered.connect(_on_body)
+	body_exited.connect(_on_leave)
 
 
 func _process(delta: float) -> void:
@@ -38,13 +52,17 @@ func _process(delta: float) -> void:
 		frame = (frame + 1) % 4
 		if sprite:
 			sprite.region_rect = Rect2(frame * 128, 0, 128, 128)
+	if prompt:
+		var touchy := OS.has_feature("web") or OS.has_feature("mobile_tester")
+		prompt.text = "Tap  Enter Rift" if touchy else "E / Y  Enter Rift"
+		prompt.visible = rider != null and not RunState.in_rift and not RunState.attract
 
 
 func _on_body(body: Node) -> void:
-	if not (body is Pauj) or RunState.in_rift or RunState.attract:
-		return
-	var stage := get_parent()
-	if stage and "rift_cool" in stage and float(stage.get("rift_cool")) > 0.0:
-		return
-	if stage and stage.has_method("enter_rift"):
-		stage.call_deferred("enter_rift", rift_id, global_position)
+	if body is Pauj:
+		rider = body as Pauj
+
+
+func _on_leave(body: Node) -> void:
+	if body is Pauj and rider == body:
+		rider = null

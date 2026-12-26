@@ -79,9 +79,6 @@ func _build(dir: int) -> void:
 	hitbox.struck.connect(_on_struck)
 	if recoverable:
 		add_to_group("recoverable_throw")
-	var spin_node := get_node_or_null("Spin") as CanvasItem
-	if spin_node:
-		spin_node.material = Gauntlet.rim_material()
 
 
 func _physics_process(delta: float) -> void:

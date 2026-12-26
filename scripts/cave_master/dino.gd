@@ -3,7 +3,7 @@ extends Node2D
 
 ## T-Rex chase. A real kill box catches Pauj; the roar plays on the start and the catch.
 
-var speed: float = 108.0
+var speed: float = 128.0
 var active: bool = false
 var anim: AnimatedSprite2D
 var kill_box: Area2D

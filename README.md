@@ -1,10 +1,10 @@
 # Cave Master
 
-**v0.5.315 — Bronze Age Sovereign · Gauntlet**
+**v0.5.315b — Bronze Age Sovereign · Gauntlet II**
 
 Pauj is a small cave person. The mountain is not small. Walk the sunny surface, drop into the old dark, and keep going until the rooms run out.
 
-This is a Godot 4 side-scroller: six stages, a real inventory, Fang currency, hidden time rifts, and a cave that remembers high scores.
+This is a Godot 4 side-scroller proof of concept: six stages, a real inventory, Fang currency, hidden time rifts, and a cave that remembers high scores.
 
 ## Play on Windows
 
@@ -20,7 +20,7 @@ Open **`Cave_Master_Players_Manual.pdf`** from the same menu, or from this folde
 
 ## Where we are
 
-**v0.5.315 Bronze Age Sovereign · Gauntlet** is the current cut: three-act stages, a Stage Select star chase, Prestige skins, a readable Fang Shop, Last Warhead as its own arcade mode, and a short RGNz.ca splash. The official illustrated field guide is `Cave_Master_Players_Manual.pdf`.
+**v0.5.315b Bronze Age Sovereign · Gauntlet II** is the current six-stage prototype: restored arcade pacing, three-act stages with livelier early acts, a Stage Select star chase, Prestige skins, a readable Fang Shop, Last Warhead as its own arcade mode, and a short RGNz.ca splash. The official illustrated field guide is `Cave_Master_Players_Manual.pdf`.
 
 ## Roadmap
 
@@ -48,7 +48,7 @@ Open **`Cave_Master_Players_Manual.pdf`** from the same menu, or from this folde
 | Save | Esc / Menu |
 | Mute | M |
 
-Title screen: **Space / Enter** starts, **1–6** stage-selects, **7** opens Last Warhead credits, and waiting starts the demo.
+Title screen: **Space / Enter** starts, **S** opens Stage Select, **7** opens Last Warhead credits, and waiting starts the demo.
 
 ## What to look for
 
@@ -70,7 +70,7 @@ Godot 4.8, GL Compatibility. Open the project folder, or:
 godot --path .
 ```
 
-Windows standalone exports (PC + Mobile Tester) come from:
+Windows standalone exports (PC + Mobile Tester + Last Warhead) come from:
 
 ```powershell
 powershell -File tools/export_windows_build.ps1

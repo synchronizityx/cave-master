@@ -50,7 +50,7 @@ if (-not $versionLine) {
 }
 
 $label = $versionLine.Matches[0].Groups[1].Value
-if ($label -notmatch 'v(\d+\.\d+(?:\.\d+){0,2})') {
+if ($label -notmatch 'v(\d+\.\d+(?:\.\d+){0,2}[a-z]?)') {
 	throw "Could not parse version from: $label"
 }
 $version = $Matches[1]
@@ -241,7 +241,7 @@ function Archive-PreviousLatest([string]$Root) {
 	}
 	$prevVersion = "0.5.2"
 	$prevEdition = "Obsidian Edge Edition"
-	if ($prevLabel -match 'v(\d+\.\d+(?:\.\d+){0,2})') {
+	if ($prevLabel -match 'v(\d+\.\d+(?:\.\d+){0,2}[a-z]?)') {
 		$prevVersion = $Matches[1]
 	}
 	if ($prevLabel -match '—\s*(.+)$') {

@@ -23,9 +23,9 @@ func _physics_process(delta: float) -> void:
 		facing = 1 if player.global_position.x >= global_position.x else -1
 		face_player()
 		if strike <= 0.0:
-			var pace := 58.0 if has_meta("tutorial") else 72.0
+			var pace := 72.0 if has_meta("tutorial") else 90.0
 			velocity.x = pace * float(facing)
-			strike = 1.15 if has_meta("tutorial") else 0.95
+			strike = 0.95 if has_meta("tutorial") else 0.7
 			flash(Color(1, 0.5, 0.4))
 			AudioHub.play_sfx("enemy_snake_hiss.ogg", -5.0, 0.94, 1.06)
 		else:

@@ -196,14 +196,14 @@ func _physics_process(delta: float) -> void:
 		"burrow":
 			_burrow(delta, player)
 		"spit":
-			_ground(delta, player, 16.0)
+			_ground(delta, player, 18.0)
 			try_spit(delta, 150.0, 80.0, _spit_tint())
 		"melee":
 			_melee(delta, player)
 		"chase":
-			_ground(delta, player, 48.0)
+			_ground(delta, player, 54.0)
 		_:
-			_ground(delta, player, 20.0)
+			_ground(delta, player, 22.0)
 	if player and absf(player.global_position.x - global_position.x) < 140.0:
 		_voice()
 

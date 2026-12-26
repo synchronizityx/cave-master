@@ -53,7 +53,6 @@ func _ready() -> void:
 	trigger.body_entered.connect(_start_chase)
 	add_child(trigger)
 	dino = Dino.new()
-	dino.speed = 92.0
 	dino.position = Vector2(-80, 220)
 	add_child(dino)
 	_extend_surface()
@@ -92,4 +91,4 @@ func _start_chase(body: Node) -> void:
 	chase_on = true
 	dino.active = true
 	dino.roar()
-	dino.global_position = Vector2(pauj.global_position.x - 280.0, 220.0)
+	dino.global_position = Vector2(pauj.global_position.x - 220.0, 220.0)

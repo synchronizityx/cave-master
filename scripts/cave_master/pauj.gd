@@ -14,8 +14,8 @@ signal damaged(amount: int)
 const CELL := Vector2(660, 156)
 const ART_DIR := "res://assets/sprites/player/"
 
-@export var walk_speed: float = 90.0
-@export var sprint_speed: float = 151.0
+@export var walk_speed: float = 100.0
+@export var sprint_speed: float = 168.0
 @export var jump_velocity: float = -428.0
 @export var ground_accel: float = 1500.0
 @export var air_accel: float = 980.0
@@ -84,7 +84,6 @@ func _ready() -> void:
 	melee.struck.connect(_on_melee_hit)
 	refresh_weapon()
 	_apply_skin()
-	_apply_rim()
 
 
 func _build() -> void:
@@ -516,7 +515,7 @@ func _throw_club() -> void:
 	shot.recoverable = true
 	get_parent().add_child(shot)
 	shot.global_position = global_position + Vector2(10 * facing, -16)
-	shot.launch(facing, 189.0, -40.0)
+	shot.launch(facing, 210.0, -40.0)
 
 
 func _throw_arrow() -> void:
@@ -815,12 +814,6 @@ func _recall_thrown() -> void:
 func _apply_skin() -> void:
 	Gauntlet.boot()
 	modulate = Gauntlet.skin_tint()
-
-
-func _apply_rim() -> void:
-	if anim == null:
-		return
-	anim.material = Gauntlet.rim_material()
 
 
 func kill(force: bool = false) -> void:

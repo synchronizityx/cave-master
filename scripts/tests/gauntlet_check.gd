@@ -39,6 +39,8 @@ func _go() -> void:
 		return
 	if not _check_hud_view(game):
 		return
+	if not await _check_hotfix(game):
+		return
 	print("GAUNTLET_OK")
 	AudioHub.shutdown()
 	game.queue_free()
@@ -250,6 +252,24 @@ func _check_hints_quote(game: Node) -> bool:
 	if hints.is_empty():
 		_fail("level 0 hints missing")
 		return false
+	game.call("_tick_hints", 0.016)
+	var shown := false
+	for node in hints:
+		var label := (node as Node).get_meta("label", null) as Label
+		if label and label.visible:
+			shown = true
+	if not shown:
+		_fail("level 0 world hint stayed hidden")
+		return false
+	var portal := false
+	var level := game.get("level") as LevelStage
+	if level:
+		for child in level.get_children():
+			if child is TimePortal:
+				portal = true
+	if not portal:
+		_fail("level 0 time-rift prompt missing")
+		return false
 	var quote := "As winters come and go, a gap opens in time."
 	var src := FileAccess.get_file_as_string("res://scripts/cave_master/game.gd")
 	if src.find(quote) < 0:
@@ -311,6 +331,38 @@ func _check_hud_view(game: Node) -> bool:
 	game.call("_apply_layout")
 	RunState.portrait = false
 	game.call("_apply_layout")
+	return true
+
+
+func _check_hotfix(game: Node) -> bool:
+	var level := game.get("level") as LevelStage
+	if level == null or level.pauj == null:
+		game.call("_begin_run", 0, false)
+		level = game.get("level") as LevelStage
+	if level == null or level.pauj == null:
+		_fail("hotfix level missing")
+		return false
+	if absf(level.pauj.walk_speed - 100.0) > 0.1 or absf(level.pauj.sprint_speed - 168.0) > 0.1:
+		_fail("pauj speeds not restored")
+		return false
+	if level.pauj.anim and level.pauj.anim.material != null:
+		_fail("pauj still has rim material")
+		return false
+	if not bool(game.call("touchpad_jump_keeps_run")):
+		_fail("touchpad jump cancelled horizontal run")
+		return false
+	game.call("_grant_skip_pack")
+	var pack := PackHub.hub()
+	if pack == null or pack.fangs < 12:
+		_fail("tutorial skip care package missing")
+		return false
+	game.set("playing", false)
+	game.call("_show_title")
+	await process_frame
+	var version := game.get("version_label") as Label
+	if version == null or version.text != "Cave Master v0.5.315b — Bronze Age Sovereign · Gauntlet II":
+		_fail("version string mismatch")
+		return false
 	return true
 
 

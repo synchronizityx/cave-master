@@ -198,7 +198,6 @@ func _add_sky_cap(stage: int) -> void:
 		art.scale = Vector2(0.25, 0.25)
 		art.position = Vector2(float(i) * 480.0 - 80.0, -270.0)
 		art.z_index = -55
-		art.modulate = Color(0.8, 0.8, 0.8, 1)
 		add_child(art)
 		sky_bits.append(art)
 		var high := Sprite2D.new()
@@ -244,7 +243,6 @@ func _add_parallax(path: String, z: int, scroll: Vector2, repeat: Vector2) -> vo
 	art.texture = load(path)
 	art.centered = false
 	art.scale = Vector2(0.25, 0.25)
-	art.modulate = Color(0.8, 0.8, 0.8, 1)
 	layer.add_child(art)
 	add_child(layer)
 
@@ -256,7 +254,6 @@ func _add_portrait_backdrop(path: String, z: int, scroll_x: float) -> void:
 		art.centered = false
 		art.scale = Vector2(0.25, 0.25)
 		art.z_index = z
-		art.modulate = Color(0.8, 0.8, 0.8, 1)
 		art.set_meta("scroll_x", scroll_x)
 		art.set_meta("tile", i)
 		add_child(art)
@@ -851,11 +848,10 @@ func dress_stage(stage: int) -> void:
 			add_decor("res://assets/sprites/objects/ancient_stump.png", Vector2(1320, 220), Vector2(28, 26))
 			add_fauna("small_raptor_compie", Vector2(300, 218))
 			add_fauna("small_raptor_compie", Vector2(1500, 218))
-			var early := add_foe("raptor", Vector2(980, 219))
-			if early and early.health:
-				early.health.setup(1)
-				early.max_health = 1
+			add_foe("raptor", Vector2(980, 219))
 			add_foe("pterodactyl", Vector2(1680, 140))
+			add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(1748, 188), Vector2(22, 34), -2)
+			add_portal("rift_pyramids", Vector2(1760, 188))
 			add_trap("spike_pit", Vector2(1240, 220))
 			solid(1880, 188, 90, 16, Color("6b4424"), "res://assets/sprites/objects/wooden_bridge.png")
 		1:
@@ -927,6 +923,7 @@ func dress_stage(stage: int) -> void:
 			solid(980, 280, 80, 16, Color("3a3438"), "res://assets/sprites/objects/floating_stone_platform.png")
 			add_trap("spike_pit", Vector2(400, 340))
 	_apply_gauntlet(stage)
+	_fill_acts(stage)
 	_plant_hints(stage)
 
 
@@ -943,8 +940,11 @@ func _apply_gauntlet(stage: int) -> void:
 	if width > 40.0:
 		solid(start, floor_y, width, 18.0, Color("3a3228"))
 	add_prop("campfire", Vector2(float(bounds[1]) - 40.0, floor_y))
-	drop_fangs(Vector2(180, floor_y - 24.0), 8)
-	add_item(Vector2(260, floor_y - 16.0), "berries")
+	if stage == 0:
+		drop_fangs(Vector2(180, floor_y - 24.0), 6)
+		add_item(Vector2(300, floor_y - 16.0), "berries")
+	elif stage == 1:
+		drop_fangs(Vector2(220, floor_y - 24.0), 4)
 	var slot := 0
 	for child in get_children():
 		if child is MiniBoss:
@@ -954,6 +954,94 @@ func _apply_gauntlet(stage: int) -> void:
 			slot += 1
 	set_meta("act_seen", 0)
 	set_meta("miniboss_down", slot == 0)
+
+
+func _fill_acts(stage: int) -> void:
+	var bounds: Array = Gauntlet.act_bounds(stage)
+	var floor_y := 220.0
+	if stage == 1:
+		floor_y = 520.0
+	elif stage >= 3:
+		floor_y = 340.0
+	var a2 := float(bounds[0]) + 80.0
+	var mid := float(bounds[1]) - 180.0
+	match stage:
+		0:
+			add_prop("crate", Vector2(860, floor_y))
+			add_foe("raptor", Vector2(1120, floor_y - 1.0))
+			add_trap("spike_pit", Vector2(1360, floor_y))
+			add_prop("crate", Vector2(1520, floor_y))
+			add_fauna("small_raptor_compie", Vector2(1680, floor_y - 2.0))
+			add_foe("pterodactyl", Vector2(1920, 140))
+			solid(a2, 188, 90, 16, Color("6b4424"), "res://assets/sprites/objects/wooden_bridge.png")
+			add_foe("raptor", Vector2(a2 + 140.0, floor_y - 1.0))
+			add_prop("crate", Vector2(a2 + 260.0, floor_y))
+			add_trap("spike_pit", Vector2(a2 + 380.0, floor_y))
+			add_foe("raptor", Vector2(mid - 80.0, floor_y - 1.0))
+			add_item(Vector2(a2 + 200.0, floor_y - 28.0), "charm")
+		1:
+			add_prop("crate", Vector2(980, floor_y))
+			_spawn_stage_snake(Vector2(1240, floor_y - 1.0))
+			add_foe("jungle_spider", Vector2(1460, 430))
+			add_prop("crate", Vector2(1680, floor_y))
+			add_trap("crumbling_ledge", Vector2(1860, 430))
+			add_foe("spitting_mudskipper", Vector2(a2 + 80.0, floor_y - 1.0))
+			add_prop("crate", Vector2(a2 + 220.0, floor_y))
+			_spawn_stage_snake(Vector2(a2 + 360.0, floor_y - 1.0))
+			add_foe("jungle_spider", Vector2(mid - 40.0, 430))
+			add_item(Vector2(a2 + 160.0, floor_y - 28.0), "berries")
+		2:
+			add_foe("fire_salamander", Vector2(1180, 195))
+			add_prop("crate", Vector2(1420, 196))
+			add_foe("obsidian_imp", Vector2(1680, 175))
+			add_foe("magma_crawler", Vector2(1980, 195))
+			add_prop("crate", Vector2(a2 + 40.0, floor_y))
+			add_foe("fire_salamander", Vector2(a2 + 180.0, floor_y - 1.0))
+			add_trap("obsidian_crystals", Vector2(a2 + 320.0, floor_y - 24.0))
+			add_foe("obsidian_imp", Vector2(mid - 60.0, floor_y - 1.0))
+			add_item(Vector2(a2 + 240.0, floor_y - 28.0), "fire")
+		3:
+			add_foe("frost_spider", Vector2(1180, 279))
+			add_prop("crate", Vector2(1420, floor_y))
+			add_foe("frost_leech_slug", Vector2(1680, floor_y - 1.0))
+			add_trap("ice_spikes", Vector2(1960, 280))
+			add_foe("ice_worm", Vector2(a2 + 120.0, floor_y - 1.0))
+			add_prop("crate", Vector2(a2 + 260.0, floor_y))
+			add_foe("frost_spider", Vector2(mid - 80.0, 279))
+			add_item(Vector2(a2 + 200.0, floor_y - 28.0), "ice")
+		4:
+			add_foe("acid_ant_soldier", Vector2(1180, 299))
+			add_prop("crate", Vector2(1420, floor_y))
+			add_foe("swarming_wasp", Vector2(1680, 200))
+			add_trap("toxic_brambles", Vector2(1960, 300))
+			add_foe("insectoid_drone", Vector2(a2 + 140.0, 190))
+			add_prop("crate", Vector2(a2 + 280.0, floor_y))
+			add_foe("toxic_spitter_beetle", Vector2(mid - 40.0, 259))
+			add_item(Vector2(a2 + 200.0, floor_y - 28.0), "poison")
+		_:
+			add_foe("abyssal_crawler", Vector2(980, floor_y - 1.0))
+			add_prop("crate", Vector2(1240, floor_y))
+			add_trap("spike_pit", Vector2(1480, floor_y))
+			add_foe("abyssal_crawler", Vector2(a2 + 80.0, floor_y - 1.0))
+			add_prop("crate", Vector2(a2 + 220.0, floor_y))
+			add_fauna("spectral_serpent", Vector2(mid - 60.0, 250))
+			add_item(Vector2(a2 + 160.0, floor_y - 28.0), "charm")
+
+
+func _spawn_stage_snake(at: Vector2) -> void:
+	var snake := Snake.new()
+	snake.position = at
+	add_child(snake)
+
+
+func try_enter_nearby_rift() -> bool:
+	if pauj == null or rift_room:
+		return false
+	for child in get_children():
+		if child is TimePortal and (child as TimePortal).rider == pauj:
+			enter_rift((child as TimePortal).rift_id, (child as TimePortal).global_position)
+			return true
+	return false
 
 
 func _on_miniboss_down() -> void:
@@ -1113,4 +1201,18 @@ func _hint_at(at: Vector2, text: String, kind: String) -> void:
 	mark.add_to_group("hint_spot")
 	mark.set_meta("hint", text)
 	mark.set_meta("kind", kind)
+	mark.set_meta("done", false)
+	var label := Label.new()
+	label.text = text
+	label.position = Vector2(-36, -30)
+	label.size = Vector2(72, 16)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(label, 9, true)
+	label.add_theme_color_override("font_color", Color("fff6e4"))
+	label.add_theme_color_override("font_outline_color", Color("1a100c"))
+	label.add_theme_constant_override("outline_size", 3)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.visible = false
+	mark.add_child(label)
+	mark.set_meta("label", label)
 	add_child(mark)
