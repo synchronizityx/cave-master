@@ -32,6 +32,19 @@ func _go() -> void:
 		push_error("last warhead waves missing")
 		quit(1)
 		return
+	if game.get("crew") == null or game.get("disarm_banner") == null:
+		push_error("last warhead disarm crew missing")
+		quit(1)
+		return
+	var banner := game.get("disarm_banner") as Label
+	if banner == null or banner.text.find("DISARM THE WARHEAD") < 0:
+		push_error("last warhead disarm banner missing")
+		quit(1)
+		return
+	if not ResourceLoader.exists("res://assets/last_warhead/disposal_crew.png"):
+		push_error("disposal crew art missing")
+		quit(1)
+		return
 	if _stamp(save_path) != save_before or _stamp(score_path) != score_before:
 		push_error("last warhead touched Cave Master saves or scores")
 		quit(1)

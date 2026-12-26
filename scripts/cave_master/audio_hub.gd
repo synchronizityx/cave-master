@@ -16,6 +16,8 @@ const THEME_PATH := "res://assets/audio/theme_song.ogg"
 var music: AudioStreamPlayer
 var music_b: AudioStreamPlayer
 var voice: AudioStreamPlayer
+var ambient: AudioStreamPlayer
+var announcer: AudioStreamPlayer
 var sfx_pool: Array[AudioStreamPlayer] = []
 var streams: Dictionary = {}
 var music_tween: Tween
@@ -23,10 +25,13 @@ var fade_tween: Tween
 var story_ducked: bool = false
 var charm_streak: int = 0
 var charm_until_msec: int = 0
+var fang_streak: int = 0
+var fang_until_msec: int = 0
 var sfx_cursor: int = 0
 var unlocked: bool = false
 var on_theme: bool = true
 var stage_index: int = -1
+var voice_queue: Array[String] = []
 
 
 func _ready() -> void:
@@ -34,7 +39,10 @@ func _ready() -> void:
 	_polish_voice()
 	music = _make_player("Theme", "Music")
 	music_b = _make_player("StageBed", "Music")
-	var theme := _looped(THEME_PATH)
+	var boot_theme := THEME_PATH
+	if ResourceLoader.exists("res://assets/audio/music/theme_316.wav"):
+		boot_theme = "res://assets/audio/music/theme_316.wav"
+	var theme := _looped(boot_theme)
 	if theme:
 		music.stream = theme
 		if not OS.has_feature("web"):
@@ -43,6 +51,9 @@ func _ready() -> void:
 			unlocked = false
 	voice = _make_player("Voice", "Voice")
 	voice.pitch_scale = 1.0
+	ambient = _make_player("Ambient", "Music")
+	ambient.volume_db = -18.0
+	announcer = _make_player("Announcer", "Voice")
 	for i in SFX_POOL:
 		sfx_pool.append(_make_player("Sfx%d" % i, "SFX"))
 	_apply_music_volume(true)
@@ -59,6 +70,31 @@ static func play_voice(file_name: String) -> void:
 	var node := hub()
 	if node:
 		node._play_voice(file_name)
+
+
+static func play_announcer(file_name: String) -> void:
+	var node := hub()
+	if node:
+		node._play_announcer(file_name)
+
+
+static func play_theme_316() -> void:
+	var node := hub()
+	if node:
+		node._play_theme_316()
+
+
+static func play_ambient(index: int) -> void:
+	var node := hub()
+	if node:
+		node._play_ambient(index)
+
+
+static func queued_voices() -> int:
+	var node := hub()
+	if node == null:
+		return 0
+	return node.voice_queue.size()
 
 
 static func stop_voice() -> void:
@@ -200,6 +236,12 @@ static func play_pickup(kind: String) -> void:
 		node._play_pickup(kind)
 
 
+static func play_fang() -> void:
+	var node := hub()
+	if node:
+		node._play_fang()
+
+
 static func play_smash() -> void:
 	play_sfx("crate_smash.ogg", -0.5, 0.92, 1.08)
 
@@ -225,7 +267,12 @@ func _play_theme() -> void:
 	stage_index = -1
 	if music_b and music_b.playing:
 		music_b.stop()
-	var theme := _looped(THEME_PATH)
+	if ambient and ambient.playing:
+		ambient.stop()
+	var theme_path := THEME_PATH
+	if Mode316.enabled and ResourceLoader.exists("res://assets/audio/music/theme_316.wav"):
+		theme_path = "res://assets/audio/music/theme_316.wav"
+	var theme := _looped(theme_path)
 	if theme == null:
 		return
 	music.stream = theme
@@ -266,12 +313,58 @@ func _play_stage(index: int) -> void:
 	fade_tween = create_tween()
 	fade_tween.tween_property(incoming, "volume_db", 0.0, 0.8)
 	_apply_music_volume(false)
+	_play_ambient(next)
+
+
+func _play_theme_316() -> void:
+	if not ResourceLoader.exists("res://assets/audio/music/theme_316.wav"):
+		return
+	on_theme = true
+	var theme := _looped("res://assets/audio/music/theme_316.wav")
+	if theme == null:
+		return
+	music.stream = theme
+	music.volume_db = 0.0
+	if _audio_live() and not music.playing:
+		music.play()
+	_apply_music_volume(true)
+
+
+func _play_ambient(index: int) -> void:
+	if ambient == null:
+		return
+	var path := "res://assets/audio/ambient/bg_ambient_surface.ogg"
+	if index >= 5:
+		path = "res://assets/audio/ambient/bg_ambient_abyss.ogg"
+	elif index >= 1:
+		path = "res://assets/audio/ambient/bg_ambient_cavern.ogg"
+	var bed := _looped(path)
+	if bed == null:
+		return
+	ambient.stream = bed
+	ambient.volume_db = -18.0
+	if _audio_live() and not ambient.playing:
+		ambient.play()
+
+
+func _play_announcer(file_name: String) -> void:
+	if announcer == null or not _audio_live():
+		return
+	if announcer.playing:
+		return
+	var stream := _stream("res://assets/audio/announcer_316/" + file_name)
+	if stream == null:
+		return
+	announcer.stream = stream
+	announcer.play()
 
 
 func _play_voice(file_name: String) -> void:
 	if not _audio_live():
 		return
-	_stop_voice()
+	if _voice_playing():
+		voice_queue.append(file_name)
+		return
 	var stream := _stream(VOICE_DIR + file_name)
 	if stream == null:
 		return
@@ -283,6 +376,7 @@ func _play_voice(file_name: String) -> void:
 
 
 func _stop_voice() -> void:
+	voice_queue.clear()
 	if voice and voice.playing:
 		voice.stop()
 	_apply_music_volume(false)
@@ -312,7 +406,7 @@ func _play_sfx(file_name: String, volume_db: float, pitch_min: float, pitch_max:
 
 func _play_pickup(kind: String) -> void:
 	if kind == "fang":
-		_play_sfx("fang_coin_pickup.ogg", -1.0, 0.96, 1.06)
+		_play_fang()
 		return
 	if kind == "chest":
 		_play_sfx("chest_open.ogg", -1.0, 1.0, 1.0)
@@ -341,7 +435,21 @@ func _play_pickup(kind: String) -> void:
 	_play_sfx("pickup_powerup.ogg", 0.0, 1.0, 1.0)
 
 
+func _play_fang() -> void:
+	var now := Time.get_ticks_msec()
+	if now > fang_until_msec:
+		fang_streak = 0
+	fang_streak += 1
+	fang_until_msec = now + 780
+	var pitch := minf(1.0 + float(fang_streak - 1) * 0.07, 1.62)
+	_play_sfx("fang_coin_pickup.ogg", -1.0, pitch, pitch)
+
+
 func _process(_delta: float) -> void:
+	Mode316.tick(_delta)
+	if voice and not _voice_playing() and not voice_queue.is_empty():
+		var next: String = voice_queue.pop_front()
+		_play_voice(next)
 	if voice and not _voice_playing() and not story_ducked:
 		var music_bus := AudioServer.get_bus_index("Music")
 		var floor_db := STAGE_DB if not on_theme else MUSIC_DB
@@ -394,7 +502,9 @@ func _make_player(player_name: String, bus_name: String) -> AudioStreamPlayer:
 
 func _looped(path: String) -> AudioStream:
 	var stream := _stream(path)
-	if stream:
+	if stream is AudioStreamWAV:
+		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
+	elif stream:
 		stream.set("loop", true)
 	return stream
 
@@ -449,7 +559,7 @@ func _shutdown() -> void:
 	if fade_tween:
 		fade_tween.kill()
 		fade_tween = null
-	for player in [music, music_b, voice]:
+	for player in [music, music_b, voice, ambient, announcer]:
 		if player:
 			player.stop()
 			player.stream = null

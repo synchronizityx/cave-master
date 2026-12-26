@@ -95,6 +95,8 @@ func _physics_process(delta: float) -> void:
 	if kind == "club" or kind == "axe" or kind == "sling":
 		velocity.y += 576.0 * delta
 	position += velocity * delta
+	if kind == "arrow" or kind == "spear":
+		_try_zip_anchor()
 	if kind != "spear" and kind != "arrow" and kind != "knife" and get_node_or_null("Spin") == null:
 		rotation += 7.2 * delta * signf(velocity.x)
 	life -= delta
@@ -195,6 +197,17 @@ func begin_recall() -> void:
 	if spin:
 		spin.stop()
 		spin.frame = 0
+
+
+func _try_zip_anchor() -> void:
+	for node in get_tree().get_nodes_in_group("zip_anchor"):
+		if node is Node2D and global_position.distance_to((node as Node2D).global_position) < 18.0:
+			var stage := get_parent()
+			var from := global_position
+			var to := from + Vector2(signf(velocity.x) * 160.0, 36.0)
+			EnvMech.deploy_zip(stage, from, to)
+			queue_free()
+			return
 
 
 func _tick_recall(delta: float) -> void:

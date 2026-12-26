@@ -33,6 +33,7 @@ static var prestige_level: int = 1
 static var skin: String = "plain"
 static var unlock_all_skins: bool = false
 static var god_mode: bool = false
+static var ez_mode: bool = false
 static var loaded: bool = false
 static var rim_mat: ShaderMaterial
 
@@ -42,6 +43,13 @@ static func boot() -> void:
 		return
 	loaded = true
 	if not FileAccess.file_exists(PATH):
+		prestige_level = 15
+		Mode316.enabled = true
+		Mode316.real_signs = false
+		Mode316.layout_mode = "pc"
+		ez_mode = false
+		Mode316.boot()
+		save()
 		return
 	var file := FileAccess.open(PATH, FileAccess.READ)
 	if file == null:
@@ -57,6 +65,14 @@ static func boot() -> void:
 	prestige_level = clampi(int(data.get("prestige_level", 1)), 1, 50)
 	skin = str(data.get("skin", "plain"))
 	unlock_all_skins = bool(data.get("unlock_all_skins", false))
+	Mode316.enabled = bool(data.get("mode_316", true))
+	Mode316.real_signs = bool(data.get("real_signs", false))
+	Mode316.layout_mode = str(data.get("layout_mode", "pc"))
+	Mode316.psychic_push = bool(data.get("psychic_push", false))
+	Mode316.psychic_glide = bool(data.get("psychic_glide", false))
+	Mode316.psychic_pull = bool(data.get("psychic_pull", false))
+	ez_mode = bool(data.get("ez_mode", false))
+	Mode316.boot()
 
 
 static func save() -> void:
@@ -71,7 +87,19 @@ static func save() -> void:
 		"prestige_level": prestige_level,
 		"skin": skin,
 		"unlock_all_skins": unlock_all_skins,
+		"mode_316": Mode316.enabled,
+		"real_signs": Mode316.real_signs,
+		"layout_mode": Mode316.layout_mode,
+		"psychic_push": Mode316.psychic_push,
+		"psychic_glide": Mode316.psychic_glide,
+		"psychic_pull": Mode316.psychic_pull,
+		"ez_mode": ez_mode,
 	}))
+
+
+static func set_ez_mode(on: bool) -> void:
+	ez_mode = on
+	save()
 
 
 static func act_bounds(stage: int) -> Array:
@@ -124,11 +152,9 @@ static func set_prestige(level: int) -> void:
 
 static func skin_open(id: String) -> bool:
 	boot()
-	if unlock_all_skins or id == "plain":
-		return true
 	for row in SKINS:
 		if str(row.id) == id:
-			return prestige_level >= int(row.level)
+			return true
 	return false
 
 

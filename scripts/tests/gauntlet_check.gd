@@ -44,6 +44,8 @@ func _go() -> void:
 	print("GAUNTLET_OK")
 	AudioHub.shutdown()
 	game.queue_free()
+	for _free in 8:
+		await process_frame
 	await create_timer(0.25).timeout
 	quit(0)
 
@@ -63,12 +65,11 @@ func _check_meta() -> bool:
 		_fail("christmas should be off outside Dec 15-31")
 		return false
 	Gauntlet.set_prestige(1)
-	if Gauntlet.skin_open("magma"):
-		_fail("magma opened at prestige 1")
+	if not Gauntlet.skin_open("magma") or not Gauntlet.set_skin("magma"):
+		_fail("skins must be free to pick")
 		return false
-	Gauntlet.set_prestige(50)
 	if not Gauntlet.set_skin("sovereign"):
-		_fail("sovereign skin locked at 50")
+		_fail("sovereign skin locked")
 		return false
 	Gauntlet.set_skin("plain")
 	Gauntlet.set_prestige(1)
@@ -360,7 +361,7 @@ func _check_hotfix(game: Node) -> bool:
 	game.call("_show_title")
 	await process_frame
 	var version := game.get("version_label") as Label
-	if version == null or version.text != "Cave Master v0.5.315b — Bronze Age Sovereign · Gauntlet II":
+	if version == null or version.text != "Cave Master v0.5.316a — Stone Age 3:16 Edition":
 		_fail("version string mismatch")
 		return false
 	return true

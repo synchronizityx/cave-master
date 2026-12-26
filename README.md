@@ -1,6 +1,6 @@
 # Cave Master
 
-**v0.5.315b — Bronze Age Sovereign · Gauntlet II**
+**v0.5.316a — Stone Age 3:16 Edition**
 
 Pauj is a small cave person. The mountain is not small. Walk the sunny surface, drop into the old dark, and keep going until the rooms run out.
 
@@ -20,7 +20,7 @@ Open **`Cave_Master_Players_Manual.pdf`** from the same menu, or from this folde
 
 ## Where we are
 
-**v0.5.315b Bronze Age Sovereign · Gauntlet II** is the current six-stage prototype: restored arcade pacing, three-act stages with livelier early acts, a Stage Select star chase, Prestige skins, a readable Fang Shop, Last Warhead as its own arcade mode, and a short RGNz.ca splash. The official illustrated field guide is `Cave_Master_Players_Manual.pdf`.
+**v0.5.316a Stone Age 3:16 Edition** is the holiday limited six-stage prototype: 316 Mode wrestling, Christmas menu, PDF biome props, Psychic Powers, and a short RGNz.ca splash. The official illustrated field guide is `Cave_Master_Players_Manual.pdf`. Play the browser slice at https://synchronizityx.github.io/cave-master/cave-master-316/ and standalone Last Warhead at https://synchronizityx.github.io/cave-master/last-warhead/. The v0.5.314 slice stays at https://synchronizityx.github.io/cave-master/.
 
 ## Roadmap
 
@@ -39,8 +39,9 @@ Open **`Cave_Master_Players_Manual.pdf`** from the same menu, or from this folde
 | Attack | J / X |
 | Throw | K / B |
 | Arrow | L |
-| Breath | U / Right Trigger |
-| Interact | E / Y |
+| Breath | U / Right Trigger, or E / Y away from a rift |
+| Interact | E / Y at a rift or campfire |
+| Skip card | Q, or tap the stage card |
 | Inventory | Tab / View |
 | Auto-run | R / Left Trigger |
 | Retry | 0 |

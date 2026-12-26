@@ -418,15 +418,15 @@ func _rebuild_trade() -> void:
 	GameFont.paint_ui(flavor, 10)
 	flavor.add_theme_color_override("font_color", Color("d8c4a0"))
 	shop_panel.add_child(flavor)
-	var tab_names := ["RESTOCK", "GEAR", "CHARMS"]
-	var tab_w := (shop_panel.size.x - 16.0) / 3.0
-	for i in 3:
+	var tab_names := ["RESTOCK", "GEAR", "CHARMS", "MOUNTS"]
+	var tab_w := (shop_panel.size.x - 16.0) / float(tab_names.size())
+	for i in tab_names.size():
 		var tab := Button.new()
 		tab.text = tab_names[i]
 		tab.position = Vector2(6 + i * tab_w, 38)
 		tab.size = Vector2(tab_w - 4.0, 22 if not portrait else 32)
 		tab.focus_mode = Control.FOCUS_NONE
-		GameFont.paint_ui(tab, 10, true)
+		GameFont.paint_ui(tab, 8, true)
 		if i == shop_tab:
 			tab.modulate = Color(1.15, 1.05, 0.7)
 		var tab_i := i

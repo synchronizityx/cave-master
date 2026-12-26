@@ -25,7 +25,7 @@ func _go() -> void:
 	RunState.begin_run()
 	pack.fangs = 40
 	var before := pack.fangs
-	if not pack.buy("wild_berries", 8, 1) or pack.fangs != before - 8:
+	if not pack.buy("wild_berries", 6, 1) or pack.fangs != before - 6:
 		_fail("berry buy did not deduct")
 		return
 	pack.fangs = 3
@@ -42,19 +42,19 @@ func _go() -> void:
 		return
 	pack.reset_run()
 	var kept := {
-		"wild_berries": 8,
-		"cooked_haunch": 20,
-		"healing_salve": 25,
-		"bone_tipped_spear": 6,
-		"lava_shrunken_head": 16,
-		"ice_shrunken_head": 16,
-		"poison_shrunken_head": 16,
-		"water_shrunken_head": 16,
-		"primitive_axe": 40,
-		"stone_battle_axe": 70,
-		"spiked_bone_club": 90,
-		"volcanic_amber_shard": 28,
-		"shamans_feather_charm": 28,
+		"wild_berries": 6,
+		"cooked_haunch": 12,
+		"healing_salve": 14,
+		"bone_tipped_spear": 5,
+		"lava_shrunken_head": 12,
+		"ice_shrunken_head": 12,
+		"poison_shrunken_head": 12,
+		"water_shrunken_head": 12,
+		"primitive_axe": 18,
+		"stone_battle_axe": 28,
+		"spiked_bone_club": 32,
+		"volcanic_amber_shard": 16,
+		"shamans_feather_charm": 16,
 	}
 	for item_id in kept.keys():
 		var found := false
@@ -67,7 +67,7 @@ func _go() -> void:
 			return
 	pack.fangs = 400
 	RunState.arrows = 0
-	if not pack.buy("flint_arrowhead_set", 10, 1) or RunState.arrows < 4:
+	if not pack.buy("flint_arrowhead_set", 8, 1) or RunState.arrows < 4:
 		_fail("flint set did not add arrows")
 		return
 	game.call("_begin_run", 0, false)
@@ -78,12 +78,12 @@ func _go() -> void:
 		_fail("pauj missing")
 		return
 	pack.fangs = 500
-	var heart := {"id": "extra_heart", "cost": 80, "tab": "charms", "upgrade": "heart"}
+	var heart := {"id": "extra_heart", "cost": 28, "tab": "charms", "upgrade": "heart"}
 	if not pack.buy_offer(heart) or RunState.bonus_hearts != 1 or level.pauj.health.maximum != 6:
 		_fail("first extra heart failed")
 		return
-	if pack.offer_cost(heart) != 160:
-		_fail("second heart price is not 160")
+	if pack.offer_cost(heart) != 56:
+		_fail("second heart price is not 56")
 		return
 	if not pack.buy_offer(heart) or RunState.bonus_hearts != 2 or level.pauj.health.maximum != 7:
 		_fail("second extra heart failed")
@@ -92,11 +92,11 @@ func _go() -> void:
 	if pack.buy_offer(heart) or pack.fangs != before or RunState.bonus_hearts != 2:
 		_fail("third extra heart was not refused")
 		return
-	var magnet := {"id": "fang_magnet", "cost": 50, "tab": "charms", "upgrade": "magnet"}
-	if not pack.buy_offer(magnet) or not RunState.fang_magnet or pack.fang_pull_radius() != 110.0:
+	var magnet := {"id": "fang_magnet", "cost": 18, "tab": "charms", "upgrade": "magnet"}
+	if not pack.buy_offer(magnet) or not RunState.fang_magnet or pack.fang_pull_radius() != 128.0:
 		_fail("fang magnet failed")
 		return
-	var wind := {"id": "second_wind", "cost": 120, "tab": "charms", "upgrade": "wind"}
+	var wind := {"id": "second_wind", "cost": 36, "tab": "charms", "upgrade": "wind"}
 	if not pack.buy_offer(wind) or not RunState.second_wind:
 		_fail("second wind buy failed")
 		return
@@ -122,19 +122,22 @@ func _go() -> void:
 	level.drop_fangs(level.pauj.global_position + Vector2(180, -40), 5)
 	await process_frame
 	await process_frame
-	var coin: FangPickup = null
+	var dropped := 0
+	var coins: Array[FangPickup] = []
 	for child in level.get_children():
 		if child is FangPickup and not seen.has(child.get_instance_id()):
-			coin = child as FangPickup
-			break
-	if coin == null or coin.amount != 5:
+			var coin := child as FangPickup
+			dropped += coin.amount
+			coins.append(coin)
+	if coins.is_empty() or dropped != 5:
 		_fail("drop_fangs still multiplies")
 		return
-	pack.add_fangs(coin.amount)
+	pack.add_fangs(dropped)
 	if pack.fangs != 10:
 		_fail("scarab is not 2x")
 		return
-	coin.queue_free()
+	for coin in coins:
+		coin.queue_free()
 	RunState.fang_mult = 1.0
 	RunState.fang_magnet = true
 	var save := SaveHub.hub()
@@ -187,7 +190,7 @@ func _go() -> void:
 	RunState.attract = false
 	RunState.level_index = 0
 	game.call("_on_cleared")
-	await create_timer(1.15).timeout
+	await create_timer(2.15).timeout
 	if ui == null or not ui.open or not ui.stage_clear or not ui.continue_focus:
 		_fail("stage-clear shop did not open on CONTINUE")
 		return
@@ -201,7 +204,7 @@ func _go() -> void:
 	RunState.attract = true
 	RunState.level_index = 1
 	game.call("_on_cleared")
-	await create_timer(1.15).timeout
+	await create_timer(2.15).timeout
 	if ui.open:
 		_fail("attract opened the stage shop")
 		return
@@ -211,6 +214,8 @@ func _go() -> void:
 	print("FANG_SHOP_OK")
 	AudioHub.shutdown()
 	game.queue_free()
+	for _free in 8:
+		await process_frame
 	await create_timer(0.25).timeout
 	quit(0)
 

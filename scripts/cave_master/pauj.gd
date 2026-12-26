@@ -60,6 +60,11 @@ var carry_time: float = 0.0
 var skidding: bool = false
 var dust_cd: float = 0.0
 var run_hold: float = 0.0
+var wall_cling: bool = false
+var wall_dir: int = 0
+var ez_save_cd: float = 0.0
+var ez_safe: Vector2 = Vector2.ZERO
+var mount = null
 
 var melee: Hitbox
 var lava_box: Hitbox
@@ -84,6 +89,9 @@ func _ready() -> void:
 	melee.struck.connect(_on_melee_hit)
 	refresh_weapon()
 	_apply_skin()
+	Mode316.boot()
+	Mode316.apply_hero(self)
+	ez_safe = global_position
 
 
 func _build() -> void:
@@ -104,7 +112,7 @@ func _build() -> void:
 
 	anim = AnimatedSprite2D.new()
 	anim.name = "Anim"
-	anim.sprite_frames = _make_frames()
+	anim.sprite_frames = classic_frames()
 	anim.scale = Vector2(art_scale, art_scale)
 	anim.position = Vector2(0, -((CELL.y * 0.5) - 4.0) * art_scale)
 	add_child(anim)
@@ -142,6 +150,15 @@ func _build() -> void:
 	camera.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS
 	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_ON
 	add_child(camera)
+
+
+var _classic_frames: SpriteFrames
+
+
+func classic_frames() -> SpriteFrames:
+	if _classic_frames == null:
+		_classic_frames = _make_frames()
+	return _classic_frames
 
 
 func _make_frames() -> SpriteFrames:
@@ -196,7 +213,9 @@ func refresh_weapon() -> void:
 	melee.kind = "obsidian" if RunState.weapon == "obsidian" else ("axe" if RunState.weapon == "axe" else "club")
 	var melee_shape := melee.get_child(0) as CollisionShape2D
 	if melee_shape and melee_shape.shape is RectangleShape2D:
-		(melee_shape.shape as RectangleShape2D).size = Vector2(30, 20) if RunState.weapon != "club" else Vector2(22, 16)
+		var wide := Gauntlet.ez_mode
+		var base := Vector2(30, 20) if RunState.weapon != "club" else Vector2(22, 16)
+		(melee_shape.shape as RectangleShape2D).size = base + (Vector2(10, 6) if wide else Vector2.ZERO)
 	loadout_changed.emit()
 
 
@@ -274,6 +293,15 @@ func set_camera_limits(width: float, height: float) -> void:
 	camera.make_current()
 
 
+func warp_to(at: Vector2) -> void:
+	global_position = at
+	velocity = Vector2.ZERO
+	reset_physics_interpolation()
+	if camera:
+		camera.reset_physics_interpolation()
+		camera.force_update_scroll()
+
+
 func _physics_process(delta: float) -> void:
 	_tick_attack(delta)
 	_tick_lava(delta)
@@ -285,6 +313,9 @@ func _physics_process(delta: float) -> void:
 	if land_left > 0.0:
 		land_left -= delta
 
+	if mount != null and is_instance_valid(mount) and health.current > 0:
+		_tick_mounted(delta)
+		return
 	if not active or health.current <= 0:
 		velocity.x = move_toward(velocity.x, 0.0, ground_friction * delta)
 		apply_gravity(delta)
@@ -297,6 +328,10 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		_update_anim()
 		return
+	if mount != null and is_instance_valid(mount):
+		_tick_mounted(delta)
+		return
+	_try_board_mount()
 
 	var axis := Input.get_axis("move_left", "move_right")
 	if RunState.auto_run and axis == 0.0 and not Input.is_action_pressed("duck"):
@@ -349,6 +384,8 @@ func _physics_process(delta: float) -> void:
 			AudioHub.play_sfx("skid_slide.ogg", -6.0, 0.94, 1.06)
 	climbing = _try_ladder(delta)
 	_try_lever()
+	_try_wall_cling(delta)
+	_ez_assist(delta)
 
 	apply_gravity(delta)
 	if not is_on_floor() and absf(velocity.y) < 46.0:
@@ -364,6 +401,8 @@ func _physics_process(delta: float) -> void:
 	if climbing:
 		jump_buffer = 0.0
 		coyote = 0.0
+	elif jump_buffer > 0.0 and _wall_jump():
+		pass
 	elif jump_buffer > 0.0 and coyote > 0.0 and not ducking:
 		velocity.y = jump_velocity * (1.08 if RunState.overclock > 0.0 else 1.0)
 		if absf(velocity.x) < walk_speed * 0.55 and carry_time > 0.0:
@@ -390,12 +429,15 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_just_pressed("attack") and not RunState.club_in_hand:
 		_recall_thrown()
 	elif Input.is_action_just_pressed("attack") and cooldown <= 0.0 and RunState.club_in_hand:
+		_ez_magnet()
 		if not is_on_floor() and Input.is_action_pressed("duck"):
 			_plunge()
 		elif ducking and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
 			_slam()
 		elif not is_on_floor() and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
 			_spin()
+		elif Mode316.enabled:
+			_wrestle()
 		else:
 			_swing()
 	elif not RunState.rift_peace and Input.is_action_just_pressed("throw_club") and cooldown <= 0.0 and RunState.club_in_hand:
@@ -416,6 +458,7 @@ func _physics_process(delta: float) -> void:
 		air_jump = false
 		plunging = false
 	_update_anim()
+	Psychic.tick(self)
 
 
 func _apply_duck() -> void:
@@ -435,7 +478,7 @@ func _apply_duck() -> void:
 
 
 func _tick_attack(delta: float) -> void:
-	melee.position = Vector2(18 * facing, -18)
+	melee.position = Vector2((22 if Gauntlet.ez_mode else 18) * facing, -18)
 	melee.knock_sign = facing
 	if attack_left <= 0.0:
 		return
@@ -567,7 +610,10 @@ func throw_special(kind: String) -> void:
 
 func _tick_lava(delta: float) -> void:
 	var charge := RunState.breath_charge if RunState.breath != "" else RunState.lava
-	var spraying := active and Input.is_action_pressed("lava") and charge > 0.0
+	var power_held := Input.is_action_pressed("lava") or (Input.is_action_pressed("interact") and not near_interactable())
+	var spraying := active and power_held and charge > 0.0
+	if active and Input.is_action_just_pressed("interact") and not near_interactable() and charge <= 0.0 and Mode316.psychic_ready():
+		Psychic.channel(self, Mode316.psychic_kind())
 	if spraying and not breath_held:
 		AudioHub.play_breath(RunState.breath if RunState.breath != "" else "fire")
 	breath_held = spraying
@@ -584,6 +630,14 @@ func _tick_lava(delta: float) -> void:
 			RunState.lava = maxf(RunState.lava - delta, 0.0)
 		lava_spray = 0.08
 		loadout_changed.emit()
+		if RunState.breath == "ice":
+			var stage := get_parent()
+			if stage is LevelStage:
+				EnvMech.freeze_lava(stage as LevelStage, global_position + Vector2(28 * facing, 0))
+		if RunState.breath == "water":
+			for cloud in get_tree().get_nodes_in_group("spore_cloud"):
+				if cloud is Node2D and global_position.distance_to((cloud as Node2D).global_position) < 48.0:
+					cloud.queue_free()
 	elif lava_spray > 0.0:
 		lava_spray -= delta
 
@@ -638,6 +692,10 @@ func _update_anim() -> void:
 		next = "plunge"
 	elif slam_left > 0.0:
 		next = "axe_crouch_chop" if anim.sprite_frames.has_animation("axe_crouch_chop") else "slam"
+	elif Mode316.enabled and attack_left > 0.0 and not is_on_floor() and anim.sprite_frames.has_animation("dive"):
+		next = "dive"
+	elif Mode316.enabled and attack_left > 0.0:
+		next = "chair" if anim.sprite_frames.has_animation("chair") else "attack"
 	elif attack_left > 0.0 and not is_on_floor() and (RunState.weapon == "axe" or RunState.weapon == "obsidian"):
 		next = "axe_spin"
 	elif attack_left > 0.0 and RunState.weapon == "club":
@@ -693,7 +751,10 @@ func context_action(upper_half: bool = false) -> void:
 	if not active or cooldown > 0.0:
 		return
 	if _strike_ready():
-		_swing()
+		if Mode316.enabled:
+			_wrestle()
+		else:
+			_swing()
 		return
 	if not upper_half and not _jump_context():
 		return
@@ -772,6 +833,12 @@ func _try_ladder(delta: float) -> bool:
 			break
 	if not climbing:
 		return false
+	if not Mode316.vine_voiced:
+		for node in get_tree().get_nodes_in_group("vine"):
+			if node is Area2D and (node as Area2D).overlaps_body(self):
+				Mode316.vine_voiced = true
+				AudioHub.play_voice("vine_climb.ogg")
+				break
 	var climb := Input.get_axis("duck", "jump")
 	if climb != 0.0:
 		velocity.y = -climb * 70.0
@@ -785,6 +852,28 @@ func _pat_kid() -> void:
 	cooldown = 0.45
 	attacked.emit()
 	AudioHub.play_voice("fam_pat_grunt.ogg")
+
+
+func _try_board_mount() -> void:
+	if not Input.is_action_just_pressed("interact"):
+		return
+	var stage := get_parent()
+	if stage == null:
+		return
+	for child in stage.get_children():
+		if child.has_method("nearby") and child.has_method("board") and child.nearby(self):
+			child.board(self)
+			return
+
+
+func _tick_mounted(delta: float) -> void:
+	_tick_attack(delta)
+	_tick_lava(delta)
+	_tick_boosts(delta)
+	if cooldown > 0.0:
+		cooldown -= delta
+	_update_anim()
+	Psychic.tick(self)
 
 
 func _try_lever() -> void:
@@ -821,18 +910,141 @@ func kill(force: bool = false) -> void:
 		return
 	if RunState.attract and not force:
 		return
+	if Gauntlet.ez_mode:
+		_ez_rescue()
+		return
 	health.damage(health.current)
 
 
 func _on_hit(amount: int, knockback: Vector2) -> void:
 	if not active or RunState.shield > 0.0 or RunState.attract or RunState.god_mode or Gauntlet.god_mode:
 		return
+	if Gauntlet.ez_mode:
+		_ez_shrug(knockback)
+		return
+	if mount != null and is_instance_valid(mount):
+		if mount.kind == "ostrich":
+			mount.buck()
+			return
+		if mount.kind == "triceratops":
+			amount = maxi(amount - 1, 0)
+			if amount <= 0:
+				hurtbox.grant(0.35)
+				return
 	super._on_hit(amount, knockback)
 	stun = 0.16
 	shake = 0.12
 	damaged.emit(amount)
 	AudioHub.play_hurt()
 	_hitstop()
+
+
+func near_interactable() -> bool:
+	var pack := PackHub.hub()
+	if pack and pack.near_campfire:
+		return true
+	for node in get_tree().get_nodes_in_group("lever"):
+		if node is Node2D and global_position.distance_to((node as Node2D).global_position) < 28.0:
+			return true
+	var stage := get_parent()
+	if stage:
+		for child in stage.get_children():
+			if child is TimePortal and (child as TimePortal).rider == self:
+				return true
+			if child.has_method("nearby") and child.has_method("board") and child.nearby(self):
+				return true
+	return false
+
+
+func _wrestle() -> void:
+	var move := Mode316.next_move()
+	attack_left = 0.22
+	cooldown = attack_cooldown
+	melee.reset_hits()
+	melee.monitoring = true
+	melee.damage = 2
+	attacked.emit()
+	AudioHub.play_attack()
+	var host := get_parent()
+	match move:
+		"clothesline":
+			velocity.x = float(facing) * 210.0
+			Mode316.play_announcer("intro")
+		"chair":
+			if host:
+				Mode316.spawn_prop(host, "ring_prop_folding_chair.png", global_position + Vector2(18 * facing, -16), Vector2(22, 26))
+			Mode316.play_announcer("chair")
+		"table":
+			if host:
+				var table := Mode316.spawn_prop(host, "ring_prop_table.png", global_position + Vector2(22 * facing, -8), Vector2(40, 18))
+				var left := Mode316.spawn_prop(host, "ring_prop_table_broken_left.png", table.position + Vector2(-10, 4), Vector2(18, 16))
+				var right := Mode316.spawn_prop(host, "ring_prop_table_broken_right.png", table.position + Vector2(10, 4), Vector2(18, 16))
+				left.visible = false
+				right.visible = false
+				var tween := create_tween()
+				tween.tween_interval(0.16)
+				tween.tween_callback(func() -> void:
+					if is_instance_valid(table):
+						table.queue_free()
+					if is_instance_valid(left):
+						left.visible = true
+					if is_instance_valid(right):
+						right.visible = true
+				)
+			Mode316.play_announcer("table")
+		"stunner":
+			Mode316.play_announcer("stunner")
+			shake = 0.22
+			FxKit.burst(host if host else self, global_position + Vector2(10 * facing, -12), "fx_stone_shard.png", 8)
+			_hitstop()
+		"elbow":
+			if host:
+				Mode316.spawn_prop(host, "ring_prop_ladder.png", global_position + Vector2(16 * facing, -20), Vector2(16, 36))
+			velocity.y = -220.0
+			velocity.x = float(facing) * 140.0
+			attack_left = 0.32
+			Mode316.play_announcer("elbow")
+		"beer":
+			if host:
+				Mode316.spawn_prop(host, "ring_prop_beer_mugs.png", global_position + Vector2(14 * facing, -18), Vector2(24, 16))
+				Mode316.yellow_snow(host, global_position + Vector2(8 * facing, 0))
+			Mode316.play_announcer("beer")
+	if host:
+		Mode316.pop_crowd(host, global_position)
+	FxKit.slash(host if host else self, global_position, facing)
+
+
+func _try_wall_cling(_delta: float) -> void:
+	wall_cling = false
+	wall_dir = 0
+	if is_on_floor() or climbing:
+		return
+	var axis := Input.get_axis("move_left", "move_right")
+	if axis == 0.0:
+		return
+	var space := get_world_2d().direct_space_state
+	var from := global_position + Vector2(8 * axis, -20)
+	var to := from + Vector2(14 * axis, 0)
+	if space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty():
+		return
+	wall_cling = true
+	wall_dir = 1 if axis > 0.0 else -1
+	velocity.y = minf(velocity.y, 70.0)
+	velocity.x = float(wall_dir) * 12.0
+	facing = wall_dir
+
+
+func _wall_jump() -> bool:
+	if not wall_cling or wall_dir == 0:
+		return false
+	velocity = Vector2(float(-wall_dir) * 160.0, jump_velocity * 0.92)
+	facing = -wall_dir
+	jump_buffer = 0.0
+	coyote = 0.0
+	wall_cling = false
+	jumped.emit()
+	AudioHub.play_jump()
+	return true
 
 
 func _on_melee_hit() -> void:
@@ -855,10 +1067,139 @@ func _hitstop() -> void:
 
 
 func _on_depleted() -> void:
+	if Gauntlet.ez_mode:
+		health.setup(maxi(health.maximum, 5))
+		_ez_rescue()
+		return
 	active = false
 	GoreEngine.gib(get_parent() if get_parent() else self, global_position)
 	AudioHub.play_death()
 	died.emit()
+
+
+func _ez_assist(delta: float) -> void:
+	if ez_save_cd > 0.0:
+		ez_save_cd = maxf(ez_save_cd - delta, 0.0)
+	if not Gauntlet.ez_mode or not active:
+		return
+	if is_on_floor() and health.current > 0:
+		ez_safe = global_position
+	_ez_widen_melee()
+	var axis := Input.get_axis("move_left", "move_right")
+	if RunState.auto_run and axis == 0.0:
+		axis = float(facing if facing != 0 else 1)
+	var face := 1 if axis > 0.0 else (-1 if axis < 0.0 else facing)
+	if axis != 0.0 and is_on_floor() and (_ez_pit_ahead(face) or _ez_hazard_ahead(face) or _ez_step_ahead(face)):
+		_ez_hop(face)
+	elif not is_on_floor() and (_ez_hazard_near() or global_position.y > 292.0):
+		_ez_rescue()
+	elif _ez_hazard_near():
+		_ez_hop(face)
+
+
+func _ez_hop(face: int) -> void:
+	if ez_save_cd > 0.0:
+		return
+	ez_save_cd = 0.28
+	velocity.y = jump_velocity * 0.78
+	if absf(velocity.x) < walk_speed * 0.7:
+		velocity.x = float(face) * walk_speed
+	FxKit.puff(get_parent() if get_parent() else self, global_position + Vector2(0, -2), "fx_dust_puff.png", 12.0)
+	jumped.emit()
+
+
+func _ez_rescue() -> void:
+	if ez_save_cd > 0.0 and global_position.y < 292.0:
+		return
+	ez_save_cd = 0.34
+	if ez_safe != Vector2.ZERO:
+		warp_to(ez_safe)
+	velocity = Vector2(float(facing) * 40.0, jump_velocity * 0.55)
+	if hurtbox:
+		hurtbox.grant(0.7)
+	FxKit.puff(get_parent() if get_parent() else self, global_position + Vector2(0, -2), "fx_dust_puff.png", 14.0)
+	if health and health.current <= 0:
+		health.setup(maxi(health.maximum, 5))
+
+
+func _ez_shrug(knockback: Vector2) -> void:
+	if hurtbox:
+		hurtbox.grant(0.85)
+	velocity = Vector2(knockback.x * 0.35, minf(knockback.y, -40.0))
+	stun = 0.0
+	shake = 0.08
+	if anim:
+		anim.modulate = Color(1.2, 1.15, 0.7)
+	FxKit.burst(get_parent() if get_parent() else self, global_position + Vector2(0, -12), "fx_stone_shard.png", 5)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is GameActor and global_position.distance_to((node as Node2D).global_position) < 64.0:
+			var foe := node as GameActor
+			foe.velocity += Vector2(signf(foe.global_position.x - global_position.x) * 160.0, -90.0)
+	AudioHub.play_sfx("pickup_powerup.ogg", -8.0, 1.2, 1.3)
+
+
+func _ez_widen_melee() -> void:
+	if melee == null:
+		return
+	var melee_shape := melee.get_child(0) as CollisionShape2D
+	if melee_shape and melee_shape.shape is RectangleShape2D:
+		var base := Vector2(30, 20) if RunState.weapon != "club" else Vector2(22, 16)
+		(melee_shape.shape as RectangleShape2D).size = base + Vector2(10, 6)
+
+
+func _ez_magnet() -> void:
+	if not Gauntlet.ez_mode:
+		return
+	var best: Node2D = null
+	var best_d := 58.0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node is Node2D:
+			var foe := node as Node2D
+			var d := global_position.distance_to(foe.global_position)
+			if d < best_d:
+				best_d = d
+				best = foe
+	if best:
+		facing = 1 if best.global_position.x >= global_position.x else -1
+		melee.position = Vector2(22 * facing, -18)
+
+
+func _ez_pit_ahead(face: int) -> bool:
+	if get_world_2d() == null:
+		return false
+	var space := get_world_2d().direct_space_state
+	var from := global_position + Vector2(16.0 * float(face), -4.0)
+	var to := from + Vector2(0, 28)
+	return space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty()
+
+
+func _ez_step_ahead(face: int) -> bool:
+	if get_world_2d() == null:
+		return false
+	var space := get_world_2d().direct_space_state
+	var from := global_position + Vector2(10.0 * float(face), -8.0)
+	var to := from + Vector2(14.0 * float(face), 0)
+	if space.intersect_ray(PhysicsRayQueryParameters2D.create(from, to, 1)).is_empty():
+		return false
+	var high := global_position + Vector2(10.0 * float(face), -28.0)
+	return space.intersect_ray(PhysicsRayQueryParameters2D.create(high, high + Vector2(14.0 * float(face), 0), 1)).is_empty()
+
+
+func _ez_hazard_ahead(face: int) -> bool:
+	for node in get_tree().get_nodes_in_group("hazard"):
+		if node is Node2D:
+			var hazard := node as Node2D
+			var dx := hazard.global_position.x - global_position.x
+			if signf(dx) == float(face) and absf(dx) < 34.0 and absf(hazard.global_position.y - global_position.y) < 28.0:
+				return true
+	return false
+
+
+func _ez_hazard_near() -> bool:
+	for node in get_tree().get_nodes_in_group("hazard"):
+		if node is Node2D and global_position.distance_to((node as Node2D).global_position) < 22.0:
+			return true
+	return false
 
 
 func _process(delta: float) -> void:

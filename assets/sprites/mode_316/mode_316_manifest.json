@@ -1,0 +1,186 @@
+[
+ {
+  "file": "mode_316/wrestler_316_stance.png",
+  "source": "wrestler_316_raw.jpg",
+  "width": 169,
+  "height": 270
+ },
+ {
+  "file": "mode_316/wrestler_316_run.png",
+  "source": "wrestler_316_raw.jpg",
+  "width": 210,
+  "height": 262
+ },
+ {
+  "file": "mode_316/wrestler_316_chair_swing.png",
+  "source": "wrestler_316_raw.jpg",
+  "width": 191,
+  "height": 291
+ },
+ {
+  "file": "mode_316/wrestler_316_crouch.png",
+  "source": "wrestler_316_raw.jpg",
+  "width": 192,
+  "height": 165
+ },
+ {
+  "file": "mode_316/wrestler_316_dive.png",
+  "source": "wrestler_316_raw.jpg",
+  "width": 276,
+  "height": 171
+ },
+ {
+  "file": "mode_316/wrestler_316_beer_toast.png",
+  "source": "wrestler_316_raw.jpg",
+  "width": 185,
+  "height": 335
+ },
+ {
+  "file": "mode_316/ring_prop_table.png",
+  "source": "ring_props_raw.jpg",
+  "width": 267,
+  "height": 171
+ },
+ {
+  "file": "mode_316/ring_prop_table_broken_left.png",
+  "source": "ring_props_raw.jpg",
+  "width": 144,
+  "height": 173
+ },
+ {
+  "file": "mode_316/ring_prop_table_broken_right.png",
+  "source": "ring_props_raw.jpg",
+  "width": 134,
+  "height": 171
+ },
+ {
+  "file": "mode_316/ring_prop_ladder.png",
+  "source": "ring_props_raw.jpg",
+  "width": 155,
+  "height": 236
+ },
+ {
+  "file": "mode_316/ring_prop_folding_chair.png",
+  "source": "ring_props_raw.jpg",
+  "width": 189,
+  "height": 237
+ },
+ {
+  "file": "mode_316/ring_prop_beer_mugs.png",
+  "source": "ring_props_raw.jpg",
+  "width": 231,
+  "height": 171
+ },
+ {
+  "file": "mode_316/crowd_sign_316.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 180,
+  "height": 308
+ },
+ {
+  "file": "mode_316/crowd_sign_smash.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 171,
+  "height": 303
+ },
+ {
+  "file": "mode_316/crowd_sign_what.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 167,
+  "height": 304
+ },
+ {
+  "file": "mode_316/crowd_sign_69.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 164,
+  "height": 305
+ },
+ {
+  "file": "mode_316/crowd_sign_420.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 168,
+  "height": 304
+ },
+ {
+  "file": "mode_316/crowd_sign_187.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 167,
+  "height": 302
+ },
+ {
+  "file": "mode_316/crowd_sign_dgx.png",
+  "source": "crowd_316_raw.jpg",
+  "width": 164,
+  "height": 300
+ },
+ {
+  "file": "mode_316/wrestler_316_strip.png",
+  "width": 1279,
+  "height": 351,
+  "frames": [
+   "wrestler_316_stance",
+   "wrestler_316_run",
+   "wrestler_316_chair_swing",
+   "wrestler_316_crouch",
+   "wrestler_316_dive",
+   "wrestler_316_beer_toast"
+  ],
+  "align": "bottom"
+ },
+ {
+  "file": "mode_316/ring_props_strip.png",
+  "width": 1176,
+  "height": 253,
+  "frames": [
+   "ring_prop_table",
+   "ring_prop_table_broken_left",
+   "ring_prop_table_broken_right",
+   "ring_prop_ladder",
+   "ring_prop_folding_chair",
+   "ring_prop_beer_mugs"
+  ],
+  "align": "bottom"
+ },
+ {
+  "file": "mode_316/crowd_316_strip.png",
+  "width": 1245,
+  "height": 324,
+  "frames": [
+   "crowd_sign_316",
+   "crowd_sign_smash",
+   "crowd_sign_what",
+   "crowd_sign_69",
+   "crowd_sign_420",
+   "crowd_sign_187",
+   "crowd_sign_dgx"
+  ],
+  "align": "bottom"
+ },
+ {
+  "file": "mode_316/crowd_sign_ugh.png",
+  "source": "crowd_sign_187.png (same crowd sprite and parchment board, lettering replaced)",
+  "width": 167,
+  "height": 302,
+  "mode": "RGBA",
+  "sign_set": "clean_default",
+  "text": "UGH!"
+ },
+ {
+  "file": "mode_316/crowd_sign_bonk.png",
+  "source": "crowd_sign_420.png (same crowd sprite and parchment board, lettering replaced)",
+  "width": 168,
+  "height": 304,
+  "mode": "RGBA",
+  "sign_set": "clean_default",
+  "text": "BONK!"
+ },
+ {
+  "file": "mode_316/crowd_sign_mammoth.png",
+  "source": "crowd_sign_69.png (same crowd sprite and parchment board, lettering replaced)",
+  "width": 164,
+  "height": 305,
+  "mode": "RGBA",
+  "sign_set": "clean_default",
+  "text": "MAMMOTH!"
+ }
+]

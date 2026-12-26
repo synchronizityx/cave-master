@@ -45,3 +45,8 @@ assets/world/thorn.png.import
 assets/world/tuft.png.import
 assets/world/vine.png.import
 tools/_test_logs/
+V05316_GROK_BUILD_PROMPT.txt
+v05316_asset_drop.zip
+.qa/
+scripts/tests/hotfix_capture.gd
+scripts/tests/hotfix_capture.gd.uid

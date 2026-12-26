@@ -3,7 +3,7 @@ extends CanvasLayer
 
 ## Early-build titlebar breadcrumb and F12 / camera-button screenshots.
 
-const VERSION := "v0.5.315b"
+const VERSION := "v0.5.316a"
 const SHOT_DIR_NAME := "Cave Master SCREENS"
 
 var game: Node
@@ -70,7 +70,7 @@ func breadcrumb() -> String:
 	var level := _level()
 	if level and level.pauj:
 		x = int(level.pauj.global_position.x)
-	return "Cave Master %s [%s] — %s (x=%d | %s)" % [VERSION, mode, place, x, mark]
+	return "Cave Master %s — Stone Age 3:16 Edition [%s] — %s (x=%d | %s)" % [VERSION, mode, place, x, mark]
 
 
 func capture() -> void:
@@ -94,7 +94,7 @@ func capture() -> void:
 	var level := _level()
 	var x := int(level.pauj.global_position.x) if level and level.pauj else 0
 	var stage := "Rift" if RunState.in_rift else "L%d" % RunState.level_index
-	var file := "CM_v05315b_%s_%s_x%d_%s.png" % [mode, stage, x, stamp]
+	var file := "CM_v05316_%s_%s_x%d_%s.png" % [mode, stage, x, stamp]
 	image.save_png(folder.path_join(file))
 	if game and game.has_method("_on_toast"):
 		game.call("_on_toast", "Screenshot saved to Pictures\\Cave Master SCREENS")

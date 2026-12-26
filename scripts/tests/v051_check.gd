@@ -61,6 +61,8 @@ func _go() -> void:
 	print("V051_OK")
 	AudioHub.shutdown()
 	game.queue_free()
+	for _free in 8:
+		await process_frame
 	await create_timer(0.25).timeout
 	quit(0)
 

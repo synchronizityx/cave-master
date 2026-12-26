@@ -18,7 +18,7 @@ call :find_godot
 cls
 echo.
 echo   ============================================================
-echo     CAVE MASTER   v0.5.315b  Bronze Age Sovereign Gauntlet II
+echo     CAVE MASTER   v0.5.316a  Stone Age 3:16 Edition
 echo     RUN FIRST  -  Windows PC players
 echo   ============================================================
 echo.

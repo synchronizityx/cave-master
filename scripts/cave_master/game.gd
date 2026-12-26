@@ -100,12 +100,21 @@ var sharpen_rect: ColorRect
 var start_prompt: Label
 var last_warhead: Node
 var menu_hold: bool = false
-var snow_bits: Array[ColorRect] = []
+var snow_bits: Array[Control] = []
+var card_skip: bool = false
 var hint_done: Dictionary = {}
 var heart_full: Texture2D
 var heart_empty: Texture2D
+var preload_paths: Array[String] = []
+var preload_held: Array[Resource] = []
 var cheat_corner: Button
 var tutorial_layer: CanvasLayer
+var mode_layer: CanvasLayer
+var mode_pick_yeah: bool = true
+var pending_stage: int = 0
+var pending_tutorial_ask: bool = false
+var ask_guard: int = 0
+var tutorial_guard: int = 0
 
 
 func _ready() -> void:
@@ -118,6 +127,7 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color(0.12, 0.1, 0.09, 1))
 	if DisplayServer.get_name() != "headless":
 		_add_sharpen()
+		_boot_pc_fullscreen()
 	touch_pad = TouchPad.new()
 	touch_pad.context_tapped.connect(_on_context_tap)
 	add_child(touch_pad)
@@ -132,6 +142,10 @@ func _ready() -> void:
 	PackHub.hub().toast.connect(_on_toast)
 	PackHub.hub().changed.connect(_refresh_hotbar)
 	Gauntlet.boot()
+	Mode316.boot()
+	add_to_group("game")
+	var cursor := MenuCursor.new()
+	add_child(cursor)
 	heart_full = load("res://assets/sprites/fx/hud_heart_full.png")
 	heart_empty = load("res://assets/sprites/fx/hud_heart_empty.png")
 	_fit_display()
@@ -170,6 +184,16 @@ func _after_boot() -> void:
 
 
 func _fit_display() -> void:
+	if Mode316.layout_mode == "mobile_portrait":
+		RunState.portrait = true
+		_apply_layout()
+		_sync_touch_deck()
+		return
+	if Mode316.layout_mode == "mobile_landscape":
+		RunState.portrait = false
+		_apply_layout()
+		_sync_touch_deck()
+		return
 	if _html_play():
 		RunState.portrait = true
 		if OS.has_feature("mobile_tester"):
@@ -179,10 +203,32 @@ func _fit_display() -> void:
 		_sync_web_layout()
 	else:
 		RunState.portrait = false
+		_apply_layout()
+		_sync_touch_deck()
 
 
 func _html_play() -> bool:
+	if OS.has_feature("last_warhead_standalone"):
+		return false
 	return OS.has_feature("web") or OS.has_feature("mobile_tester")
+
+
+func _want_touch_deck() -> bool:
+	if Mode316.layout_mode == "mobile_portrait" or Mode316.layout_mode == "mobile_landscape":
+		return true
+	return touch_pad != null and touch_pad.wants_pad()
+
+
+func _sync_touch_deck(demo: bool = false) -> void:
+	if touch_pad == null:
+		return
+	var on := _want_touch_deck() and playing and not demo and not RunState.attract
+	touch_pad.set_pad_visible(on)
+	if on and not touch_pad.wants_pad():
+		touch_pad.visible_pad = true
+		if touch_pad.root:
+			touch_pad.root.visible = true
+		touch_pad.refresh_layout()
 
 
 func _shape_mobile_tester_window(portrait: bool) -> void:
@@ -218,6 +264,18 @@ func _sync_web_layout() -> void:
 
 
 func _apply_layout() -> void:
+	if Mode316.layout_mode == "mobile_portrait" or Mode316.layout_mode == "mobile_landscape":
+		var window := get_window()
+		window.content_scale_stretch = Window.CONTENT_SCALE_STRETCH_FRACTIONAL
+		if Mode316.layout_mode == "mobile_portrait":
+			RunState.portrait = true
+			window.content_scale_size = Vector2i(480, 854)
+		else:
+			RunState.portrait = false
+			window.content_scale_size = Vector2i(480, 270)
+		_layout_hud()
+		_sync_touch_deck()
+		return
 	if not _html_play():
 		RunState.portrait = false
 		_layout_hud()
@@ -411,6 +469,8 @@ func _build_hud() -> void:
 	story.add_theme_color_override("font_outline_color", Color("1a100c"))
 	story.add_theme_constant_override("outline_size", 3)
 	story.visible = false
+	story.mouse_filter = Control.MOUSE_FILTER_STOP
+	story.gui_input.connect(_on_card_tap)
 	layer.add_child(story)
 	layout_button = Button.new()
 	layout_button.text = "LANDSCAPE"
@@ -460,6 +520,9 @@ func _show_title() -> void:
 	if title_layer:
 		title_layer.queue_free()
 		title_layer = null
+	if mode_layer:
+		mode_layer.queue_free()
+		mode_layer = null
 	RunState.attract = false
 	idle_time = 0.0
 	if attract_bot:
@@ -496,12 +559,27 @@ func _show_title() -> void:
 	title_layer.add_child(fg)
 	var name_label := Label.new()
 	name_label.text = "CAVE MASTER"
-	name_label.position = Vector2(200, 58)
-	GameFont.paint(name_label, 28, true)
-	name_label.add_theme_color_override("font_color", Color("fff4d8"))
+	name_label.position = Vector2(200, 28)
+	name_label.size = Vector2(260, 16)
+	GameFont.paint_ui(name_label, 12, true)
+	name_label.add_theme_color_override("font_color", Color(0.78, 0.72, 0.62, 0.72))
 	name_label.add_theme_color_override("font_outline_color", Color("2a1810"))
-	name_label.add_theme_constant_override("outline_size", 4)
+	name_label.add_theme_constant_override("outline_size", 2)
 	title_layer.add_child(name_label)
+	var edition := Label.new()
+	edition.text = "STONE AGE 3:16 EDITION"
+	edition.position = Vector2(168, 44)
+	edition.size = Vector2(300, 28)
+	GameFont.paint_ui(edition, 20, true)
+	edition.add_theme_color_override("font_color", Color("f0d48a"))
+	edition.add_theme_color_override("font_outline_color", Color("3a2a18"))
+	edition.add_theme_constant_override("outline_size", 4)
+	var metal := ShaderMaterial.new()
+	var metal_shader := Shader.new()
+	metal_shader.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec4 tex = texture(TEXTURE, UV);\n\tvec3 metal = mix(vec3(0.78, 0.86, 0.94), vec3(1.0, 0.84, 0.38), UV.y);\n\tCOLOR = vec4(metal, tex.a);\n}\n"
+	metal.shader = metal_shader
+	edition.material = metal
+	title_layer.add_child(edition)
 	var portrait := TextureRect.new()
 	portrait.texture = load("res://assets/sprites/characters/pauj_hero_portrait.png")
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -512,10 +590,12 @@ func _show_title() -> void:
 	var prompt := Label.new()
 	var save := SaveHub.hub()
 	var continue_line := "C / Y  Continue\n" if save and save.has_save() else ""
-	prompt.text = continue_line + "Space / Enter  Start Game\nS  Stage Select\nWait  Demo plays itself\n7  Last Warhead credits\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow   U / RT breath\nE / Y interact   Tab / View inventory\nH / RB quick heal\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
-	prompt.position = Vector2(240, 90 if not RunState.portrait else 300)
-	prompt.size = Vector2(230, 158)
-	GameFont.paint_ui(prompt, 8)
+	prompt.text = continue_line + "Space / Enter  Start Game\nS  Stage Select\nWait  Demo plays itself\n7  Last Warhead credits\nA D / Stick move   Space / A jump   S / Down duck\nJ / X attack   K / B throw   L throw arrow\nU / RT or E / Y breath   E / Y interact at rift\nTab / View inventory   Q / tap card skip\nH / RB quick heal\nR / LT auto-run   0 retry   P pause   Esc / Menu save\nM mute"
+	prompt.position = Vector2(240, 84 if not RunState.portrait else 300)
+	prompt.size = Vector2(230, 168 if not RunState.portrait else 220)
+	prompt.clip_text = false
+	prompt.autowrap_mode = TextServer.AUTOWRAP_OFF
+	GameFont.paint_ui(prompt, 7)
 	prompt.add_theme_color_override("font_color", Color("f4efe4"))
 	prompt.mouse_filter = Control.MOUSE_FILTER_STOP
 	prompt.gui_input.connect(_on_start_prompt)
@@ -533,7 +613,7 @@ func _show_title() -> void:
 	title_layer.add_child(scrim)
 	title_layer.add_child(prompt)
 	version_label = Label.new()
-	version_label.text = "Cave Master v0.5.315b — Bronze Age Sovereign · Gauntlet II"
+	version_label.text = "Cave Master v0.5.316a — Stone Age 3:16 Edition"
 	version_label.position = Vector2(8, 254 if not RunState.portrait else 830)
 	GameFont.paint_ui(version_label, 8)
 	version_label.add_theme_color_override("font_color", Color(0.85, 0.8, 0.7, 0.7))
@@ -562,6 +642,7 @@ func _title_frames() -> SpriteFrames:
 
 
 func _begin_run(index: int, demo: bool = false) -> void:
+	get_tree().paused = false
 	playing = true
 	won = false
 	menu_hold = false
@@ -577,7 +658,7 @@ func _begin_run(index: int, demo: bool = false) -> void:
 	_duck_music(false)
 	AudioHub.stop_theme()
 	if touch_pad:
-		touch_pad.set_pad_visible(touch_pad.wants_pad() and not demo)
+		_sync_touch_deck(demo)
 	if demo_label:
 		demo_label.visible = demo
 	start_level(index)
@@ -614,9 +695,15 @@ func start_level(index: int) -> void:
 		(level as Level5).boss_changed.connect(_on_boss_changed)
 		(level as Level5).handprints_ready.connect(_on_handprints)
 	add_child(level)
+	if index < 5:
+		_request_stage_art(index + 1)
 	AudioHub.play_stage(index)
+	if Mode316.enabled:
+		Mode316.play_announcer("intro")
+		AudioHub.play_theme_316()
 	if level.pauj:
 		level.pauj.loadout_changed.connect(_refresh)
+		Mode316.apply_hero(level.pauj)
 	var pack := PackHub.hub()
 	if pack:
 		pack.apply_bonus_hearts(true)
@@ -629,6 +716,29 @@ func start_level(index: int) -> void:
 	await get_tree().create_timer(0.8).timeout
 	if not busy:
 		banner.visible = false
+
+
+func _request_stage_art(index: int) -> void:
+	_take_preloads(false)
+	for suffix in ["bg", "fg"]:
+		var path := "res://assets/environments/level%d_%s.png" % [index, suffix]
+		if path in preload_paths:
+			continue
+		ResourceLoader.load_threaded_request(path)
+		preload_paths.append(path)
+
+
+func _take_preloads(block: bool) -> void:
+	var left: Array[String] = []
+	for path in preload_paths:
+		var status := ResourceLoader.load_threaded_get_status(path)
+		if status == ResourceLoader.THREAD_LOAD_LOADED or status == ResourceLoader.THREAD_LOAD_FAILED or (block and status == ResourceLoader.THREAD_LOAD_IN_PROGRESS):
+			var got := ResourceLoader.load_threaded_get(path)
+			if got:
+				preload_held.append(got)
+		elif status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			left.append(path)
+	preload_paths = left
 
 
 func _play_stage_story(index: int) -> void:
@@ -649,7 +759,10 @@ func _play_stage_story(index: int) -> void:
 		return
 	if index == 1 and not RunState.winters_seen:
 		RunState.winters_seen = true
+		AudioHub.play_voice("winter_quote_short.ogg")
 		await _winters_card()
+	if index == 0:
+		AudioHub.play_voice("act_hint_gauntlet.ogg")
 	if CARDS.has(index) and not RunState.cards_seen.has(index):
 		RunState.cards_seen[index] = true
 		await _say(str(CARDS[index]), str(CARD_VOICE[index]))
@@ -659,7 +772,8 @@ func _say(text: String, voice_file: String = "") -> void:
 	story.text = text
 	story.visible = true
 	story.position = Vector2(36, 30 if not RunState.portrait else 36)
-	story.size = Vector2(408, 16)
+	story.size = Vector2(408, 48)
+	card_skip = false
 	if voice_file != "":
 		AudioHub.play_voice(voice_file)
 	var held := 0.0
@@ -686,6 +800,8 @@ func _winters_card() -> void:
 	card.color = Color(0.08, 0.05, 0.04, 0.72)
 	card.position = Vector2(252, 30 if not RunState.portrait else 40)
 	card.size = Vector2(220, 88)
+	card.mouse_filter = Control.MOUSE_FILTER_STOP
+	card.gui_input.connect(_on_card_tap)
 	hud_layer.add_child(card)
 	var quote := Label.new()
 	quote.text = "As winters come and go, a gap opens in time."
@@ -707,13 +823,29 @@ func _winters_card() -> void:
 	quote.queue_free()
 
 
+func _on_card_tap(event: InputEvent) -> void:
+	if event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
+		card_skip = true
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		card_skip = true
+
+
 func _any_skip() -> bool:
 	if RunState.attract:
 		return false
-	return Input.is_action_just_pressed("skip") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack") or Input.is_action_just_pressed("mute")
+	if card_skip:
+		card_skip = false
+		return true
+	return Input.is_action_just_pressed("skip")
 
 
 func _input(event: InputEvent) -> void:
+	_take_precision_touchpad(event)
+	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var key := event as InputEventKey
+		if key.physical_keycode == KEY_F11 or (key.physical_keycode == KEY_ENTER and key.alt_pressed):
+			_toggle_pc_fullscreen()
+			return
 	if not _human_event(event):
 		return
 	human_lock = 0.2
@@ -750,7 +882,7 @@ func _take_over() -> void:
 	if demo_label:
 		demo_label.visible = false
 	if touch_pad:
-		touch_pad.set_pad_visible(touch_pad.wants_pad())
+		_sync_touch_deck()
 	if level and level.pauj and level.pauj.health.current > 0:
 		level.pauj.active = true
 
@@ -761,6 +893,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_take_preloads(false)
 	if boot:
 		return
 	if human_lock > 0.0:
@@ -801,6 +934,7 @@ func _process(delta: float) -> void:
 		sharpen_rect.visible = playing and title_layer == null and last_warhead == null
 	if menu_hold:
 		_tick_christmas(delta)
+		_tick_mode_ask()
 		_tick_tutorial()
 		return
 	if won:
@@ -827,7 +961,7 @@ func _process(delta: float) -> void:
 			return
 		if Input.is_action_just_pressed("confirm"):
 			AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
-			_ask_tutorial()
+			_ask_316_mode(0, true)
 			return
 		if Input.is_action_just_pressed("stage_select"):
 			_show_stage_select()
@@ -858,6 +992,8 @@ func _process(delta: float) -> void:
 			pack_ui.set_open(true, true)
 			return
 		if level and level.try_enter_nearby_rift():
+			return
+		if level and level.pauj and level.pauj.near_interactable():
 			return
 	for i in 6:
 		if Input.is_action_just_pressed("hotbar_%d" % (i + 1)):
@@ -947,6 +1083,7 @@ func _try_second_wind() -> bool:
 		return false
 	RunState.second_wind = false
 	RunState.used_second_wind = true
+	AudioHub.play_voice("second_wind.ogg")
 	var hero := level.pauj
 	hero.active = true
 	hero.health.current = mini(2, hero.health.maximum)
@@ -1021,9 +1158,12 @@ func _on_cleared() -> void:
 	var fangs_now := PackHub.hub().fangs if PackHub.hub() else 0
 	var mini_down := level != null and bool(level.get_meta("miniboss_down", false))
 	Gauntlet.award_stage(RunState.level_index, RunState.score, fangs_now, RunState.total_deaths, mini_down, not RunState.rifts_found.is_empty())
-	RunState.add_score(1000)
-	_show_intermission()
-	await get_tree().create_timer(1.0).timeout
+	var clear_bonus := 1000
+	var fang_bonus := fangs_now * 5
+	var combo_bonus := RunState.combo_mult() * 100
+	RunState.add_score(clear_bonus + fang_bonus + combo_bonus)
+	_show_intermission(fangs_now, fang_bonus, combo_bonus, clear_bonus)
+	await get_tree().create_timer(1.8).timeout
 	if RunState.attract:
 		start_level(RunState.level_index + 1)
 		return
@@ -1051,7 +1191,7 @@ func _play_death_line(line: String) -> void:
 	var held := 0.0
 	await get_tree().process_frame
 	while token == death_token and held < 2.2:
-		if _any_skip() or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right") or Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("attack"):
+		if _any_skip() or Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
 			break
 		await get_tree().process_frame
 		held += get_process_delta_time()
@@ -1118,8 +1258,9 @@ func _layout_hud() -> void:
 		mute_label.position = Vector2(430, 4)
 	if demo_label:
 		demo_label.position = Vector2(150, 32)
-	if banner:
+	if banner and not str(banner.text).begins_with("STAGE CLEAR"):
 		banner.position = Vector2(40, 110 if not RunState.portrait else 168)
+		banner.size = Vector2(400, 50)
 	if story:
 		story.position = Vector2(36, 30 if not RunState.portrait else 36)
 		story.size = Vector2(408, 16)
@@ -1174,7 +1315,7 @@ func _continue_run() -> void:
 		title_layer = null
 	AudioHub.stop_theme()
 	if touch_pad:
-		touch_pad.set_pad_visible(touch_pad.wants_pad())
+		_sync_touch_deck()
 	start_level(stage)
 
 
@@ -1266,16 +1407,22 @@ func _confirm_save() -> void:
 		get_tree().quit()
 
 
-func _show_intermission() -> void:
+func _show_intermission(fangs_now: int = 0, fang_bonus: int = 0, combo_bonus: int = 0, clear_bonus: int = 1000) -> void:
 	var stars := Gauntlet.stars[clampi(RunState.level_index, 0, 5)]
-	banner.text = "STAGE CLEAR  %s\nThe cave mouth opens." % ("★".repeat(stars) + "☆".repeat(3 - stars))
+	banner.position = Vector2(40, 52)
+	banner.size = Vector2(400, 88)
+	banner.text = "STAGE CLEAR  %s\nFANGS %d   +%d\nCOMBO x%d   +%d\nCLEAR +%d" % [
+		"★".repeat(stars) + "☆".repeat(3 - stars),
+		fangs_now, fang_bonus, RunState.combo_mult(), combo_bonus, clear_bonus
+	]
 	banner.visible = true
+	AudioHub.play_fang()
 	var art := TextureRect.new()
 	art.texture = load("res://assets/environments/extras/lava_chasm_cutscene.png")
 	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	art.position = Vector2(80, 48)
-	art.size = Vector2(320, 90)
+	art.position = Vector2(80, 168)
+	art.size = Vector2(320, 62)
 	art.modulate = Color(1, 1, 1, 0.8)
 	hud_layer.add_child(art)
 	get_tree().create_timer(1.0).timeout.connect(art.queue_free)
@@ -1587,14 +1734,14 @@ func _on_start_prompt(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
-		_ask_tutorial()
+		_ask_316_mode(0, true)
 	elif event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed:
 		AudioHub.play_sfx("ui_confirm.ogg", -2.0, 1.0, 1.0)
-		_ask_tutorial()
+		_ask_316_mode(0, true)
 
 
 func _pad_blocked() -> bool:
-	return OS.has_feature("mobile_tester") or not playing or RunState.attract or (pack_ui != null and pack_ui.open)
+	return OS.has_feature("mobile_tester") or not playing or RunState.attract or get_tree().paused or (pack_ui != null and pack_ui.open)
 
 
 func _set_pad_run(dir: int) -> void:
@@ -1618,38 +1765,76 @@ func _tick_touchpad(delta: float) -> void:
 		if pan_driving or pad_run_dir != 0:
 			_set_pad_run(0)
 		return
-	if pan_accum.x > 6.0:
+	if pan_accum.x > 4.0:
 		_set_pad_run(1)
-		pan_release = 0.34
-	elif pan_accum.x < -6.0:
+		pan_release = 0.38
+	elif pan_accum.x < -4.0:
 		_set_pad_run(-1)
-		pan_release = 0.34
+		pan_release = 0.38
 	elif pan_release > 0.0:
 		pan_release = maxf(pan_release - delta, 0.0)
 		if pan_release <= 0.0 and not mouse_held:
 			_set_pad_run(0)
 	elif pad_run_dir != 0 and level and level.pauj and not level.pauj.is_on_floor():
 		_set_pad_run(pad_run_dir)
-	if pan_accum.y < -10.0:
+	if pan_accum.y < -8.0:
 		Input.action_press("jump")
 		pad_jump = true
 		pan_accum.y = 0.0
 		if pad_run_dir != 0:
 			_set_pad_run(pad_run_dir)
-			pan_release = maxf(pan_release, 0.34)
+			pan_release = maxf(pan_release, 0.38)
 	elif pad_jump:
 		Input.action_release("jump")
 		pad_jump = false
 		if pad_run_dir != 0:
 			_set_pad_run(pad_run_dir)
-	if pan_accum.y > 10.0:
+	if pan_accum.y > 8.0:
 		Input.action_press("duck")
 		pad_duck = true
 	elif pad_duck:
 		Input.action_release("duck")
 		pad_duck = false
-	pan_accum.x = move_toward(pan_accum.x, 0.0, 10.0 * delta * 60.0)
-	pan_accum.y = move_toward(pan_accum.y, 0.0, 22.0 * delta * 60.0)
+	pan_accum.x = move_toward(pan_accum.x, 0.0, 8.0 * delta * 60.0)
+	pan_accum.y = move_toward(pan_accum.y, 0.0, 18.0 * delta * 60.0)
+
+
+func _take_precision_touchpad(event: InputEvent) -> void:
+	if _html_play() or _pad_blocked():
+		return
+	if event is InputEventPanGesture:
+		var pan := event as InputEventPanGesture
+		pan_accum += pan.delta
+		pan_release = 0.28
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMagnifyGesture:
+		if pinch_lock <= 0.0:
+			RunState.auto_run = not RunState.auto_run
+			pinch_lock = 0.35
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMouseButton:
+		var mouse := event as InputEventMouseButton
+		if not mouse.pressed:
+			return
+		match mouse.button_index:
+			MOUSE_BUTTON_WHEEL_LEFT:
+				pan_accum.x -= 16.0
+				pan_release = 0.28
+				get_viewport().set_input_as_handled()
+			MOUSE_BUTTON_WHEEL_RIGHT:
+				pan_accum.x += 16.0
+				pan_release = 0.28
+				get_viewport().set_input_as_handled()
+			MOUSE_BUTTON_WHEEL_UP:
+				pan_accum.y -= 16.0
+				pan_release = 0.28
+				get_viewport().set_input_as_handled()
+			MOUSE_BUTTON_WHEEL_DOWN:
+				pan_accum.y += 16.0
+				pan_release = 0.28
+				get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1751,6 +1936,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _exit_tree() -> void:
+	_take_preloads(true)
+	preload_held.clear()
 	last_warhead = null
 	level = null
 	title_layer = null
@@ -1772,25 +1959,29 @@ func _on_heal_tap(event: InputEvent) -> void:
 func _maybe_christmas() -> void:
 	if title_layer == null or not Gauntlet.christmas_today():
 		return
-	var merry := Label.new()
-	merry.name = "Merry"
-	merry.text = "Merry Christmas!"
-	merry.position = Vector2(168, 8 if not RunState.portrait else 18)
-	merry.size = Vector2(200, 18)
-	merry.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	GameFont.paint_ui(merry, 12, true)
-	merry.add_theme_color_override("font_color", Color("f0c14a"))
-	merry.add_theme_color_override("font_outline_color", Color("7a1820"))
-	merry.add_theme_constant_override("outline_size", 3)
-	title_layer.add_child(merry)
-	for i in 42:
-		var flake := ColorRect.new()
+	var garland := TextureRect.new()
+	garland.texture = load("res://assets/sprites/mode_316/xmas_garland.png")
+	garland.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	garland.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	garland.position = Vector2(8, 2)
+	garland.size = Vector2(150, 22)
+	garland.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_layer.add_child(garland)
+	var strip := load("res://assets/sprites/mode_316/snowflake_strip.png") as Texture2D
+	for i in 28:
+		var flake := TextureRect.new()
+		var atlas := AtlasTexture.new()
+		atlas.atlas = strip
+		atlas.region = Rect2((i % 4) * 64, 0, 64, 64)
+		flake.texture = atlas
 		var depth := i % 3
-		var side := 1.0 + float(depth)
-		flake.color = Color(1, 1, 1, 0.28 + float(depth) * 0.16)
+		var side := 8.0 + float(depth) * 5.0
 		flake.size = Vector2(side, side)
+		flake.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		flake.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		flake.position = Vector2(float((i * 47) % 470), float((i * 29) % 250))
 		flake.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		flake.modulate = Color(1, 1, 1, 0.45 + float(depth) * 0.16)
 		flake.set_meta("fall", 10.0 + float(depth) * 12.0)
 		title_layer.add_child(flake)
 		snow_bits.append(flake)
@@ -1807,7 +1998,7 @@ func _tick_christmas(delta: float) -> void:
 		flake.position.y += fall * delta
 		flake.position.x += sin(flake.position.y * 0.08) * (6.0 + fall * 0.12) * delta
 		if flake.position.y > tall:
-			flake.position.y = -2.0
+			flake.position.y = -8.0
 
 
 func _add_cheat_corner() -> void:
@@ -1855,7 +2046,7 @@ func _show_stage_select() -> void:
 		GameFont.paint_ui(row, 10)
 		var stage := i
 		row.disabled = i > Gauntlet.unlocked_stage and i > 0
-		row.pressed.connect(func() -> void: _begin_run(stage, false))
+		row.pressed.connect(func() -> void: _ask_316_mode(stage, false))
 		title_layer.add_child(row)
 	var skins := Button.new()
 	skins.text = "SKINS"
@@ -1864,6 +2055,13 @@ func _show_stage_select() -> void:
 	GameFont.paint_ui(skins, 10, true)
 	skins.pressed.connect(_show_skins)
 	title_layer.add_child(skins)
+	var mammoth := Button.new()
+	mammoth.text = "MAMMOTH"
+	mammoth.position = Vector2(330, 96)
+	mammoth.size = Vector2(120, 24)
+	GameFont.paint_ui(mammoth, 10, true)
+	mammoth.pressed.connect(_start_mammoth)
+	title_layer.add_child(mammoth)
 	var back := Button.new()
 	back.text = "BACK"
 	back.position = Vector2(330, 68)
@@ -1876,6 +2074,7 @@ func _show_stage_select() -> void:
 func _show_skins() -> void:
 	Gauntlet.boot()
 	menu_hold = true
+	get_tree().paused = playing
 	snow_bits.clear()
 	if title_layer:
 		title_layer.queue_free()
@@ -1891,7 +2090,9 @@ func _show_skins() -> void:
 	for row in Gauntlet.SKINS:
 		var button := Button.new()
 		var open := Gauntlet.skin_open(str(row.id))
-		button.text = str(row.name) if open else "%s  L%d" % [row.name, int(row.level)]
+		button.text = str(row.name)
+		if Gauntlet.skin == str(row.id):
+			button.text = "%s  ON" % str(row.name)
 		var col := 0 if i < 5 else 1
 		var row_i := i if i < 5 else i - 5
 		button.position = Vector2(16 + col * 230, 16 + row_i * 28)
@@ -1910,8 +2111,40 @@ func _show_skins() -> void:
 	back.position = Vector2(186, 168)
 	back.size = Vector2(108, 24)
 	GameFont.paint_ui(back, 10, true)
-	back.pressed.connect(_show_stage_select)
+	back.pressed.connect(func() -> void:
+		if playing:
+			get_tree().paused = false
+			if title_layer:
+				title_layer.queue_free()
+				title_layer = null
+			menu_hold = false
+			return
+		get_tree().paused = false
+		_show_stage_select()
+	)
 	title_layer.add_child(back)
+
+
+func _start_mammoth() -> void:
+	get_tree().paused = false
+	playing = true
+	won = false
+	menu_hold = false
+	snow_bits.clear()
+	RunState.attract = false
+	if title_layer:
+		title_layer.queue_free()
+		title_layer = null
+	if level:
+		level.queue_free()
+		level = null
+	level = MammothMatch.new()
+	level.cleared.connect(_on_cleared)
+	level.failed.connect(_on_failed)
+	add_child(level)
+	if touch_pad:
+		_sync_touch_deck()
+	_refresh()
 
 
 func _toggle_cheats() -> void:
@@ -1946,7 +2179,7 @@ func _toggle_cheats() -> void:
 		Gauntlet.unlock_all_stages()
 	)
 	_cheat_button(layer, "RESET STARS", Vector2(340, 32), Gauntlet.reset_stars)
-	_cheat_button(layer, "PRESTIGE 50", Vector2(340, 56), func() -> void: Gauntlet.set_prestige(50))
+	_cheat_button(layer, "LVL 50", Vector2(340, 56), func() -> void: Gauntlet.set_prestige(50))
 	_cheat_button(layer, "ALL SKINS", Vector2(340, 80), func() -> void:
 		Gauntlet.unlock_all_skins = true
 		Gauntlet.save()
@@ -1962,6 +2195,7 @@ func _toggle_cheats() -> void:
 	_cheat_button(layer, "RIFT4", Vector2(80, 104), func() -> void: _cheat_warp(4, 2600.0))
 	_cheat_button(layer, "RIFT5", Vector2(150, 104), func() -> void: _cheat_warp(5, 2800.0))
 	_cheat_button(layer, "LVL 1", Vector2(220, 104), func() -> void: Gauntlet.set_prestige(1))
+	_cheat_button(layer, "LVL 15", Vector2(290, 104), func() -> void: Gauntlet.set_prestige(15))
 	_cheat_button(layer, "LVL 25", Vector2(80, 128), func() -> void: Gauntlet.set_prestige(25))
 	_cheat_button(layer, "STAR0", Vector2(150, 128), func() -> void: Gauntlet.set_stars(RunState.level_index, 0))
 	_cheat_button(layer, "STAR1", Vector2(220, 128), func() -> void: Gauntlet.set_stars(RunState.level_index, 1))
@@ -1970,6 +2204,59 @@ func _toggle_cheats() -> void:
 	_cheat_button(layer, "RESET SKIN", Vector2(220, 152), func() -> void:
 		Gauntlet.unlock_all_skins = false
 		Gauntlet.set_skin("plain")
+	)
+	_cheat_button(layer, "316 ON" if Mode316.enabled else "316 OFF", Vector2(8, 176), func() -> void:
+		Mode316.set_enabled(not Mode316.enabled)
+		if level and level.pauj:
+			Mode316.apply_hero(level.pauj)
+		_toggle_cheats()
+		_toggle_cheats()
+	)
+	_cheat_button(layer, "SIGNS ON" if Mode316.real_signs else "SIGNS OFF", Vector2(88, 176), func() -> void:
+		Mode316.set_real_signs(not Mode316.real_signs)
+		_toggle_cheats()
+		_toggle_cheats()
+	)
+	_cheat_button(layer, "PC" if Mode316.layout_mode == "pc" else ("PORT" if Mode316.layout_mode == "mobile_portrait" else "LAND"), Vector2(168, 176), func() -> void:
+		if Mode316.layout_mode == "pc":
+			Mode316.set_layout("mobile_portrait")
+		elif Mode316.layout_mode == "mobile_portrait":
+			Mode316.set_layout("mobile_landscape")
+		else:
+			Mode316.set_layout("pc")
+		_fit_display()
+		_toggle_cheats()
+		_toggle_cheats()
+	)
+	_cheat_button(layer, "MAMMOTH", Vector2(248, 176), func() -> void:
+		_toggle_cheats()
+		_start_mammoth()
+	)
+	_cheat_button(layer, "SKINS", Vector2(328, 176), func() -> void:
+		_toggle_cheats()
+		_show_skins()
+	)
+	_cheat_button(layer, "EZ ON" if Gauntlet.ez_mode else "EZ OFF", Vector2(8, 200), func() -> void:
+		Gauntlet.set_ez_mode(not Gauntlet.ez_mode)
+		if level and level.pauj:
+			level.pauj.refresh_weapon()
+		_toggle_cheats()
+		_toggle_cheats()
+	)
+	_cheat_button(layer, "PTERO", Vector2(88, 200), func() -> void:
+		_toggle_cheats()
+		if level and level.pauj:
+			load("res://scripts/cave_master/mount.gd").call_kind(level.pauj, "pterodactyl")
+	)
+	_cheat_button(layer, "TRIKE", Vector2(168, 200), func() -> void:
+		_toggle_cheats()
+		if level and level.pauj:
+			load("res://scripts/cave_master/mount.gd").call_kind(level.pauj, "triceratops")
+	)
+	_cheat_button(layer, "OSTRI", Vector2(248, 200), func() -> void:
+		_toggle_cheats()
+		if level and level.pauj:
+			load("res://scripts/cave_master/mount.gd").call_kind(level.pauj, "ostrich")
 	)
 	_cheat_button(layer, "CLOSE", Vector2(340, 230), _toggle_cheats)
 	get_tree().paused = true
@@ -1980,48 +2267,199 @@ func _cheat_warp(stage: int, x: float) -> void:
 	if not playing or RunState.level_index != stage:
 		_begin_run(stage, false)
 	if level and level.pauj:
-		level.pauj.global_position.x = x
+		level.pauj.warp_to(Vector2(x, level.pauj.global_position.y))
+
+
+func _boot_pc_fullscreen() -> void:
+	if OS.has_feature("web") or OS.has_feature("mobile_tester"):
+		return
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _toggle_pc_fullscreen() -> void:
+	if OS.has_feature("web") or OS.has_feature("mobile_tester"):
+		return
+	var mode := DisplayServer.window_get_mode()
+	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _ask_316_mode(stage: int, then_tutorial: bool) -> void:
+	if mode_layer:
+		return
+	pending_stage = stage
+	pending_tutorial_ask = then_tutorial
+	mode_pick_yeah = true
+	ask_guard = 2
+	menu_hold = true
+	if title_layer:
+		title_layer.visible = false
+	var view := Vector2(480, 854 if RunState.portrait else 270)
+	var top := 318.0 if RunState.portrait else 52.0
+	mode_layer = CanvasLayer.new()
+	mode_layer.layer = 31
+	add_child(mode_layer)
+	var dim := ColorRect.new()
+	dim.color = Color(0.03, 0.02, 0.02, 0.94)
+	dim.size = view
+	mode_layer.add_child(dim)
+	var panel := Panel.new()
+	panel.position = Vector2(54, top)
+	panel.size = Vector2(372, 156)
+	panel.add_theme_stylebox_override("panel", _gold_panel())
+	mode_layer.add_child(panel)
+	var ask := Label.new()
+	ask.text = "316 MODE?"
+	ask.position = Vector2(70, top + 12)
+	ask.size = Vector2(340, 28)
+	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(ask, 18, true)
+	ask.add_theme_color_override("font_color", Color("fff4d8"))
+	mode_layer.add_child(ask)
+	var hint := Label.new()
+	hint.text = "YEAH  ringside chaos      NO  classic cave run"
+	hint.position = Vector2(70, top + 46)
+	hint.size = Vector2(340, 16)
+	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(hint, 8)
+	hint.add_theme_color_override("font_color", Color("f0d48a"))
+	mode_layer.add_child(hint)
+	var yeah := Button.new()
+	yeah.name = "Yeah"
+	yeah.text = "YEAH"
+	yeah.position = Vector2(108, top + 78)
+	yeah.size = Vector2(112, 32)
+	GameFont.paint_ui(yeah, 13, true)
+	yeah.pressed.connect(func() -> void: _finish_316_mode(true))
+	mode_layer.add_child(yeah)
+	var no := Button.new()
+	no.name = "No"
+	no.text = "NO"
+	no.position = Vector2(260, top + 78)
+	no.size = Vector2(112, 32)
+	GameFont.paint_ui(no, 13, true)
+	no.pressed.connect(func() -> void: _finish_316_mode(false))
+	mode_layer.add_child(no)
+	var keys := Label.new()
+	keys.text = "Left / Right chooses     Space / A starts"
+	keys.position = Vector2(70, top + 120)
+	keys.size = Vector2(340, 16)
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(keys, 8)
+	keys.add_theme_color_override("font_color", Color("d8c8a0"))
+	mode_layer.add_child(keys)
+	_paint_316_pick()
+
+
+func _gold_panel() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.06, 0.04, 0.96)
+	style.border_color = Color("d4af37")
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(6)
+	style.shadow_color = Color(0.83, 0.68, 0.22, 0.28)
+	style.shadow_size = 8
+	return style
+
+
+func _paint_316_pick() -> void:
+	if mode_layer == null:
+		return
+	var yeah := mode_layer.get_node_or_null("Yeah") as Button
+	var no := mode_layer.get_node_or_null("No") as Button
+	if yeah:
+		yeah.modulate = Color(1.15, 1.05, 0.7) if mode_pick_yeah else Color(0.7, 0.7, 0.7)
+	if no:
+		no.modulate = Color(1.15, 1.05, 0.7) if not mode_pick_yeah else Color(0.7, 0.7, 0.7)
+
+
+func _tick_mode_ask() -> void:
+	if mode_layer == null:
+		return
+	if ask_guard > 0:
+		ask_guard -= 1
+		return
+	if Input.is_action_just_pressed("move_left") or Input.is_action_just_pressed("move_right"):
+		mode_pick_yeah = not mode_pick_yeah
+		_paint_316_pick()
+	elif Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("jump"):
+		_finish_316_mode(mode_pick_yeah)
+
+
+func _finish_316_mode(yeah: bool) -> void:
+	if mode_layer:
+		mode_layer.queue_free()
+		mode_layer = null
+	Mode316.set_enabled(yeah)
+	if pending_tutorial_ask:
+		_ask_tutorial()
+		return
+	menu_hold = false
+	_begin_run(pending_stage, false)
 
 
 func _ask_tutorial() -> void:
 	if tutorial_layer:
 		return
 	menu_hold = true
+	tutorial_guard = 2
+	if title_layer:
+		title_layer.visible = false
+	var view := Vector2(480, 854 if RunState.portrait else 270)
+	var top := 330.0 if RunState.portrait else 62.0
 	tutorial_layer = CanvasLayer.new()
 	tutorial_layer.layer = 30
 	add_child(tutorial_layer)
 	var dim := ColorRect.new()
-	dim.color = Color(0.04, 0.03, 0.03, 0.72)
-	dim.size = Vector2(480, 854 if RunState.portrait else 270)
+	dim.color = Color(0.03, 0.02, 0.02, 0.94)
+	dim.size = view
 	tutorial_layer.add_child(dim)
+	var panel := Panel.new()
+	panel.position = Vector2(70, top)
+	panel.size = Vector2(340, 132)
+	panel.add_theme_stylebox_override("panel", _gold_panel())
+	tutorial_layer.add_child(panel)
 	var ask := Label.new()
 	ask.text = "Do you need a tutorial?"
-	ask.position = Vector2(90, 96 if not RunState.portrait else 360)
-	ask.size = Vector2(300, 24)
+	ask.position = Vector2(86, top + 16)
+	ask.size = Vector2(308, 24)
 	ask.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	GameFont.paint_ui(ask, 14, true)
 	ask.add_theme_color_override("font_color", Color("fff4d8"))
 	tutorial_layer.add_child(ask)
 	var yeah := Button.new()
 	yeah.text = "YEAH"
-	yeah.position = Vector2(120, 140 if not RunState.portrait else 404)
-	yeah.size = Vector2(100, 28)
-	GameFont.paint_ui(yeah, 12, true)
+	yeah.position = Vector2(108, top + 58)
+	yeah.size = Vector2(112, 32)
+	GameFont.paint_ui(yeah, 13, true)
 	yeah.pressed.connect(func() -> void: _finish_tutorial(true))
 	tutorial_layer.add_child(yeah)
 	var no := Button.new()
 	no.text = "NO"
-	no.position = Vector2(260, 140 if not RunState.portrait else 404)
-	no.size = Vector2(100, 28)
-	GameFont.paint_ui(no, 12, true)
+	no.position = Vector2(260, top + 58)
+	no.size = Vector2(112, 32)
+	GameFont.paint_ui(no, 13, true)
 	no.pressed.connect(func() -> void: _finish_tutorial(false))
 	tutorial_layer.add_child(no)
+	var keys := Label.new()
+	keys.text = "Space / A  tutorial      P  skip"
+	keys.position = Vector2(86, top + 100)
+	keys.size = Vector2(308, 16)
+	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	GameFont.paint_ui(keys, 8)
+	keys.add_theme_color_override("font_color", Color("d8c8a0"))
+	tutorial_layer.add_child(keys)
 
 
 func _tick_tutorial() -> void:
 	if tutorial_layer == null:
 		return
-	if Input.is_action_just_pressed("confirm"):
+	if tutorial_guard > 0:
+		tutorial_guard -= 1
+		return
+	if Input.is_action_just_pressed("confirm") or Input.is_action_just_pressed("jump"):
 		_finish_tutorial(true)
 	elif Input.is_action_just_pressed("pause"):
 		_finish_tutorial(false)
@@ -2033,6 +2471,8 @@ func _finish_tutorial(need_tutorial: bool) -> void:
 		tutorial_layer = null
 	menu_hold = false
 	if need_tutorial:
+		AudioHub.play_voice("tut_duck.ogg")
+		AudioHub.play_voice("tut_throw.ogg")
 		_begin_run(0, false)
 		return
 	_begin_run(1, false)
@@ -2068,7 +2508,7 @@ func _cheat_button(layer: CanvasLayer, text: String, at: Vector2, cb: Callable) 
 	var button := Button.new()
 	button.text = text
 	button.position = at
-	button.size = Vector2(68, 20)
+	button.size = Vector2(76 if text.length() > 7 else 68, 20)
 	GameFont.paint_ui(button, 8)
 	button.pressed.connect(cb)
 	layer.add_child(button)

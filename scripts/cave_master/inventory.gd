@@ -93,6 +93,9 @@ const CATALOG := {
 	"fossilized_spine_charm": {"name": "Spine Charm", "cat": "treasure", "icon": "icon_fossilized_spine_charm.png", "stack": 99, "sell": 19, "use": "", "tip": "Fossil spine bead."},
 	"tribal_shrunken_head": {"name": "Tribal Head", "cat": "treasure", "icon": "icon_tribal_shrunken_head.png", "stack": 99, "sell": 24, "use": "", "tip": "Ceremonial trophy."},
 	"prehistoric_bone_whistle": {"name": "Bone Whistle", "cat": "treasure", "icon": "icon_prehistoric_bone_whistle.png", "stack": 99, "sell": 14, "use": "feather", "tip": "Calls a burst of speed."},
+	"mount_whistle_ptero": {"name": "Ptero Whistle", "cat": "relic", "icon": "res://assets/sprites/mounts/mount_whistle_icons_whistle_pterodactyl.png", "stack": 1, "sell": 24, "use": "mount_ptero", "tip": "Calls the pterodactyl air mount."},
+	"mount_whistle_trike": {"name": "Trike Whistle", "cat": "relic", "icon": "res://assets/sprites/mounts/mount_whistle_icons_whistle_triceratops.png", "stack": 1, "sell": 26, "use": "mount_trike", "tip": "Calls the triceratops land mount."},
+	"mount_whistle_ostrich": {"name": "Ostri Whistle", "cat": "relic", "icon": "res://assets/sprites/mounts/mount_whistle_icons_whistle_ostrich.png", "stack": 1, "sell": 22, "use": "mount_ostrich", "tip": "Calls the golden ostrich speed mount."},
 	"elemental_amber_key": {"name": "Amber Key", "cat": "treasure", "icon": "icon_elemental_amber_key.png", "stack": 1, "sell": 20, "use": "reveal", "tip": "Opens hidden seams."},
 	"ancestral_skull_relic": {"name": "Skull Relic", "cat": "treasure", "icon": "icon_ancestral_skull_relic.png", "stack": 99, "sell": 30, "use": "", "tip": "Ancestral skull."},
 	"primitive_amber_bead": {"name": "Amber Bead", "cat": "treasure", "icon": "icon_primitive_amber_bead.png", "stack": 99, "sell": 9, "use": "", "tip": "Warm amber bead."},
@@ -141,25 +144,31 @@ const WORLD := {
 }
 
 const SHOP := [
-	{"id": "wild_berries", "cost": 8, "tab": "restock"},
-	{"id": "cooked_haunch", "cost": 20, "tab": "restock"},
-	{"id": "healing_salve", "cost": 25, "tab": "restock"},
-	{"id": "bone_tipped_spear", "cost": 6, "count": 3, "tab": "restock"},
-	{"id": "flint_arrowhead_set", "cost": 10, "tab": "restock"},
-	{"id": "primitive_axe", "cost": 40, "tab": "gear"},
-	{"id": "stone_battle_axe", "cost": 70, "tab": "gear"},
-	{"id": "spiked_bone_club", "cost": 90, "tab": "gear"},
-	{"id": "lava_shrunken_head", "cost": 16, "tab": "gear"},
-	{"id": "ice_shrunken_head", "cost": 16, "tab": "gear"},
-	{"id": "poison_shrunken_head", "cost": 16, "tab": "gear"},
-	{"id": "water_shrunken_head", "cost": 16, "tab": "gear"},
-	{"id": "volcanic_amber_shard", "cost": 28, "tab": "charms"},
-	{"id": "shamans_feather_charm", "cost": 28, "tab": "charms"},
-	{"id": "extra_heart", "cost": 80, "tab": "charms", "upgrade": "heart"},
-	{"id": "fang_magnet", "cost": 50, "tab": "charms", "upgrade": "magnet"},
-	{"id": "second_wind", "cost": 120, "tab": "charms", "upgrade": "wind"},
+	{"id": "wild_berries", "cost": 6, "tab": "restock"},
+	{"id": "cooked_haunch", "cost": 12, "tab": "restock"},
+	{"id": "healing_salve", "cost": 14, "tab": "restock"},
+	{"id": "bone_tipped_spear", "cost": 5, "count": 3, "tab": "restock"},
+	{"id": "flint_arrowhead_set", "cost": 8, "tab": "restock"},
+	{"id": "primitive_axe", "cost": 18, "tab": "gear"},
+	{"id": "stone_battle_axe", "cost": 28, "tab": "gear"},
+	{"id": "spiked_bone_club", "cost": 32, "tab": "gear"},
+	{"id": "lava_shrunken_head", "cost": 12, "tab": "gear"},
+	{"id": "ice_shrunken_head", "cost": 12, "tab": "gear"},
+	{"id": "poison_shrunken_head", "cost": 12, "tab": "gear"},
+	{"id": "water_shrunken_head", "cost": 12, "tab": "gear"},
+	{"id": "volcanic_amber_shard", "cost": 16, "tab": "charms"},
+	{"id": "shamans_feather_charm", "cost": 16, "tab": "charms"},
+	{"id": "extra_heart", "cost": 28, "tab": "charms", "upgrade": "heart"},
+	{"id": "fang_magnet", "cost": 18, "tab": "charms", "upgrade": "magnet"},
+	{"id": "second_wind", "cost": 36, "tab": "charms", "upgrade": "wind"},
+	{"id": "psychic_push", "cost": 22, "tab": "charms", "upgrade": "psychic_push"},
+	{"id": "psychic_glide", "cost": 24, "tab": "charms", "upgrade": "psychic_glide"},
+	{"id": "psychic_pull", "cost": 24, "tab": "charms", "upgrade": "psychic_pull"},
+	{"id": "mount_whistle_ptero", "cost": 26, "tab": "mounts"},
+	{"id": "mount_whistle_trike", "cost": 28, "tab": "mounts"},
+	{"id": "mount_whistle_ostrich", "cost": 22, "tab": "mounts"},
 ]
-const SHOP_TABS := ["restock", "gear", "charms"]
+const SHOP_TABS := ["restock", "gear", "charms", "mounts"]
 
 
 func _ready() -> void:
@@ -187,7 +196,10 @@ func info(item_id: String) -> Dictionary:
 
 
 func icon_path(item_id: String) -> String:
-	return ICON + str(info(item_id).get("icon", "icon_small_chest.png"))
+	var icon := str(info(item_id).get("icon", "icon_small_chest.png"))
+	if icon.begins_with("res://"):
+		return icon
+	return ICON + icon
 
 
 func add_fangs(amount: int) -> void:
@@ -302,7 +314,7 @@ func shop_offers(tab: String) -> Array:
 
 func offer_cost(offer: Dictionary) -> int:
 	if str(offer.get("upgrade", "")) == "heart" and RunState.bonus_hearts >= 1:
-		return 160
+		return 56
 	return int(offer.get("cost", 0))
 
 
@@ -314,6 +326,12 @@ func offer_name(offer: Dictionary) -> String:
 			return "Fang Magnet"
 		"wind":
 			return "Second Wind Totem"
+		"psychic_push":
+			return "Psychic Push"
+		"psychic_glide":
+			return "Psychic Glide"
+		"psychic_pull":
+			return "Psychic Pull"
 		_:
 			return str(info(str(offer.id)).get("name", offer.id))
 
@@ -326,6 +344,12 @@ func offer_icon(offer: Dictionary) -> String:
 			return icon_path("bone_charm")
 		"wind":
 			return icon_path("obsidian_totem")
+		"psychic_push":
+			return "res://assets/sprites/mounts/psychic_icons_psychic_push.png"
+		"psychic_glide":
+			return "res://assets/sprites/mounts/psychic_icons_psychic_glide.png"
+		"psychic_pull":
+			return "res://assets/sprites/mounts/psychic_icons_psychic_pull.png"
 		_:
 			return icon_path(str(offer.id))
 
@@ -337,6 +361,12 @@ func offer_block(offer: Dictionary) -> String:
 	if upgrade == "magnet" and RunState.fang_magnet:
 		return "OWNED"
 	if upgrade == "wind" and RunState.second_wind:
+		return "OWNED"
+	if upgrade == "psychic_push" and Mode316.psychic_push:
+		return "OWNED"
+	if upgrade == "psychic_glide" and Mode316.psychic_glide:
+		return "OWNED"
+	if upgrade == "psychic_pull" and Mode316.psychic_pull:
 		return "OWNED"
 	if fangs < offer_cost(offer):
 		return "NEED FANGS"
@@ -443,7 +473,7 @@ func quick_heal() -> bool:
 
 
 func fang_pull_radius() -> float:
-	return 110.0 if RunState.fang_magnet else 52.0
+	return 128.0 if RunState.fang_magnet else 78.0
 
 
 func _grant_upgrade(upgrade: String) -> void:
@@ -455,6 +485,15 @@ func _grant_upgrade(upgrade: String) -> void:
 			RunState.fang_magnet = true
 		"wind":
 			RunState.second_wind = true
+		"psychic_push":
+			Mode316.psychic_push = true
+			Gauntlet.save()
+		"psychic_glide":
+			Mode316.psychic_glide = true
+			Gauntlet.save()
+		"psychic_pull":
+			Mode316.psychic_pull = true
+			Gauntlet.save()
 
 
 func swap_slots(a: int, b: int) -> void:
@@ -608,6 +647,12 @@ func _apply_use(use: String) -> void:
 			RunState.score_mult = 1.25
 			if player:
 				player.health.heal(player.health.maximum)
+		"mount_ptero":
+			load("res://scripts/cave_master/mount.gd").call_kind(player, "pterodactyl")
+		"mount_trike":
+			load("res://scripts/cave_master/mount.gd").call_kind(player, "triceratops")
+		"mount_ostrich":
+			load("res://scripts/cave_master/mount.gd").call_kind(player, "ostrich")
 	if player:
 		player.refresh_weapon()
 

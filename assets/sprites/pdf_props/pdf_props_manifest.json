@@ -1,0 +1,3446 @@
+{
+ "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+ "count": 215,
+ "sprites": [
+  {
+   "file": "pdf_props/foliage_branch_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    5,
+    1864,
+    224,
+    2040
+   ],
+   "width": 201,
+   "height": 111,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    233,
+    1864,
+    454,
+    2040
+   ],
+   "width": 201,
+   "height": 107,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    463,
+    1864,
+    684,
+    2040
+   ],
+   "width": 201,
+   "height": 116,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    693,
+    1864,
+    913,
+    2040
+   ],
+   "width": 204,
+   "height": 120,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    922,
+    1864,
+    1142,
+    2040
+   ],
+   "width": 206,
+   "height": 142,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1151,
+    1864,
+    1371,
+    2040
+   ],
+   "width": 202,
+   "height": 150,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1380,
+    1864,
+    1601,
+    2040
+   ],
+   "width": 207,
+   "height": 133,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1610,
+    1864,
+    1830,
+    2040
+   ],
+   "width": 200,
+   "height": 124,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1839,
+    1864,
+    2060,
+    2040
+   ],
+   "width": 200,
+   "height": 121,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2069,
+    1864,
+    2289,
+    2040
+   ],
+   "width": 202,
+   "height": 145,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_branch_11.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2298,
+    1864,
+    2518,
+    2040
+   ],
+   "width": 199,
+   "height": 142,
+   "category": "foliage",
+   "description": "p33 lower grid branch",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    28,
+    606,
+    285,
+    870
+   ],
+   "width": 252,
+   "height": 260,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    299,
+    605,
+    554,
+    870
+   ],
+   "width": 249,
+   "height": 261,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    574,
+    611,
+    822,
+    870
+   ],
+   "width": 242,
+   "height": 256,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    847,
+    612,
+    1096,
+    870
+   ],
+   "width": 244,
+   "height": 254,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1114,
+    618,
+    1360,
+    870
+   ],
+   "width": 240,
+   "height": 248,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1386,
+    610,
+    1641,
+    870
+   ],
+   "width": 249,
+   "height": 258,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1662,
+    623,
+    1913,
+    870
+   ],
+   "width": 248,
+   "height": 242,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1928,
+    612,
+    2179,
+    870
+   ],
+   "width": 247,
+   "height": 256,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2202,
+    616,
+    2453,
+    870
+   ],
+   "width": 244,
+   "height": 250,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_broadleaf_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2464,
+    622,
+    2718,
+    870
+   ],
+   "width": 246,
+   "height": 244,
+   "category": "foliage",
+   "description": "broadleaf jungle plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    36,
+    81,
+    276,
+    285
+   ],
+   "width": 232,
+   "height": 198,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    311,
+    82,
+    548,
+    285
+   ],
+   "width": 232,
+   "height": 195,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    583,
+    75,
+    816,
+    285
+   ],
+   "width": 228,
+   "height": 204,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    861,
+    66,
+    1087,
+    285
+   ],
+   "width": 221,
+   "height": 215,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1121,
+    82,
+    1364,
+    285
+   ],
+   "width": 238,
+   "height": 195,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1391,
+    87,
+    1633,
+    285
+   ],
+   "width": 236,
+   "height": 193,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1661,
+    82,
+    1903,
+    285
+   ],
+   "width": 237,
+   "height": 196,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1935,
+    78,
+    2174,
+    285
+   ],
+   "width": 232,
+   "height": 200,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2210,
+    60,
+    2438,
+    285
+   ],
+   "width": 220,
+   "height": 222,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_bush_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2476,
+    77,
+    2713,
+    285
+   ],
+   "width": 232,
+   "height": 203,
+   "category": "foliage",
+   "description": "rounded bush / shrub",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    34,
+    325,
+    289,
+    569
+   ],
+   "width": 249,
+   "height": 239,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    299,
+    347,
+    556,
+    570
+   ],
+   "width": 252,
+   "height": 219,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    602,
+    415,
+    793,
+    563
+   ],
+   "width": 183,
+   "height": 144,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    857,
+    336,
+    1080,
+    570
+   ],
+   "width": 218,
+   "height": 230,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1166,
+    416,
+    1326,
+    563
+   ],
+   "width": 154,
+   "height": 141,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1410,
+    430,
+    1614,
+    563
+   ],
+   "width": 196,
+   "height": 128,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1674,
+    351,
+    1889,
+    564
+   ],
+   "width": 211,
+   "height": 208,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1936,
+    330,
+    2166,
+    568
+   ],
+   "width": 223,
+   "height": 231,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2200,
+    320,
+    2443,
+    563
+   ],
+   "width": 236,
+   "height": 239,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_fern_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2511,
+    414,
+    2681,
+    563
+   ],
+   "width": 164,
+   "height": 143,
+   "category": "foliage",
+   "description": "fern cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    74,
+    1237,
+    238,
+    1498
+   ],
+   "width": 158,
+   "height": 256,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    338,
+    1268,
+    517,
+    1498
+   ],
+   "width": 172,
+   "height": 224,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    611,
+    1286,
+    787,
+    1498
+   ],
+   "width": 170,
+   "height": 205,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    878,
+    1280,
+    1063,
+    1498
+   ],
+   "width": 180,
+   "height": 214,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1150,
+    1282,
+    1333,
+    1498
+   ],
+   "width": 178,
+   "height": 208,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1417,
+    1301,
+    1606,
+    1498
+   ],
+   "width": 183,
+   "height": 191,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1690,
+    1290,
+    1878,
+    1496
+   ],
+   "width": 180,
+   "height": 203,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1964,
+    1310,
+    2147,
+    1498
+   ],
+   "width": 178,
+   "height": 182,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2236,
+    1372,
+    2416,
+    1498
+   ],
+   "width": 176,
+   "height": 120,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_grass_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2508,
+    1391,
+    2688,
+    1498
+   ],
+   "width": 176,
+   "height": 99,
+   "category": "foliage",
+   "description": "grass tuft",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    5,
+    2567,
+    224,
+    2818
+   ],
+   "width": 171,
+   "height": 194,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    233,
+    2567,
+    454,
+    2818
+   ],
+   "width": 202,
+   "height": 142,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    463,
+    2567,
+    684,
+    2818
+   ],
+   "width": 203,
+   "height": 138,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    693,
+    2567,
+    913,
+    2818
+   ],
+   "width": 195,
+   "height": 150,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    922,
+    2567,
+    1142,
+    2818
+   ],
+   "width": 205,
+   "height": 140,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1151,
+    2567,
+    1371,
+    2818
+   ],
+   "width": 212,
+   "height": 189,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1380,
+    2567,
+    1601,
+    2818
+   ],
+   "width": 194,
+   "height": 181,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1610,
+    2567,
+    1830,
+    2818
+   ],
+   "width": 182,
+   "height": 179,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1839,
+    2567,
+    2060,
+    2818
+   ],
+   "width": 200,
+   "height": 169,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2069,
+    2567,
+    2289,
+    2818
+   ],
+   "width": 195,
+   "height": 164,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_11.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2298,
+    2567,
+    2518,
+    2818
+   ],
+   "width": 188,
+   "height": 166,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_12.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    5,
+    2826,
+    224,
+    3070
+   ],
+   "width": 211,
+   "height": 163,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_13.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    233,
+    2826,
+    454,
+    3070
+   ],
+   "width": 198,
+   "height": 139,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_14.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    463,
+    2826,
+    684,
+    3070
+   ],
+   "width": 200,
+   "height": 136,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_15.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    693,
+    2826,
+    913,
+    3070
+   ],
+   "width": 198,
+   "height": 127,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_16.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    922,
+    2826,
+    1142,
+    3070
+   ],
+   "width": 199,
+   "height": 127,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_17.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1151,
+    2826,
+    1371,
+    3070
+   ],
+   "width": 205,
+   "height": 158,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_18.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1380,
+    2826,
+    1601,
+    3070
+   ],
+   "width": 203,
+   "height": 158,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_19.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1610,
+    2826,
+    1830,
+    3070
+   ],
+   "width": 187,
+   "height": 173,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_20.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1839,
+    2826,
+    2060,
+    3070
+   ],
+   "width": 197,
+   "height": 171,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_21.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2069,
+    2826,
+    2289,
+    3070
+   ],
+   "width": 185,
+   "height": 208,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_ground_flora_22.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2298,
+    2826,
+    2518,
+    3070
+   ],
+   "width": 178,
+   "height": 189,
+   "category": "foliage",
+   "description": "p33 lower grid ground_flora",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    66,
+    895,
+    244,
+    1208
+   ],
+   "width": 172,
+   "height": 307,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    350,
+    906,
+    508,
+    1208
+   ],
+   "width": 154,
+   "height": 296,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    626,
+    906,
+    772,
+    1208
+   ],
+   "width": 142,
+   "height": 296,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    892,
+    919,
+    1052,
+    1207
+   ],
+   "width": 156,
+   "height": 285,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1175,
+    902,
+    1325,
+    1207
+   ],
+   "width": 144,
+   "height": 302,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1447,
+    944,
+    1578,
+    1207
+   ],
+   "width": 125,
+   "height": 260,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1716,
+    988,
+    1850,
+    1208
+   ],
+   "width": 129,
+   "height": 215,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1962,
+    998,
+    2151,
+    1208
+   ],
+   "width": 182,
+   "height": 207,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2240,
+    1026,
+    2413,
+    1208
+   ],
+   "width": 167,
+   "height": 177,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_reed_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2514,
+    1039,
+    2678,
+    1208
+   ],
+   "width": 156,
+   "height": 164,
+   "category": "foliage",
+   "description": "reed / cattail clump",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    5,
+    2047,
+    224,
+    2300
+   ],
+   "width": 203,
+   "height": 182,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    233,
+    2047,
+    454,
+    2300
+   ],
+   "width": 205,
+   "height": 144,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    463,
+    2047,
+    684,
+    2300
+   ],
+   "width": 204,
+   "height": 156,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    693,
+    2047,
+    913,
+    2300
+   ],
+   "width": 205,
+   "height": 180,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    922,
+    2047,
+    1142,
+    2300
+   ],
+   "width": 207,
+   "height": 188,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1151,
+    2047,
+    1371,
+    2300
+   ],
+   "width": 204,
+   "height": 198,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1380,
+    2047,
+    1601,
+    2300
+   ],
+   "width": 139,
+   "height": 223,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1610,
+    2047,
+    1830,
+    2300
+   ],
+   "width": 191,
+   "height": 231,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1839,
+    2047,
+    2060,
+    2300
+   ],
+   "width": 206,
+   "height": 226,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2069,
+    2047,
+    2289,
+    2300
+   ],
+   "width": 203,
+   "height": 228,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_root_vine_11.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2298,
+    2047,
+    2518,
+    2300
+   ],
+   "width": 205,
+   "height": 228,
+   "category": "foliage",
+   "description": "p33 lower grid root_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    5,
+    2307,
+    224,
+    2559
+   ],
+   "width": 207,
+   "height": 177,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    233,
+    2307,
+    454,
+    2559
+   ],
+   "width": 207,
+   "height": 176,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    463,
+    2307,
+    684,
+    2559
+   ],
+   "width": 204,
+   "height": 149,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    693,
+    2307,
+    913,
+    2559
+   ],
+   "width": 201,
+   "height": 152,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    922,
+    2307,
+    1142,
+    2559
+   ],
+   "width": 196,
+   "height": 179,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1151,
+    2307,
+    1371,
+    2559
+   ],
+   "width": 187,
+   "height": 197,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1380,
+    2307,
+    1601,
+    2559
+   ],
+   "width": 203,
+   "height": 146,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1610,
+    2307,
+    1830,
+    2559
+   ],
+   "width": 173,
+   "height": 224,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1839,
+    2307,
+    2060,
+    2559
+   ],
+   "width": 201,
+   "height": 209,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2069,
+    2307,
+    2289,
+    2559
+   ],
+   "width": 203,
+   "height": 206,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_stump_vine_11.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2298,
+    2307,
+    2518,
+    2559
+   ],
+   "width": 163,
+   "height": 214,
+   "category": "foliage",
+   "description": "p33 lower grid stump_vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    5,
+    1538,
+    224,
+    1812
+   ],
+   "width": 203,
+   "height": 258,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    233,
+    1538,
+    454,
+    1812
+   ],
+   "width": 113,
+   "height": 214,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    463,
+    1538,
+    684,
+    1812
+   ],
+   "width": 144,
+   "height": 255,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    693,
+    1538,
+    913,
+    1812
+   ],
+   "width": 167,
+   "height": 267,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    922,
+    1538,
+    1142,
+    1812
+   ],
+   "width": 203,
+   "height": 254,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1151,
+    1538,
+    1371,
+    1812
+   ],
+   "width": 208,
+   "height": 260,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1380,
+    1538,
+    1601,
+    1812
+   ],
+   "width": 206,
+   "height": 260,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1610,
+    1538,
+    1830,
+    1812
+   ],
+   "width": 207,
+   "height": 257,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    1839,
+    1538,
+    2060,
+    1812
+   ],
+   "width": 182,
+   "height": 260,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2069,
+    1538,
+    2289,
+    1812
+   ],
+   "width": 206,
+   "height": 257,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/foliage_tree_11.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 33,
+   "source_box_native_px": [
+    2298,
+    1538,
+    2518,
+    1812
+   ],
+   "width": 204,
+   "height": 254,
+   "category": "foliage",
+   "description": "p33 lower grid tree",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_bell_caps_pale.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    385,
+    1155,
+    675,
+    1470
+   ],
+   "width": 251,
+   "height": 254,
+   "category": "fungi",
+   "description": "pale bell-cap mushrooms",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_brown_inkcap_cluster.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    585,
+    25,
+    775,
+    345
+   ],
+   "width": 184,
+   "height": 297,
+   "category": "fungi",
+   "description": "tall brown ink-cap mushrooms",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_coral_cream.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1410,
+    1175,
+    1690,
+    1470
+   ],
+   "width": 258,
+   "height": 234,
+   "category": "fungi",
+   "description": "cream coral fungus",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_crystal_bloom.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1435,
+    410,
+    1770,
+    730
+   ],
+   "width": 241,
+   "height": 300,
+   "category": "fungi",
+   "description": "pale crystal flower blooms",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_crystal_cyan_cluster.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1730,
+    1110,
+    2080,
+    1470
+   ],
+   "width": 350,
+   "height": 342,
+   "category": "fungi",
+   "description": "cyan crystal fungi cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_curl_vine_green.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1690,
+    775,
+    1960,
+    1095
+   ],
+   "width": 224,
+   "height": 291,
+   "category": "fungi",
+   "description": "curling green vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_dark_spotted_caps.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    2365,
+    410,
+    2635,
+    730
+   ],
+   "width": 250,
+   "height": 306,
+   "category": "fungi",
+   "description": "dark spotted mushrooms",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_glow_blue_cluster.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    100,
+    18,
+    395,
+    345
+   ],
+   "width": 260,
+   "height": 306,
+   "category": "fungi",
+   "description": "glowing blue mushroom cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_glow_blue_giant.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    765,
+    400,
+    1075,
+    735
+   ],
+   "width": 281,
+   "height": 322,
+   "category": "fungi",
+   "description": "giant glowing blue mushroom with small caps",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_glow_blue_slender.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1085,
+    420,
+    1380,
+    735
+   ],
+   "width": 238,
+   "height": 295,
+   "category": "fungi",
+   "description": "slender glowing blue mushrooms",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_glow_blue_trio_large.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    80,
+    395,
+    425,
+    740
+   ],
+   "width": 294,
+   "height": 315,
+   "category": "fungi",
+   "description": "large glowing blue mushroom trio",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_glow_blue_trio_small.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    455,
+    440,
+    755,
+    735
+   ],
+   "width": 268,
+   "height": 227,
+   "category": "fungi",
+   "description": "small glowing blue mushroom trio",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_golden_leaf_plant.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1905,
+    405,
+    2205,
+    735
+   ],
+   "width": 241,
+   "height": 304,
+   "category": "fungi",
+   "description": "golden leaf plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_hanging_black_moss.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1255,
+    770,
+    1505,
+    1005
+   ],
+   "width": 250,
+   "height": 229,
+   "category": "fungi",
+   "description": "hanging black dripping moss",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_hanging_pod.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1445,
+    30,
+    1685,
+    345
+   ],
+   "width": 240,
+   "height": 274,
+   "category": "fungi",
+   "description": "hanging spotted fungal pod",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_moss_mound.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    690,
+    795,
+    970,
+    1095
+   ],
+   "width": 252,
+   "height": 285,
+   "category": "fungi",
+   "description": "mossy mound with small caps",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_moss_rock_large.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    2100,
+    1240,
+    2385,
+    1470
+   ],
+   "width": 269,
+   "height": 176,
+   "category": "fungi",
+   "description": "moss-covered rock large",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_moss_rock_small.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    2430,
+    1255,
+    2690,
+    1470
+   ],
+   "width": 240,
+   "height": 152,
+   "category": "fungi",
+   "description": "moss-covered rock small",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_pampas_plume.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    80,
+    775,
+    400,
+    1095
+   ],
+   "width": 275,
+   "height": 304,
+   "category": "fungi",
+   "description": "pale pampas plume grass",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_root_tendrils.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    2440,
+    775,
+    2725,
+    1095
+   ],
+   "width": 281,
+   "height": 297,
+   "category": "fungi",
+   "description": "root tendrils",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_shelf_bracket_stack.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1870,
+    85,
+    2235,
+    340
+   ],
+   "width": 345,
+   "height": 218,
+   "category": "fungi",
+   "description": "stacked bracket shelf fungi",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_shelf_brown_stack.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    80,
+    1145,
+    345,
+    1470
+   ],
+   "width": 265,
+   "height": 288,
+   "category": "fungi",
+   "description": "brown stacked shelf fungi",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_shelf_pale_cluster.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    965,
+    75,
+    1315,
+    335
+   ],
+   "width": 330,
+   "height": 242,
+   "category": "fungi",
+   "description": "pale shelf fungus cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_shelf_spotted.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    2345,
+    70,
+    2685,
+    320
+   ],
+   "width": 310,
+   "height": 186,
+   "category": "fungi",
+   "description": "spotted shelf fungus",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_spike_blades.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1970,
+    800,
+    2200,
+    1095
+   ],
+   "width": 200,
+   "height": 253,
+   "category": "fungi",
+   "description": "spiky blade plant",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_spore_puff_black.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    985,
+    770,
+    1190,
+    1095
+   ],
+   "width": 196,
+   "height": 312,
+   "category": "fungi",
+   "description": "black spore puff with falling spores",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_thorn_bush_purple.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1085,
+    1155,
+    1345,
+    1470
+   ],
+   "width": 241,
+   "height": 270,
+   "category": "fungi",
+   "description": "purple thorn bush",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_thorn_stalks.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    2205,
+    795,
+    2430,
+    1095
+   ],
+   "width": 221,
+   "height": 252,
+   "category": "fungi",
+   "description": "thorny stalks",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_thorn_vine_green.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    740,
+    1145,
+    1015,
+    1470
+   ],
+   "width": 275,
+   "height": 283,
+   "category": "fungi",
+   "description": "green thorn vine",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_thorn_vine_purple.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    1460,
+    905,
+    1700,
+    1095
+   ],
+   "width": 240,
+   "height": 149,
+   "category": "fungi",
+   "description": "purple thorn vine tangle",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/fungi_tiny_white_caps.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 34,
+   "source_box_native_px": [
+    440,
+    860,
+    650,
+    1090
+   ],
+   "width": 166,
+   "height": 182,
+   "category": "fungi",
+   "description": "tiny white mushroom cluster",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/acid_pool_bubbling.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    323,
+    1436,
+    534,
+    1684
+   ],
+   "width": 210,
+   "height": 248,
+   "category": "hazard_l4",
+   "description": "bubbling acid pools",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/arrowhead_cache_crate.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    990,
+    2426,
+    1124,
+    2522
+   ],
+   "width": 131,
+   "height": 95,
+   "category": "interactable",
+   "description": "arrowhead cache, crate",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/arrowhead_cache_stone.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    245,
+    2416,
+    505,
+    2557
+   ],
+   "width": 260,
+   "height": 139,
+   "category": "interactable",
+   "description": "arrowhead cache, stone blocks",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/bridge_rope_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    418,
+    412,
+    624,
+    498
+   ],
+   "width": 202,
+   "height": 83,
+   "category": "bridge",
+   "description": "rope bridge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/bridge_rope_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    432,
+    557,
+    613,
+    636
+   ],
+   "width": 180,
+   "height": 76,
+   "category": "bridge",
+   "description": "rope bridge, lower",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/bridge_wood_segment_lower.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    687,
+    180,
+    939,
+    276
+   ],
+   "width": 246,
+   "height": 92,
+   "category": "bridge",
+   "description": "wooden bridge segment, lower",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/bridge_wood_segment_top.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    696,
+    60,
+    933,
+    160
+   ],
+   "width": 236,
+   "height": 97,
+   "category": "bridge",
+   "description": "wooden bridge segment",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/chain_pulley.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    779,
+    1833,
+    960,
+    2023
+   ],
+   "width": 181,
+   "height": 189,
+   "category": "prop_l5",
+   "description": "chains and pulleys",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/chest_ancient.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    979,
+    180,
+    1101,
+    279
+   ],
+   "width": 122,
+   "height": 97,
+   "category": "prop_l0",
+   "description": "ancient chest",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/ice_chute_slick.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    420,
+    1085,
+    540,
+    1312
+   ],
+   "width": 113,
+   "height": 226,
+   "category": "tileset_l3",
+   "description": "slick ice chute",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/insectoid_nest.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1173,
+    1560,
+    1353,
+    1677
+   ],
+   "width": 177,
+   "height": 116,
+   "category": "nest",
+   "description": "insectoid nest",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/insectoid_nest_egg_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1181,
+    1433,
+    1252,
+    1557
+   ],
+   "width": 67,
+   "height": 124,
+   "category": "nest",
+   "description": "insectoid nest egg",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/insectoid_nest_egg_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1277,
+    1438,
+    1342,
+    1556
+   ],
+   "width": 64,
+   "height": 116,
+   "category": "nest",
+   "description": "insectoid nest egg",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/ledge_cracked_basalt.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    157,
+    764,
+    400,
+    956
+   ],
+   "width": 240,
+   "height": 189,
+   "category": "tileset_l2",
+   "description": "cracked basalt ledge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/ledge_vine_draped_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    236,
+    405,
+    416,
+    559
+   ],
+   "width": 177,
+   "height": 153,
+   "category": "tileset_l1",
+   "description": "vine-draped ledge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/ledge_vine_draped_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    236,
+    520,
+    334,
+    644
+   ],
+   "width": 83,
+   "height": 118,
+   "category": "tileset_l1",
+   "description": "vine-draped ledge, lower",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/magma_geyser_rising_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    788,
+    852,
+    870,
+    953
+   ],
+   "width": 80,
+   "height": 99,
+   "category": "hazard_l2",
+   "description": "rising magma geyser, small",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/magma_geyser_rising_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    837,
+    790,
+    909,
+    928
+   ],
+   "width": 72,
+   "height": 138,
+   "category": "hazard_l2",
+   "description": "rising magma geyser, tall",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/magma_geyser_rising_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    876,
+    881,
+    956,
+    951
+   ],
+   "width": 61,
+   "height": 70,
+   "category": "hazard_l2",
+   "description": "rising magma geyser, small",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/magma_geyser_rising_group.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    780,
+    769,
+    965,
+    959
+   ],
+   "width": 164,
+   "height": 184,
+   "category": "hazard_l2",
+   "description": "rising magma geysers group",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/magma_stream.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    418,
+    765,
+    766,
+    959
+   ],
+   "width": 346,
+   "height": 192,
+   "category": "hazard_l2",
+   "description": "magma stream",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/palm_leaves_lower.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    964,
+    535,
+    1115,
+    660
+   ],
+   "width": 147,
+   "height": 123,
+   "category": "foliage",
+   "description": "palm leaves, lower",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/palm_leaves_top.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    959,
+    413,
+    1122,
+    527
+   ],
+   "width": 163,
+   "height": 112,
+   "category": "foliage",
+   "description": "palm leaves",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/path_muddy_strip.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    242,
+    196,
+    645,
+    300
+   ],
+   "width": 401,
+   "height": 102,
+   "category": "tileset_l0",
+   "description": "muddy path strip",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/prop_mossy_rock_ledge_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    380,
+    55,
+    540,
+    162
+   ],
+   "width": 156,
+   "height": 106,
+   "category": "prop_l0",
+   "description": "moss-topped rock ledge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/prop_mossy_rock_ledge_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    552,
+    52,
+    693,
+    162
+   ],
+   "width": 140,
+   "height": 108,
+   "category": "prop_l0",
+   "description": "moss-topped rock ledge with slab",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/rock_acid_splattered.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    549,
+    1508,
+    763,
+    1674
+   ],
+   "width": 212,
+   "height": 166,
+   "category": "hazard_l4",
+   "description": "acid-splattered rocks",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/rock_acid_splattered_top.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    556,
+    1441,
+    741,
+    1539
+   ],
+   "width": 182,
+   "height": 98,
+   "category": "hazard_l4",
+   "description": "acid-splattered rocks, top",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/sapling_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1420,
+    54,
+    1508,
+    148
+   ],
+   "width": 84,
+   "height": 92,
+   "category": "foliage",
+   "description": "sapling",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/sapling_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1422,
+    186,
+    1509,
+    298
+   ],
+   "width": 87,
+   "height": 110,
+   "category": "foliage",
+   "description": "sapling",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/secret_wall_section.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1236,
+    2417,
+    1441,
+    2535
+   ],
+   "width": 202,
+   "height": 117,
+   "category": "interactable",
+   "description": "secret wall section",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/secret_wall_section_side.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1500,
+    2418,
+    1536,
+    2534
+   ],
+   "width": 33,
+   "height": 116,
+   "category": "interactable",
+   "description": "secret wall section, side strip",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_ancient_dark_stone_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    5,
+    1803,
+    111,
+    1922
+   ],
+   "width": 105,
+   "height": 117,
+   "category": "tileset_l5",
+   "description": "ancient dark stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_ancient_dark_stone_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    108,
+    1804,
+    215,
+    1922
+   ],
+   "width": 105,
+   "height": 116,
+   "category": "tileset_l5",
+   "description": "ancient dark stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_ancient_dark_stone_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    212,
+    1802,
+    318,
+    1923
+   ],
+   "width": 104,
+   "height": 118,
+   "category": "tileset_l5",
+   "description": "ancient dark stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_ancient_dark_stone_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    1921,
+    110,
+    2038
+   ],
+   "width": 104,
+   "height": 114,
+   "category": "tileset_l5",
+   "description": "ancient dark stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_ancient_dark_stone_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    108,
+    1922,
+    215,
+    2038
+   ],
+   "width": 104,
+   "height": 115,
+   "category": "tileset_l5",
+   "description": "ancient dark stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_ancient_dark_stone_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    215,
+    1921,
+    318,
+    2038
+   ],
+   "width": 102,
+   "height": 114,
+   "category": "tileset_l5",
+   "description": "ancient dark stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_chitin_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    1435,
+    214,
+    1564
+   ],
+   "width": 209,
+   "height": 128,
+   "category": "tileset_l4",
+   "description": "chitin tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_chitin_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    210,
+    1436,
+    316,
+    1563
+   ],
+   "width": 104,
+   "height": 124,
+   "category": "tileset_l4",
+   "description": "chitin tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_chitin_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    1563,
+    318,
+    1691
+   ],
+   "width": 312,
+   "height": 125,
+   "category": "tileset_l4",
+   "description": "chitin floor strip",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    1084,
+    111,
+    1192
+   ],
+   "width": 104,
+   "height": 106,
+   "category": "tileset_l3",
+   "description": "glacial ice tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    114,
+    1084,
+    220,
+    1193
+   ],
+   "width": 104,
+   "height": 107,
+   "category": "tileset_l3",
+   "description": "glacial ice tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    220,
+    1084,
+    326,
+    1191
+   ],
+   "width": 105,
+   "height": 105,
+   "category": "tileset_l3",
+   "description": "glacial ice slope tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    332,
+    1085,
+    398,
+    1183
+   ],
+   "width": 64,
+   "height": 96,
+   "category": "tileset_l3",
+   "description": "glacial ice wedge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_05.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    1190,
+    110,
+    1289
+   ],
+   "width": 104,
+   "height": 97,
+   "category": "tileset_l3",
+   "description": "glacial ice tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_06.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    114,
+    1192,
+    219,
+    1288
+   ],
+   "width": 104,
+   "height": 96,
+   "category": "tileset_l3",
+   "description": "glacial ice tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_07.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    220,
+    1189,
+    326,
+    1284
+   ],
+   "width": 102,
+   "height": 92,
+   "category": "tileset_l3",
+   "description": "glacial ice slope tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_08.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    331,
+    1179,
+    398,
+    1244
+   ],
+   "width": 66,
+   "height": 63,
+   "category": "tileset_l3",
+   "description": "glacial ice wedge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_09.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    1286,
+    110,
+    1326
+   ],
+   "width": 102,
+   "height": 38,
+   "category": "tileset_l3",
+   "description": "glacial ice slab",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_10.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    115,
+    1287,
+    220,
+    1326
+   ],
+   "width": 103,
+   "height": 37,
+   "category": "tileset_l3",
+   "description": "glacial ice slab",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_11.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    221,
+    1290,
+    325,
+    1326
+   ],
+   "width": 103,
+   "height": 35,
+   "category": "tileset_l3",
+   "description": "glacial ice slab",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_glacial_ice_12.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    331,
+    1244,
+    399,
+    1325
+   ],
+   "width": 66,
+   "height": 79,
+   "category": "tileset_l3",
+   "description": "glacial ice wedge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_grassy_dirt_platform.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    3,
+    196,
+    240,
+    302
+   ],
+   "width": 236,
+   "height": 104,
+   "category": "tileset_l0",
+   "description": "grassy dirt platform strip",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_grassy_dirt_top_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    4,
+    52,
+    122,
+    161
+   ],
+   "width": 115,
+   "height": 105,
+   "category": "tileset_l0",
+   "description": "grassy dirt tile, top row",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_grassy_dirt_top_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    124,
+    55,
+    239,
+    163
+   ],
+   "width": 113,
+   "height": 107,
+   "category": "tileset_l0",
+   "description": "grassy dirt tile, top row",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_grassy_dirt_top_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    242,
+    54,
+    364,
+    162
+   ],
+   "width": 119,
+   "height": 107,
+   "category": "tileset_l0",
+   "description": "grassy dirt slope tile, top row",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_moss_stone_01.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    5,
+    405,
+    118,
+    525
+   ],
+   "width": 111,
+   "height": 118,
+   "category": "tileset_l1",
+   "description": "moss-covered stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_moss_stone_02.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    121,
+    404,
+    232,
+    525
+   ],
+   "width": 110,
+   "height": 119,
+   "category": "tileset_l1",
+   "description": "moss-covered stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_moss_stone_03.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    6,
+    523,
+    119,
+    638
+   ],
+   "width": 113,
+   "height": 114,
+   "category": "tileset_l1",
+   "description": "moss-covered stone tile",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_moss_stone_04.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    120,
+    522,
+    233,
+    644
+   ],
+   "width": 112,
+   "height": 120,
+   "category": "tileset_l1",
+   "description": "moss-covered stone ledge",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/tile_obsidian_block.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    7,
+    768,
+    140,
+    956
+   ],
+   "width": 130,
+   "height": 186,
+   "category": "tileset_l2",
+   "description": "obsidian block",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/torch_flint_standing.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    62,
+    2413,
+    124,
+    2553
+   ],
+   "width": 61,
+   "height": 139,
+   "category": "interactable",
+   "description": "flint torch, standing",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/torch_flint_wall.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    1431,
+    2185,
+    1500,
+    2324
+   ],
+   "width": 68,
+   "height": 138,
+   "category": "interactable",
+   "description": "flint torch, wall",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/trap_obsidian_spike.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    985,
+    764,
+    1201,
+    958
+   ],
+   "width": 216,
+   "height": 193,
+   "category": "hazard_l2",
+   "description": "obsidian spike trap",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/water_pit.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    617,
+    404,
+    766,
+    638
+   ],
+   "width": 149,
+   "height": 231,
+   "category": "water",
+   "description": "water pit",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/waterfall_segment.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 38,
+   "source_box_native_px": [
+    769,
+    402,
+    959,
+    647
+   ],
+   "width": 189,
+   "height": 245,
+   "category": "water",
+   "description": "waterfall segment",
+   "mode": "RGBA"
+  },
+  {
+   "file": "pdf_props/falling_rock.png",
+   "source_pdf": "CAVE MASTER - IN IMAGES.pdf",
+   "source_page": 39,
+   "source_box_native_px": [
+    1112,
+    2118,
+    1284,
+    2300
+   ],
+   "width": 159,
+   "height": 177,
+   "category": "hazard",
+   "description": "falling rock hazard with debris",
+   "mode": "RGBA"
+  }
+ ]
+}

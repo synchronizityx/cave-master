@@ -6,10 +6,13 @@ extends Area2D
 var amount: int = 1
 var bob: float = 0.0
 var taken: bool = false
+var pop: Vector2 = Vector2.ZERO
 
 
 func setup(fang_amount: int) -> void:
-	amount = fang_amount
+	amount = maxi(fang_amount, 1)
+	if has_meta("pop"):
+		pop = get_meta("pop")
 	collision_layer = 512
 	collision_mask = 2
 	monitoring = false
@@ -32,17 +35,24 @@ func _physics_process(delta: float) -> void:
 	if taken:
 		return
 	bob += delta
+	if pop != Vector2.ZERO:
+		position += pop * delta
+		pop.y += 220.0 * delta
+		pop.x = move_toward(pop.x, 0.0, 80.0 * delta)
+		if pop.y > 40.0:
+			pop = Vector2.ZERO
 	var sprite := get_node_or_null("Sprite2D") as Sprite2D
 	if sprite:
-		sprite.position.y = sin(bob * 7.0) * 2.0
-		sprite.modulate = Color(1.3, 1.15, 0.55) if int(bob * 10.0) % 2 == 0 else Color.WHITE
+		sprite.position.y = sin(bob * 8.0) * 2.4
+		sprite.rotation = sin(bob * 6.0) * 0.18
+		sprite.modulate = Color(1.35, 1.18, 0.55) if int(bob * 12.0) % 2 == 0 else Color.WHITE
 	var player := get_tree().get_first_node_in_group("player") as Node2D
-	var reach := 52.0
+	var reach := 78.0
 	var pack := PackHub.hub()
 	if pack:
 		reach = pack.fang_pull_radius()
 	if player and global_position.distance_to(player.global_position) < reach:
-		global_position = global_position.move_toward(player.global_position + Vector2(0, -12), 140.0 * delta)
+		global_position = global_position.move_toward(player.global_position + Vector2(0, -12), 190.0 * delta)
 
 
 func _on_body(body: Node) -> void:
@@ -50,7 +60,7 @@ func _on_body(body: Node) -> void:
 		return
 	taken = true
 	PackHub.hub().add_fangs(amount)
-	AudioHub.play_pickup("fang")
+	AudioHub.play_fang()
 	RunState.add_score(amount * 10)
 	var stage := get_parent()
 	if stage and stage.has_method("popup"):

@@ -18,7 +18,7 @@ func _ready() -> void:
 	_bind("lava", [KEY_U])
 	_bind("restart", [KEY_0])
 	_bind("mute", [KEY_M])
-	_bind("skip", [KEY_SPACE, KEY_ENTER, KEY_J, KEY_Z])
+	_bind("skip", [KEY_Q])
 	_bind("inventory", [KEY_TAB, KEY_I])
 	_bind("interact", [KEY_E, KEY_F])
 	_bind("continue_game", [KEY_C])
@@ -53,7 +53,7 @@ func _ready() -> void:
 	_joy("hotbar_prev", JOY_BUTTON_LEFT_SHOULDER)
 	_joy("quick_heal", JOY_BUTTON_RIGHT_SHOULDER)
 	_joy("confirm", JOY_BUTTON_A)
-	_joy("skip", JOY_BUTTON_A)
+	_joy("skip", JOY_BUTTON_LEFT_STICK)
 	_joy("continue_game", JOY_BUTTON_Y)
 
 

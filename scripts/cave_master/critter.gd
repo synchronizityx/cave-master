@@ -153,9 +153,17 @@ func _ready() -> void:
 
 
 func _on_hit(amount: int, knockback: Vector2) -> void:
-	super._on_hit(amount, knockback)
+	var bump := knockback
+	if Mode316.enabled:
+		bump *= 1.85
+		bump.y = minf(bump.y, -120.0)
+	super._on_hit(amount, bump)
 	flash(Color(1.0, 0.45, 0.4))
 	AudioHub.play_sfx("enemy_hit.ogg", -3.0, 0.92, 1.08)
+	if Mode316.enabled and anim:
+		anim.rotation = 0.7 * signf(bump.x if bump.x != 0.0 else 1.0)
+		var tween := create_tween()
+		tween.tween_property(anim, "rotation", 0.0, 0.28)
 
 
 func _apply_rim() -> void:
@@ -175,11 +183,11 @@ func _die() -> void:
 	var mini := is_in_group("miniboss")
 	var boss := self is ManEater or self is IceGolem or self is AbyssalBoss or mini
 	AudioHub.play_sfx("enemy_defeat.ogg", -2.0, 0.94, 1.06)
-	RunState.add_score(2500 if mini else (4000 if boss else 150))
+	if stage and stage.has_method("note_combo"):
+		stage.note_combo(global_position, "KO")
+	RunState.add_combo_score(2500 if mini else (4000 if boss else 150))
 	if stage and stage.has_method("drop_fangs"):
 		stage.drop_fangs(global_position + Vector2(0, -18), randi_range(200, 500) if boss else randi_range(15, 40))
-		if stage.has_method("note_combo"):
-			stage.note_combo(global_position, "KO")
 		if stage.has_method("add_item") and randf() < 0.5:
 			stage.add_item(global_position + Vector2(0, -22), "steak" if randf() < 0.35 else "berries")
 	queue_free()

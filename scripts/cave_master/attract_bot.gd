@@ -7,6 +7,7 @@ const SCORE_NAMES: Array[String] = ["GPT", "BOB", "GRK", "MUZ", "AI ", "669", "4
 const GLYPHS := "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 "
 
 var jump_hold: float = 0.0
+var jump_gap: float = 0.0
 var stuck_time: float = 0.0
 var last_x: float = 0.0
 var attack_pulse: float = 0.0
@@ -26,10 +27,18 @@ func tick(pauj: Pauj, delta: float) -> void:
 			_steer(1 if relic.global_position.x >= pauj.global_position.x else -1)
 		else:
 			_steer(1)
-		if pauj.is_on_floor() and _gap_ahead(pauj, 1):
+		if _on_ride_floor(pauj) and _gap_ahead(pauj, 1):
 			_jump()
 		return
-	if jump_hold > 0.0:
+	if jump_gap > 0.0:
+		jump_gap -= delta
+		Input.action_release("jump")
+		jump_hold = 0.0
+	elif _on_ride_floor(pauj) and stuck_time > 0.2 and Input.is_action_pressed("jump"):
+		Input.action_release("jump")
+		jump_hold = 0.0
+		jump_gap = 0.08
+	elif jump_hold > 0.0:
 		jump_hold -= delta
 		Input.action_press("jump")
 	elif Input.is_action_pressed("jump"):
@@ -44,7 +53,7 @@ func tick(pauj: Pauj, delta: float) -> void:
 		last_x = pos.x
 	var face := 1
 	var foe := _nearest_threat(pauj)
-	var boss := foe != null and (foe is ManEater or foe is IceGolem or foe is AbyssalBoss or foe.is_in_group("miniboss"))
+	var boss := foe != null and (foe is ManEater or foe is IceGolem or foe is AbyssalBoss)
 	if foe:
 		var dist := absf(foe.global_position.x - pos.x)
 		if boss and dist < 90.0:
@@ -54,8 +63,20 @@ func tick(pauj: Pauj, delta: float) -> void:
 	if _final_boss_show(pauj, foe, delta):
 		return
 	var plate := _nearby_plate(pauj)
+	if pauj.get("mount") == null:
+		var ride := _nearby_mount(pauj)
+		if ride:
+			face = 1 if ride.global_position.x >= pos.x else -1
+			if ride.global_position.distance_to(pos) < 34.0:
+				Input.action_press("interact")
+	elif pauj.global_position.x > 1680.0:
+		Input.action_press("interact")
 	if plate:
 		face = 1 if plate.global_position.x >= pos.x else -1
+	elif _on_ride_floor(pauj) and _gap_ahead(pauj, 1):
+		var back := _nearby_plate_behind(pauj)
+		if back:
+			face = -1
 	_steer(face)
 	if _should_duck(pauj, face):
 		Input.action_press("duck")
@@ -65,40 +86,53 @@ func tick(pauj: Pauj, delta: float) -> void:
 		if attack_pulse <= 0.0:
 			Input.action_press("attack")
 			attack_pulse = 0.22
-		if pauj.is_on_floor() and stuck_time > 1.4:
+		if _on_ride_floor(pauj) and stuck_time > 1.4:
 			_jump()
 			stuck_time = 0.0
-	elif plate == null and pauj.is_on_floor() and ((not dropping and _should_jump(pauj, face)) or stuck_time > 0.7):
+	elif plate == null and _on_ride_floor(pauj) and not dropping and _should_jump(pauj, face):
 		_jump()
-		if stuck_time > 0.7:
-			Input.action_press("attack")
-			attack_pulse = 0.22
+		if stuck_time > 0.28 and pauj.get("mount") == null:
+			pauj.velocity.y = pauj.jump_velocity
+			pauj.velocity.x = float(face) * pauj.sprint_speed
+	elif plate == null and _on_ride_floor(pauj) and stuck_time > 0.7:
+		_jump()
+		if pauj.get("mount") == null:
+			pauj.velocity.y = pauj.jump_velocity
+			pauj.velocity.x = float(face) * pauj.sprint_speed
+		Input.action_press("attack")
+		attack_pulse = 0.22
+		stuck_time = 0.0
+	elif pauj.wall_cling:
+		_jump()
 		stuck_time = 0.0
 	if _should_throw(pauj, face):
 		Input.action_press("throw_arrow")
 	elif _enemy_ahead(pauj, face) or smash or (foe != null and absf(foe.global_position.x - pos.x) < 56.0):
 		if attack_pulse <= 0.0:
 			Input.action_press("attack")
-			attack_pulse = 0.24
+			attack_pulse = 0.18 if Mode316.enabled else 0.24
 	if RunState.breath != "" and RunState.breath_charge > 0.4 and foe != null and absf(foe.global_position.x - pos.x) < 80.0:
 		Input.action_press("lava")
-	if foe != null and not pauj.is_on_floor() and foe.global_position.y > pos.y + 8.0 and absf(foe.global_position.x - pos.x) < 28.0:
+	if RunState.breath == "ice" and RunState.breath_charge > 0.4 and _gap_ahead(pauj, face):
+		Input.action_press("lava")
+	if foe != null and not _on_ride_floor(pauj) and foe.global_position.y > pos.y + 8.0 and absf(foe.global_position.x - pos.x) < 28.0:
 		Input.action_press("duck")
 		Input.action_press("attack")
 	var prize := _pickup_near(pauj)
-	if prize and (foe == null or absf(foe.global_position.x - pos.x) > 80.0):
-		_steer(1 if prize.global_position.x >= pos.x else -1)
+	if prize and prize.global_position.x >= pos.x - 6.0 and (foe == null or absf(foe.global_position.x - pos.x) > 80.0):
+		if not (_on_ride_floor(pauj) and _gap_ahead(pauj, 1)):
+			_steer(1)
 	if not RunState.club_in_hand:
-		var club := _lost_club(pauj)
-		if club and club.global_position.y <= pos.y + 48.0:
-			_steer(1 if club.global_position.x >= pos.x else -1)
-			if pauj.is_on_floor() and _gap_ahead(pauj, 1 if club.global_position.x >= pos.x else -1):
-				_jump()
+		Input.action_press("attack")
+		attack_pulse = 0.18
+		_steer(1)
 	if foe != null and absf(foe.global_position.x - pos.x) < 120.0:
 		Input.action_press("sprint")
 	if foe != null and absf(foe.global_position.x - pos.x) < 64.0 and attack_pulse <= 0.0:
 		Input.action_press("attack")
 		attack_pulse = 0.18
+	if plate == null and not (boss and foe != null and absf(foe.global_position.x - pos.x) < 90.0):
+		_steer(1)
 
 
 func begin_score() -> void:
@@ -160,12 +194,14 @@ func _steer(face: int) -> void:
 
 
 func _jump() -> void:
+	if jump_gap > 0.0:
+		return
 	Input.action_press("jump")
 	jump_hold = 0.58
 
 
 func _release_move() -> void:
-	for action in ["move_left", "move_right", "duck", "sprint", "attack", "throw_club", "throw_arrow", "lava"]:
+	for action in ["move_left", "move_right", "duck", "sprint", "attack", "throw_club", "throw_arrow", "lava", "interact"]:
 		Input.action_release(action)
 
 
@@ -176,17 +212,24 @@ func _release_score() -> void:
 
 
 func _should_jump(pauj: Pauj, face: int) -> bool:
-	if not pauj.is_on_floor() and pauj.velocity.y > 20.0 and pauj.jumps_left > 0:
+	if not _on_ride_floor(pauj) and pauj.velocity.y > 20.0 and pauj.jumps_left > 0:
 		return _gap_ahead(pauj, face) or _wall_ahead(pauj, face)
-	if not pauj.is_on_floor():
+	if not _on_ride_floor(pauj):
 		return false
 	if _breakable_ahead(pauj, face):
 		return false
-	return _gap_ahead(pauj, face) or _wall_ahead(pauj, face) or _low_block_ahead(pauj, face)
+	return _gap_ahead(pauj, face) or _wall_ahead(pauj, face) or _low_block_ahead(pauj, face) or _hazard_ahead(pauj, face)
+
+
+func _on_ride_floor(pauj: Pauj) -> bool:
+	var ride: Variant = pauj.get("mount")
+	if ride is CharacterBody2D and is_instance_valid(ride):
+		return (ride as CharacterBody2D).is_on_floor()
+	return pauj.is_on_floor()
 
 
 func _should_duck(pauj: Pauj, face: int) -> bool:
-	if not pauj.is_on_floor():
+	if not _on_ride_floor(pauj):
 		return false
 	var space := pauj.get_world_2d().direct_space_state
 	var from := pauj.global_position + Vector2(10 * face, -30)
@@ -206,7 +249,7 @@ func _gap_ahead(pauj: Pauj, face: int) -> bool:
 
 
 func _drop_ahead(pauj: Pauj, face: int) -> bool:
-	if not pauj.is_on_floor() or not _gap_ahead(pauj, face):
+	if not _on_ride_floor(pauj) or not _gap_ahead(pauj, face):
 		return false
 	var space := pauj.get_world_2d().direct_space_state
 	var from := pauj.global_position + Vector2(36 * face, 8)
@@ -287,9 +330,34 @@ func _should_throw(pauj: Pauj, face: int) -> bool:
 	return false
 
 
+func _nearby_plate_behind(pauj: Pauj) -> WorldProp:
+	var plate := _nearby_plate(pauj)
+	if plate and plate.global_position.x < pauj.global_position.x - 8.0:
+		return plate
+	return null
+
+
+func _nearby_mount(pauj: Pauj) -> Node2D:
+	var stage := pauj.get_parent()
+	if stage == null:
+		return null
+	var best: Node2D = null
+	var best_d := 220.0
+	for child in stage.get_children():
+		if child is Node2D and child.has_method("nearby") and child.has_method("board"):
+			var mount := child as Node2D
+			if mount.get("rider") != null:
+				continue
+			var d := mount.global_position.distance_to(pauj.global_position)
+			if d < best_d:
+				best_d = d
+				best = mount
+	return best
+
+
 func _nearby_plate(pauj: Pauj) -> WorldProp:
 	var best: WorldProp = null
-	var best_d := 140.0
+	var best_d := 260.0
 	for node in pauj.get_parent().get_children():
 		if not (node is WorldProp):
 			continue
@@ -297,14 +365,14 @@ func _nearby_plate(pauj: Pauj) -> WorldProp:
 		if plate.kind != "plate" or plate.spent:
 			continue
 		var dist := absf(plate.global_position.x - pauj.global_position.x)
-		if dist < best_d and absf(plate.global_position.y - pauj.global_position.y) < 36.0:
+		if dist < best_d and absf(plate.global_position.y - pauj.global_position.y) < 48.0:
 			best_d = dist
 			best = plate
 	return best
 
 
 func _final_boss_show(pauj: Pauj, foe: Node2D, _delta: float) -> bool:
-	if foe == null or not (foe is AbyssalBoss):
+	if foe == null or not (foe is AbyssalBoss or foe is ManEater or foe is IceGolem):
 		return false
 	var pos := pauj.global_position
 	var dist := foe.global_position.x - pos.x
@@ -314,7 +382,7 @@ func _final_boss_show(pauj: Pauj, foe: Node2D, _delta: float) -> bool:
 	var rushing := foe is Critter and (foe as Critter).contact != null and (foe as Critter).contact.monitoring
 	if _shot_near(pauj) or (rushing and gap < 70.0):
 		_steer(-1 if dist > 0.0 else 1)
-		if pauj.is_on_floor():
+		if _on_ride_floor(pauj):
 			_jump()
 		if gap < 52.0 and attack_pulse <= 0.0:
 			Input.action_press("attack")
@@ -326,7 +394,7 @@ func _final_boss_show(pauj: Pauj, foe: Node2D, _delta: float) -> bool:
 		attack_pulse = 0.18
 	elif gap > 78.0 and (RunState.spears > 0 or RunState.arrows > 0):
 		Input.action_press("throw_arrow")
-	if gap < 84.0 and pauj.is_on_floor() and (rushing or randi() % 22 == 0):
+	if gap < 84.0 and _on_ride_floor(pauj) and (rushing or randi() % 22 == 0):
 		_jump()
 	return true
 
@@ -346,7 +414,7 @@ func _nearest_threat(pauj: Pauj) -> Node2D:
 			continue
 		var foe := node as Node2D
 		var dist := absf(foe.global_position.x - pauj.global_position.x)
-		var boss := node is ManEater or node is IceGolem or node is AbyssalBoss or node.is_in_group("miniboss")
+		var boss := node is ManEater or node is IceGolem or node is AbyssalBoss
 		if boss:
 			dist *= 0.35
 		if dist < best_d:

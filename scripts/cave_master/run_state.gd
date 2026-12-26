@@ -50,7 +50,7 @@ static var ronin: float = 0.0
 static var overclock: float = 0.0
 static var silicon: int = 0
 static var reveal_secrets: bool = false
-const RIFT_ALL_THRESHOLD := 3
+const RIFT_ALL_THRESHOLD := 5
 
 
 static func begin_run() -> void:
@@ -127,10 +127,24 @@ static func spawn_point(fallback: Vector2) -> Vector2:
 	return fallback
 
 
+static func combo_mult() -> int:
+	if combo >= 5:
+		return 5
+	if combo >= 3:
+		return 3
+	if combo >= 2:
+		return 2
+	return 1
+
+
 static func add_score(amount: int) -> void:
 	if amount == 0:
 		return
 	score = maxi(score + int(round(float(amount) * score_mult)), 0)
+
+
+static func add_combo_score(amount: int) -> void:
+	add_score(amount * combo_mult())
 
 
 static func note_death() -> String:

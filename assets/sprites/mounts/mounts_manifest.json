@@ -1,0 +1,403 @@
+{
+  "pack": "Cave Master v0.5.316 Prehistoric Mounts & Shop Icons",
+  "install_path": "res://assets/sprites/mounts/",
+  "format": "PNG RGBA, straight (non-premultiplied) alpha, transparent background",
+  "facing": "right",
+  "filter_hint": "Use nearest-neighbour texture filtering if the game renders pixel-crisp; frames are downscaled from hand-inked source art.",
+  "saddle_anchor_note": "saddle_anchor is [x, y] in pixels inside that frame cell (origin = top-left of the cell). Place the rider so the rider seat point lands on this pixel. Per-frame anchors are listed because each pose shifts the saddle.",
+  "mounts": [
+    {
+      "id": "pterodactyl",
+      "file": "res://assets/sprites/mounts/mount_pterodactyl_strip.png",
+      "width": 480,
+      "height": 128,
+      "frame_count": 3,
+      "frame_width": 160,
+      "frame_height": 128,
+      "frame_names": [
+        "flap",
+        "glide",
+        "dive"
+      ],
+      "layout": "horizontal",
+      "facing": "right",
+      "frame_alignment": "center",
+      "saddle_anchor": {
+        "flap": [
+          85,
+          80
+        ],
+        "glide": [
+          88,
+          74
+        ],
+        "dive": [
+          89,
+          76
+        ]
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "flap",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "w": 160,
+            "h": 128
+          },
+          "content_bbox": {
+            "x": 17,
+            "y": 13,
+            "w": 125,
+            "h": 102
+          },
+          "saddle_anchor": [
+            85,
+            80
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_pterodactyl_flap.png"
+        },
+        {
+          "index": 1,
+          "name": "glide",
+          "region": {
+            "x": 160,
+            "y": 0,
+            "w": 160,
+            "h": 128
+          },
+          "content_bbox": {
+            "x": 3,
+            "y": 28,
+            "w": 154,
+            "h": 72
+          },
+          "saddle_anchor": [
+            88,
+            74
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_pterodactyl_glide.png"
+        },
+        {
+          "index": 2,
+          "name": "dive",
+          "region": {
+            "x": 320,
+            "y": 0,
+            "w": 160,
+            "h": 128
+          },
+          "content_bbox": {
+            "x": 20,
+            "y": 13,
+            "w": 119,
+            "h": 102
+          },
+          "saddle_anchor": [
+            89,
+            76
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_pterodactyl_dive.png"
+        }
+      ],
+      "role": "Air mount: swoops and glides across wide chasms and upper ledges, dive-bombs, rider can leap off mid-air into a slam."
+    },
+    {
+      "id": "triceratops",
+      "file": "res://assets/sprites/mounts/mount_triceratops_strip.png",
+      "width": 576,
+      "height": 128,
+      "frame_count": 3,
+      "frame_width": 192,
+      "frame_height": 128,
+      "frame_names": [
+        "idle",
+        "walk",
+        "horn_charge"
+      ],
+      "layout": "horizontal",
+      "facing": "right",
+      "frame_alignment": "bottom",
+      "saddle_anchor": {
+        "idle": [
+          91,
+          27
+        ],
+        "walk": [
+          93,
+          25
+        ],
+        "horn_charge": [
+          94,
+          30
+        ]
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "idle",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "w": 192,
+            "h": 128
+          },
+          "content_bbox": {
+            "x": 3,
+            "y": 7,
+            "w": 186,
+            "h": 118
+          },
+          "saddle_anchor": [
+            91,
+            27
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_triceratops_idle.png"
+        },
+        {
+          "index": 1,
+          "name": "walk",
+          "region": {
+            "x": 192,
+            "y": 0,
+            "w": 192,
+            "h": 128
+          },
+          "content_bbox": {
+            "x": 6,
+            "y": 5,
+            "w": 179,
+            "h": 120
+          },
+          "saddle_anchor": [
+            93,
+            25
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_triceratops_walk.png"
+        },
+        {
+          "index": 2,
+          "name": "horn_charge",
+          "region": {
+            "x": 384,
+            "y": 0,
+            "w": 192,
+            "h": 128
+          },
+          "content_bbox": {
+            "x": 4,
+            "y": 12,
+            "w": 183,
+            "h": 113
+          },
+          "saddle_anchor": [
+            94,
+            30
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_triceratops_horn_charge.png"
+        }
+      ],
+      "role": "Heavy land mount: armored horned tank, horn-ram charge plows through crates, thorn barriers and enemy packs; heavier jump, high armor."
+    },
+    {
+      "id": "ostrich",
+      "file": "res://assets/sprites/mounts/mount_ostrich_strip.png",
+      "width": 432,
+      "height": 144,
+      "frame_count": 3,
+      "frame_width": 144,
+      "frame_height": 144,
+      "frame_names": [
+        "sprint",
+        "leap",
+        "spooked_bolt"
+      ],
+      "layout": "horizontal",
+      "facing": "right",
+      "frame_alignment": "bottom",
+      "saddle_anchor": {
+        "sprint": [
+          66,
+          64
+        ],
+        "leap": [
+          75,
+          50
+        ],
+        "spooked_bolt": [
+          82,
+          60
+        ]
+      },
+      "frames": [
+        {
+          "index": 0,
+          "name": "sprint",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "w": 144,
+            "h": 144
+          },
+          "content_bbox": {
+            "x": 7,
+            "y": 51,
+            "w": 129,
+            "h": 90
+          },
+          "saddle_anchor": [
+            66,
+            64
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_ostrich_sprint.png"
+        },
+        {
+          "index": 1,
+          "name": "leap",
+          "region": {
+            "x": 144,
+            "y": 0,
+            "w": 144,
+            "h": 144
+          },
+          "content_bbox": {
+            "x": 13,
+            "y": 30,
+            "w": 118,
+            "h": 111
+          },
+          "saddle_anchor": [
+            75,
+            50
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_ostrich_leap.png"
+        },
+        {
+          "index": 2,
+          "name": "spooked_bolt",
+          "region": {
+            "x": 288,
+            "y": 0,
+            "w": 144,
+            "h": 144
+          },
+          "content_bbox": {
+            "x": 3,
+            "y": 39,
+            "w": 138,
+            "h": 102
+          },
+          "saddle_anchor": [
+            82,
+            60
+          ],
+          "individual_frame": "res://assets/sprites/mounts/mount_ostrich_spooked_bolt.png"
+        }
+      ],
+      "role": "Speed mount: golden prehistoric ostrich / terror bird, blazing speed and huge bouncy leaps, low armor; on a hit it panics, bucks the rider off safely and bolts off-screen in a dust cloud (spooked_bolt)."
+    }
+  ],
+  "shop_icons": [
+    {
+      "file": "res://assets/sprites/mounts/mount_whistle_icons.png",
+      "width": 192,
+      "height": 64,
+      "frame_count": 3,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_names": [
+        "whistle_pterodactyl",
+        "whistle_triceratops",
+        "whistle_ostrich"
+      ],
+      "layout": "horizontal",
+      "frames": [
+        {
+          "index": 0,
+          "name": "whistle_pterodactyl",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          },
+          "individual_frame": "res://assets/sprites/mounts/mount_whistle_icons_whistle_pterodactyl.png"
+        },
+        {
+          "index": 1,
+          "name": "whistle_triceratops",
+          "region": {
+            "x": 64,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          },
+          "individual_frame": "res://assets/sprites/mounts/mount_whistle_icons_whistle_triceratops.png"
+        },
+        {
+          "index": 2,
+          "name": "whistle_ostrich",
+          "region": {
+            "x": 128,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          },
+          "individual_frame": "res://assets/sprites/mounts/mount_whistle_icons_whistle_ostrich.png"
+        }
+      ],
+      "role": "Fang Shop Mount Whistle icons, one per mount in the same order as the mount strips."
+    },
+    {
+      "file": "res://assets/sprites/mounts/psychic_icons_strip.png",
+      "width": 192,
+      "height": 64,
+      "frame_count": 3,
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_names": [
+        "psychic_push",
+        "psychic_glide",
+        "psychic_pull"
+      ],
+      "layout": "horizontal",
+      "frames": [
+        {
+          "index": 0,
+          "name": "psychic_push",
+          "region": {
+            "x": 0,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          },
+          "individual_frame": "res://assets/sprites/mounts/psychic_icons_psychic_push.png"
+        },
+        {
+          "index": 1,
+          "name": "psychic_glide",
+          "region": {
+            "x": 64,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          },
+          "individual_frame": "res://assets/sprites/mounts/psychic_icons_psychic_glide.png"
+        },
+        {
+          "index": 2,
+          "name": "psychic_pull",
+          "region": {
+            "x": 128,
+            "y": 0,
+            "w": 64,
+            "h": 64
+          },
+          "individual_frame": "res://assets/sprites/mounts/psychic_icons_psychic_pull.png"
+        }
+      ],
+      "role": "Fang Shop Psychic Power icons: Psychic Push / Shockwave, Levitation Glide, Telekinetic Prop Pull."
+    }
+  ]
+}

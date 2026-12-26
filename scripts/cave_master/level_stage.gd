@@ -388,19 +388,27 @@ func add_bridge(x: float, y: float, w: float) -> StaticBody2D:
 
 
 func drop_fangs(at: Vector2, amount: int) -> void:
-	var coin := FangPickup.new()
-	coin.position = at
-	add_child(coin)
-	coin.call_deferred("setup", amount)
-	call_deferred("_snap_pickup", coin)
+	var total := maxi(amount, 1)
+	var coins := 1 if total <= 2 else clampi(int(ceil(float(total) / 6.0)), 3, 8)
+	var each := int(total / coins)
+	var rem := total % coins
+	for i in coins:
+		var coin := FangPickup.new()
+		coin.position = at + Vector2(float(i - coins / 2) * 7.0, -float(i % 3) * 4.0)
+		add_child(coin)
+		coin.call_deferred("setup", each + (1 if i < rem else 0))
+		coin.set_meta("pop", Vector2(randf_range(-46.0, 46.0), randf_range(-90.0, -40.0)))
+		call_deferred("_snap_pickup", coin)
 
 
 func note_combo(at: Vector2, text: String) -> void:
 	RunState.combo += 1
-	RunState.combo_time = 1.4
-	popup(at, "%s  x%d" % [text, RunState.combo])
+	RunState.combo_time = 1.6
+	var mult := RunState.combo_mult()
+	var tag := text if mult <= 1 else "%s  x%d!" % [text, mult]
+	popup(at, tag)
 	if pauj:
-		pauj.shake = maxf(pauj.shake, 0.16)
+		pauj.shake = maxf(pauj.shake, 0.16 + 0.04 * float(mult))
 
 
 func popup(at: Vector2, text: String) -> void:
@@ -557,8 +565,7 @@ func _physics_process(delta: float) -> void:
 		_tick_acts()
 	if pauj and pauj.global_position.y > kill_y and pauj.active:
 		if RunState.attract and attract_safe != Vector2.ZERO:
-			pauj.global_position = attract_safe
-			pauj.velocity = Vector2.ZERO
+			pauj.warp_to(attract_safe)
 			Input.action_release("jump")
 		else:
 			pauj.kill(true)
@@ -761,14 +768,14 @@ func enter_rift(rift_id: String, from: Vector2) -> void:
 	if not RunState.rift_find_played:
 		RunState.rift_find_played = true
 		AudioHub.play_voice("rift_find.ogg")
+	AudioHub.play_voice("rift_family.ogg")
 	_hide_stage_for_rift()
 	rift_room = TimeRiftRoom.new()
 	rift_room.position = Vector2(rift_saved_width + 640.0, 0)
 	add_child(rift_room)
 	rift_room.setup(rift_id)
 	rift_room.returned.connect(_leave_rift)
-	pauj.global_position = rift_room.position + Vector2(48, TimeRiftRoom.FLOOR_Y - 1.0)
-	pauj.velocity = Vector2.ZERO
+	pauj.warp_to(rift_room.position + Vector2(48, TimeRiftRoom.FLOOR_Y - 1.0))
 	if pauj.camera:
 		pauj.camera.limit_left = int(rift_room.position.x)
 		pauj.camera.limit_right = int(rift_room.position.x + 480.0)
@@ -795,8 +802,7 @@ func _leave_rift() -> void:
 	drop_fangs(back + Vector2(0, -16), 24)
 	RunState.add_score(400)
 	popup(back, "RIFT BONUS")
-	pauj.global_position = back
-	pauj.velocity = Vector2.ZERO
+	pauj.warp_to(back)
 	level_width = rift_saved_width
 	level_height = rift_saved_height
 	pauj.set_camera_limits(level_width, level_height)
@@ -838,6 +844,7 @@ func _show_stage_after_rift() -> void:
 
 func dress_stage(stage: int) -> void:
 	_dress_pdf(stage)
+	PdfDress.dress(self, stage)
 	match stage:
 		0:
 			add_decor("res://assets/sprites/objects/ancient_tree_gnarled.png", Vector2(120, 220), Vector2(46, 58), -3)
@@ -853,7 +860,7 @@ func dress_stage(stage: int) -> void:
 			add_decor("res://assets/sprites/objects/glowing_rift_monolith.png", Vector2(1748, 188), Vector2(22, 34), -2)
 			add_portal("rift_pyramids", Vector2(1760, 188))
 			add_trap("spike_pit", Vector2(1240, 220))
-			solid(1880, 188, 90, 16, Color("6b4424"), "res://assets/sprites/objects/wooden_bridge.png")
+			solid(1880, 136, 90, 16, Color("6b4424"), "res://assets/sprites/objects/wooden_bridge.png")
 		1:
 			add_decor("res://assets/sprites/objects/jungle_stone_pillar.png", Vector2(240, 520), Vector2(16, 40), -2)
 			add_decor("res://assets/sprites/objects/jungle_stone_arch.png", Vector2(760, 520), Vector2(36, 42), -2)
@@ -925,6 +932,32 @@ func dress_stage(stage: int) -> void:
 	_apply_gauntlet(stage)
 	_fill_acts(stage)
 	_plant_hints(stage)
+	_spawn_mounts(stage)
+
+
+func _spawn_mounts(stage: int) -> void:
+	var floor_y := 220.0
+	if stage == 1:
+		floor_y = 520.0
+	elif stage >= 3:
+		floor_y = 340.0
+	match stage:
+		0:
+			load("res://scripts/cave_master/mount.gd").spawn(self, "ostrich", Vector2(1080, floor_y))
+			load("res://scripts/cave_master/mount.gd").spawn(self, "pterodactyl", Vector2(1860, 150))
+		1:
+			load("res://scripts/cave_master/mount.gd").spawn(self, "triceratops", Vector2(980, floor_y))
+			load("res://scripts/cave_master/mount.gd").spawn(self, "ostrich", Vector2(1540, floor_y))
+		2:
+			load("res://scripts/cave_master/mount.gd").spawn(self, "triceratops", Vector2(1360, floor_y))
+			load("res://scripts/cave_master/mount.gd").spawn(self, "pterodactyl", Vector2(1980, 128))
+		3:
+			load("res://scripts/cave_master/mount.gd").spawn(self, "ostrich", Vector2(1280, floor_y))
+		4:
+			load("res://scripts/cave_master/mount.gd").spawn(self, "triceratops", Vector2(1420, floor_y))
+		_:
+			load("res://scripts/cave_master/mount.gd").spawn(self, "pterodactyl", Vector2(1180, 250))
+			load("res://scripts/cave_master/mount.gd").spawn(self, "triceratops", Vector2(1560, floor_y))
 
 
 func _apply_gauntlet(stage: int) -> void:
